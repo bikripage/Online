@@ -85,6 +85,15 @@
       </div>
     </section>
 
+    <!-- Quick Model / Rack Finder -->
+    <section class="panel p-4 mb-5 shadow-sm">
+      <div class="relative">
+        <i class="fas fa-mobile-alt absolute left-4 top-1/2 -translate-y-1/2 text-purple-600"></i>
+        <input type="text" id="quick-model-search" oninput="searchProductsByModelOrRack(this.value)" placeholder="Quick Find: Type phone model (Vivo Y20) or Rack..." class="w-full bg-slate-50 border border-slate-200 focus:border-purple-500 focus:bg-white rounded-[14px] pl-10 pr-4 py-3 text-[13px] font-bold text-slate-900 outline-none transition">
+      </div>
+      <div id="quick-model-results" class="hidden mt-3 space-y-2 max-h-[200px] overflow-y-auto custom-scrollbar"></div>
+    </section>
+
     <!-- Cart / Bill Section -->
     <section class="panel p-5 sm:p-6 shadow-sm">
       <div class="flex justify-between items-end mb-4 border-b border-slate-100 pb-3">
@@ -148,8 +157,32 @@
           <input type="text" id="modal-barcode" disabled class="w-full bg-slate-50 border border-slate-200 rounded-[14px] px-4 py-3 text-[14px] text-slate-500 font-bold">
         </div>
         <div>
-          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1 block mb-1">Item Name</label>
-          <input type="text" id="modal-name" placeholder="e.g. Parle G" class="w-full bg-white border border-slate-300 focus:border-purple-500 rounded-[14px] px-4 py-3 text-[15px] font-black text-slate-900 outline-none transition shadow-sm">
+          <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1 block mb-1">Item / Cover Name</label>
+          <input type="text" id="modal-name" placeholder="e.g. Matte Silicone Cover" class="w-full bg-white border border-slate-300 focus:border-purple-500 rounded-[14px] px-4 py-3 text-[15px] font-black text-slate-900 outline-none transition shadow-sm">
+        </div>
+        <div class="flex gap-3">
+          <div class="flex-1">
+            <label class="text-[10px] font-bold text-amber-600 uppercase tracking-widest ml-1 block mb-1">Rack / Box</label>
+            <input type="text" id="modal-rack" placeholder="e.g. Rack B-4" class="w-full bg-white border border-slate-300 focus:border-amber-500 rounded-[14px] px-3.5 py-2.5 text-[14px] font-bold text-slate-900 outline-none transition shadow-sm">
+          </div>
+          <div class="flex-1">
+            <label class="text-[10px] font-bold text-blue-600 uppercase tracking-widest ml-1 block mb-1">Cover Type</label>
+            <select id="modal-cover-type" class="w-full bg-white border border-slate-300 focus:border-blue-500 rounded-[14px] px-3 py-2.5 text-[13px] font-bold text-slate-900 outline-none transition shadow-sm">
+              <option value="">Optional</option>
+              <option value="Silicone">Silicone</option>
+              <option value="Transparent">Transparent</option>
+              <option value="MagSafe">MagSafe</option>
+              <option value="Camera Ring">Camera Ring</option>
+              <option value="Flip / Leather">Flip / Leather</option>
+              <option value="Tempered Glass">Tempered Glass</option>
+              <option value="Charger / Cable">Charger / Cable</option>
+              <option value="Audio / Neckband">Audio / Neckband</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest ml-1 block mb-1">Compatible Phone Models</label>
+          <input type="text" id="modal-models" placeholder="e.g. Vivo Y20, Y12s, Y20i" class="w-full bg-white border border-slate-300 focus:border-emerald-500 rounded-[14px] px-4 py-2.5 text-[13px] font-bold text-slate-900 outline-none transition shadow-sm">
         </div>
         <div class="flex gap-3">
             <div class="flex-1">
@@ -308,6 +341,7 @@
           let doc = snapshot.docs[0];
           let itemData = doc.data();
           let existing = billItems.find(i => i.code === code);
+          const modelsStr = Array.isArray(itemData.compatibleModels) ? itemData.compatibleModels.join(', ') : (itemData.compatibleModelsText || '');
           
           if (existing) {
             existing.qty += 1;
@@ -318,6 +352,9 @@
               name: itemData.name,
               price: itemData.price,
               mrp: itemData.mrp || itemData.price,
+              rackLocation: itemData.rackLocation || '',
+              coverType: itemData.coverType || '',
+              compatibleModelsText: modelsStr,
               qty: 1,
               unit: itemData.unit || 'pcs'
             });
@@ -334,7 +371,7 @@
       }
     }
 
-    function openModal(code, name, mrp, rate, editMode, docId = "") {
+    function openModal(code, name, mrp, rate, editMode, docId = "", rack = "", coverType = "", models = "") {
       isEditing = editMode;
       editingProductId = docId;
       document.getElementById("modal-title").textContent = editMode ? "Edit Item" : "New Item Found";
@@ -342,6 +379,9 @@
       document.getElementById("modal-name").value = name;
       document.getElementById("modal-mrp").value = mrp || rate;
       document.getElementById("modal-rate").value = rate;
+      if (document.getElementById("modal-rack")) document.getElementById("modal-rack").value = rack;
+      if (document.getElementById("modal-cover-type")) document.getElementById("modal-cover-type").value = coverType;
+      if (document.getElementById("modal-models")) document.getElementById("modal-models").value = models;
       document.getElementById("item-modal").classList.remove("hidden");
     }
 
@@ -356,6 +396,11 @@
       const name = document.getElementById("modal-name").value.trim();
       const mrp = Number(document.getElementById("modal-mrp").value);
       const rate = Number(document.getElementById("modal-rate").value);
+      const rack = document.getElementById("modal-rack") ? document.getElementById("modal-rack").value.trim() : "";
+      const coverType = document.getElementById("modal-cover-type") ? document.getElementById("modal-cover-type").value.trim() : "";
+      const rawModels = document.getElementById("modal-models") ? document.getElementById("modal-models").value.trim() : "";
+      const modelsArr = rawModels ? rawModels.split(',').map(m => m.trim()).filter(Boolean) : [];
+      const modelsStr = modelsArr.join(', ');
 
       if (!name || rate <= 0) return alert("Valid Name & Rate required");
       if (rate > mrp) return alert("Selling Price cannot be greater than MRP!");
@@ -368,18 +413,51 @@
       try {
         if (isEditing && editingProductId) {
           await db.collection('shops').doc(currentShopId).collection('products').doc(editingProductId).update({
-            name: name, mrp: mrp, price: rate
+            name: name,
+            mrp: mrp,
+            price: rate,
+            rackLocation: rack,
+            coverType: coverType,
+            compatibleModels: modelsArr,
+            compatibleModelsText: modelsStr
           });
           billItems.forEach(item => {
-            if (item.code === code) { item.name = name; item.price = rate; item.mrp = mrp; }
+            if (item.code === code) {
+              item.name = name;
+              item.price = rate;
+              item.mrp = mrp;
+              item.rackLocation = rack;
+              item.coverType = coverType;
+              item.compatibleModelsText = modelsStr;
+            }
           });
         } else {
           let newProd = {
-            name: name, mrp: mrp, price: rate, barcode: code,
-            qtySize: 1, unit: 'pcs', timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            name: name,
+            mrp: mrp,
+            price: rate,
+            barcode: code,
+            rackLocation: rack,
+            coverType: coverType,
+            compatibleModels: modelsArr,
+            compatibleModelsText: modelsStr,
+            qtySize: 1,
+            unit: 'pcs',
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
           };
           let docRef = await db.collection('shops').doc(currentShopId).collection('products').add(newProd);
-          billItems.push({ id: docRef.id, code: code, name: name, price: rate, mrp: mrp, qty: 1, unit: 'pcs' });
+          billItems.push({
+            id: docRef.id,
+            code: code,
+            name: name,
+            price: rate,
+            mrp: mrp,
+            rackLocation: rack,
+            coverType: coverType,
+            compatibleModelsText: modelsStr,
+            qty: 1,
+            unit: 'pcs'
+          });
         }
 
         closeModal();
@@ -397,7 +475,8 @@
       if (!snapshot.empty) {
         let doc = snapshot.docs[0];
         let data = doc.data();
-        openModal(code, data.name, data.mrp, data.price, true, doc.id);
+        const modelsStr = Array.isArray(data.compatibleModels) ? data.compatibleModels.join(', ') : (data.compatibleModelsText || '');
+        openModal(code, data.name, data.mrp, data.price, true, doc.id, data.rackLocation || '', data.coverType || '', modelsStr);
       }
     }
 
@@ -451,7 +530,11 @@
             
             <div class="min-w-0 flex-1 px-3">
               <h4 class="text-[#111827] font-bold text-[14px] leading-tight truncate">${item.name}</h4>
-              <p class="text-[11px] font-bold text-slate-400 mt-1">₹${item.price} / ${item.unit}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="text-[11px] font-bold text-slate-400">₹${item.price} / ${item.unit}</span>
+                ${item.rackLocation ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-th-large mr-1"></i>${item.rackLocation}</span>` : ''}
+              </div>
+              ${item.compatibleModelsText ? `<p class="text-[10px] font-bold text-emerald-700 truncate mt-1"><i class="fas fa-mobile-alt mr-1"></i>${item.compatibleModelsText}</p>` : ''}
             </div>
 
             <div class="flex flex-col items-end gap-2 shrink-0">
@@ -475,12 +558,109 @@
       updateBillUI();
     }
 
-    function sendToDashboard() {
+    let cachedShopProducts = [];
+    async function loadShopProductsCache() {
+      if (!currentShopId) return;
+      try {
+        const snap = await db.collection('shops').doc(currentShopId).collection('products').get();
+        cachedShopProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {}
+    }
+
+    function searchProductsByModelOrRack(q) {
+      const box = document.getElementById('quick-model-results');
+      if (!box) return;
+      const query = (q || '').toLowerCase().trim();
+      if (!query) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+        return;
+      }
+      const matches = cachedShopProducts.filter(p => {
+        const models = Array.isArray(p.compatibleModels) ? p.compatibleModels.join(', ') : (p.compatibleModelsText || '');
+        const blob = `${p.name || ''} ${p.rackLocation || ''} ${p.coverType || ''} ${models}`.toLowerCase();
+        return blob.includes(query);
+      }).slice(0, 8);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<p class="text-xs text-slate-400 font-bold text-center py-2">No matching cover or rack found.</p>`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map(p => {
+        const models = Array.isArray(p.compatibleModels) ? p.compatibleModels.join(', ') : (p.compatibleModelsText || '');
+        const codeKey = p.barcode || p.id;
+        return `
+          <div class="bg-slate-50 border border-slate-200 rounded-[12px] p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <p class="text-xs font-black text-slate-900 truncate">${p.name}</p>
+                ${p.rackLocation ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${p.rackLocation}</span>` : ''}
+              </div>
+              ${models ? `<p class="text-[10px] font-bold text-emerald-700 truncate mt-0.5">${models}</p>` : ''}
+              <p class="text-[11px] font-black text-purple-600 mt-0.5">₹${p.price} <span class="text-slate-400 font-semibold">(Stock: ${p.qtySize ?? 1})</span></p>
+            </div>
+            <button type="button" onclick="addManualProductToBill('${p.id}')" class="bg-slate-900 text-white text-[11px] font-bold px-3 py-2 rounded-[10px] shrink-0 active:scale-95 transition">
+              + Add
+            </button>
+          </div>
+        `;
+      }).join('');
+      box.classList.remove('hidden');
+    }
+
+    function addManualProductToBill(prodId) {
+      const prod = cachedShopProducts.find(p => p.id === prodId);
+      if (!prod) return;
+      const codeKey = prod.barcode || prod.id;
+      const modelsStr = Array.isArray(prod.compatibleModels) ? prod.compatibleModels.join(', ') : (prod.compatibleModelsText || '');
+      let existing = billItems.find(i => i.code === codeKey);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        billItems.push({
+          id: prod.id,
+          code: codeKey,
+          name: prod.name,
+          price: prod.price,
+          mrp: prod.mrp || prod.price,
+          rackLocation: prod.rackLocation || '',
+          coverType: prod.coverType || '',
+          compatibleModelsText: modelsStr,
+          qty: 1,
+          unit: prod.unit || 'pcs'
+        });
+      }
+      playBeepAndVibrate();
+      updateBillUI();
+    }
+
+    async function sendToDashboard() {
       if (billItems.length === 0) return alert("Cart is empty! Scan items first.");
 
       const btn = document.getElementById('save-bill-btn');
-      btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Preparing...`;
+      btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Updating Stock...`;
       btn.disabled = true;
+
+      // Auto-decrement stock (qtySize) in Firebase for sold items
+      try {
+        const batch = db.batch();
+        for (const item of billItems) {
+          if (item.id) {
+            const prodRef = db.collection('shops').doc(currentShopId).collection('products').doc(item.id);
+            const snap = await prodRef.get();
+            if (snap.exists) {
+              const currQty = Number(snap.data().qtySize ?? snap.data().stock ?? 0);
+              const nextQty = Math.max(0, currQty - Number(item.qty || 1));
+              batch.update(prodRef, { qtySize: nextQty });
+            }
+          }
+        }
+        await batch.commit();
+      } catch (e) {
+        console.warn("Stock auto-update skipped:", e.message);
+      }
 
       let invoiceData = {
         fromScanner: true,
@@ -493,7 +673,7 @@
       
       if (nativeStream) nativeStream.getTracks().forEach(track => track.stop());
 
-      window.location.href = "dashboard.html?shop=" + currentShopId + "&action=new_invoice";
+      window.location.href = "dashboard-mobile-shop.html?shop=" + currentShopId + "&action=new_invoice";
     }
 
     async function initNativeScanner() {
@@ -545,6 +725,7 @@
 
     window.onload = () => {
       initNativeScanner();
+      loadShopProductsCache();
     };
   </script>
 </body>

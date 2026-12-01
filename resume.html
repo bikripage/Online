@@ -834,6 +834,48 @@
     }
     .ios-alert-actions.single { grid-template-columns: 1fr; }
 
+
+    /* SCROLLABLE PILL STRIPS WITH PREV / NEXT STEPPER BUTTONS */
+    .strip-nav-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+    .strip-nav-wrap .pill-strip,
+    .strip-nav-wrap .swatch-strip {
+      flex: 1 1 auto;
+      min-width: 0;
+      scroll-behavior: smooth;
+    }
+    .strip-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, background-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+    .strip-step-btn:hover:not(:disabled) {
+      background: rgba(0, 122, 255, 0.10);
+      color: var(--ios-blue);
+    }
+    .strip-step-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+    .strip-step-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
     /* SCROLLABLE PILL STRIPS & CUSTOM COLOR PICKER */
     .pill-strip {
       display: flex; align-items: center; gap: 6px; overflow-x: auto;
@@ -2008,8 +2050,10 @@
           <button id="doc-both" type="button" class="seg-btn" onclick="setDocMode('both')">Both (2 Pages)</button>
         </div>
 
-        <!-- 21 Aesthetic Premium Layouts -->
-        <div id="layout-pill-strip" class="pill-strip no-scrollbar" role="radiogroup" aria-label="Layouts">
+        <!-- Aesthetic Premium Layouts with Prev / Next -->
+        <div class="strip-nav-wrap">
+          <button type="button" class="strip-step-btn" data-strip-target="layout-pill-strip" data-dir="-1" onclick="stepStripScroll('layout-pill-strip', -1)" aria-label="Previous Layouts" title="Previous">&lsaquo;</button>
+          <div id="layout-pill-strip" class="pill-strip no-scrollbar" role="radiogroup" aria-label="Layouts">
           <button id="lay-execnoir" type="button" class="seg-btn active" onclick="setLayout('execnoir')">Noir Executive</button>
           <button id="lay-monolith" type="button" class="seg-btn" onclick="setLayout('monolith')">Monolith Luxe</button>
           <button id="lay-rightside" type="button" class="seg-btn" onclick="setLayout('rightside')">Right Sidebar</button>
@@ -2028,8 +2072,15 @@
           <button id="lay-horizonstep" type="button" class="seg-btn" onclick="setLayout('horizonstep')">Horizon Step</button>
         </div>
 
-        <!-- 12 Preset + Custom Color Combinations -->
-        <div id="swatch-strip" class="swatch-strip no-scrollbar"></div>
+          <button type="button" class="strip-step-btn" data-strip-target="layout-pill-strip" data-dir="1" onclick="stepStripScroll('layout-pill-strip', 1)" aria-label="Next Layouts" title="Next">&rsaquo;</button>
+        </div>
+
+        <!-- Preset + Custom Color Combinations with Prev / Next -->
+        <div class="strip-nav-wrap">
+          <button type="button" class="strip-step-btn" data-strip-target="swatch-strip" data-dir="-1" onclick="stepStripScroll('swatch-strip', -1)" aria-label="Previous Colors" title="Previous">&lsaquo;</button>
+          <div id="swatch-strip" class="swatch-strip no-scrollbar"></div>
+          <button type="button" class="strip-step-btn" data-strip-target="swatch-strip" data-dir="1" onclick="stepStripScroll('swatch-strip', 1)" aria-label="Next Colors" title="Next">&rsaquo;</button>
+        </div>
 
         <!-- Custom Dual-Color Picker -->
         <div class="custom-color-bar">
@@ -2055,8 +2106,10 @@
           </div>
         </div>
 
-        <!-- 14 Curated Fonts / 10 Combined Aesthetic Font Pairs -->
-        <div class="pill-strip no-scrollbar" role="radiogroup" aria-label="Fonts">
+        <!-- Curated Fonts / Combined Aesthetic Font Pairs with Prev / Next -->
+        <div class="strip-nav-wrap">
+          <button type="button" class="strip-step-btn" data-strip-target="font-pill-strip" data-dir="-1" onclick="stepStripScroll('font-pill-strip', -1)" aria-label="Previous Fonts" title="Previous">&lsaquo;</button>
+          <div id="font-pill-strip" class="pill-strip no-scrollbar" role="radiogroup" aria-label="Fonts">
           <button id="fnt-sans" type="button" class="seg-btn active" style="font-family:'Inter',sans-serif;" onclick="setFont('sans')">Inter Sans</button>
           <button id="fnt-jakarta" type="button" class="seg-btn" style="font-family:'Plus Jakarta Sans',sans-serif;" onclick="setFont('jakarta')">Jakarta</button>
           <button id="fnt-poppins" type="button" class="seg-btn" style="font-family:'Poppins',sans-serif;" onclick="setFont('poppins')">Poppins</button>
@@ -2071,6 +2124,8 @@
           <button id="fnt-lora" type="button" class="seg-btn" style="font-family:'Lora',serif;" onclick="setFont('lora')">Lora</button>
           <button id="fnt-slab" type="button" class="seg-btn" style="font-family:'Roboto Slab',serif;" onclick="setFont('slab')">Roboto Slab</button>
           <button id="fnt-mono" type="button" class="seg-btn" style="font-family:'JetBrains Mono',monospace;" onclick="setFont('mono')">Mono Tech</button>
+          </div>
+          <button type="button" class="strip-step-btn" data-strip-target="font-pill-strip" data-dir="1" onclick="stepStripScroll('font-pill-strip', 1)" aria-label="Next Fonts" title="Next">&rsaquo;</button>
         </div>
 
         <!-- Font Size Adjuster (Strict 1-Page A4 Dynamic Limit per Layout) -->
@@ -3614,6 +3669,7 @@
             if (fel) fel.classList.toggle('active', fk === state.font);
           });
           renderSwatches();
+        bindAllStripNavControls();
         }
 
         renderPreview();
@@ -3935,7 +3991,7 @@
       };
 
       function renderFontSelectorStrip() {
-        const strip = document.querySelector('[aria-label="Fonts"]');
+        const strip = document.getElementById('font-pill-strip') || document.querySelector('[aria-label="Fonts"]');
         if (!strip) return;
         const mode = state.fontMode === 'combine' ? 'combine' : 'single';
 
@@ -3980,6 +4036,7 @@
           state.fontPair = 'cormorantJakartaMono';
         }
         renderFontSelectorStrip();
+        syncStripNavButtons('font-pill-strip');
         renderPreview();
         save();
         toast(state.fontMode === 'combine' ? 'Combined font pairs active' : 'Single font mode active');
@@ -5927,6 +5984,36 @@
         renderEduEditor();
         renderSkillsEditor();
         renderExpEditor();
+      }
+
+
+      function syncStripNavButtons(stripId) {
+        const el = document.getElementById(stripId);
+        if (!el) return;
+        const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+        const cur = el.scrollLeft;
+        document.querySelectorAll('.strip-step-btn[data-strip-target="' + stripId + '"]').forEach(function (btn) {
+          const dir = Number(btn.getAttribute('data-dir') || 0);
+          if (dir < 0) btn.disabled = cur <= 2;
+          else if (dir > 0) btn.disabled = cur >= maxScroll - 2;
+        });
+      }
+
+      window.stepStripScroll = function (stripId, dir) {
+        const el = document.getElementById(stripId);
+        if (!el) return;
+        const step = Math.max(120, Math.round(el.clientWidth * 0.72));
+        el.scrollBy({ left: dir * step, behavior: 'smooth' });
+        setTimeout(function () { syncStripNavButtons(stripId); }, 260);
+      };
+
+      function bindAllStripNavControls() {
+        ['layout-pill-strip', 'swatch-strip', 'font-pill-strip'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('scroll', function () { syncStripNavButtons(id); }, { passive: true });
+          syncStripNavButtons(id);
+        });
       }
 
       function init() {

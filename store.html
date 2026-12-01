@@ -138,20 +138,35 @@
        
 
         <!-- SEARCH BAR & FILTER -->
-<div class="px-5 py-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <h3 class="font-black text-gray-900 text-lg tracking-tight">Products</h3>
-    
-    <div class="flex items-center gap-2 w-full sm:w-auto">
-        <!-- Search Input -->
-        <div class="relative flex-1 sm:w-64">
-            <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
-            <input type="text" id="store-product-search" onkeyup="filterStoreProducts(this.value)" placeholder="Search products..." class="w-full bg-[#F7F7F9] px-4 py-3 pl-11 rounded-2xl border border-transparent focus:border-[#007AFF] outline-none text-sm font-semibold transition-all placeholder-gray-400">
-        </div>
+<div class="px-5 py-4 flex flex-col gap-3">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+        <h3 class="font-black text-gray-900 text-lg tracking-tight">Covers &amp; Accessories</h3>
         
-        <!-- ✨ NAYA SMART FILTER BUTTON ✨ -->
-        <button onclick="openSmartFilter()" class="w-[46px] h-[46px] shrink-0 bg-[#F7F7F9] hover:bg-gray-200 text-gray-700 rounded-2xl flex items-center justify-center transition-all active:scale-95 border border-gray-100 shadow-sm">
-            <i class="fas fa-sliders-h text-[15px]"></i>
-        </button>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:w-72">
+                <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="store-product-search" onkeyup="filterStoreProducts(this.value)" placeholder="Search model (Vivo Y20, iPhone 15), cover..." class="w-full bg-[#F7F7F9] px-4 py-3 pl-11 rounded-2xl border border-transparent focus:border-[#007AFF] outline-none text-sm font-semibold transition-all placeholder-gray-400">
+            </div>
+            
+            <!-- ✨ NAYA SMART FILTER BUTTON ✨ -->
+            <button onclick="openSmartFilter()" class="w-[46px] h-[46px] shrink-0 bg-[#F7F7F9] hover:bg-gray-200 text-gray-700 rounded-2xl flex items-center justify-center transition-all active:scale-95 border border-gray-100 shadow-sm">
+                <i class="fas fa-sliders-h text-[15px]"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ✨ MOBILE SHOP TYPE FILTER PILLS ✨ -->
+    <div id="cover-type-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-ctype="" onclick="selectCoverTypeFilter('', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-gray-900 text-white border border-gray-900 transition">All Items</button>
+        <button type="button" data-ctype="Silicone" onclick="selectCoverTypeFilter('Silicone', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Silicone</button>
+        <button type="button" data-ctype="Transparent" onclick="selectCoverTypeFilter('Transparent', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Transparent</button>
+        <button type="button" data-ctype="MagSafe" onclick="selectCoverTypeFilter('MagSafe', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">MagSafe</button>
+        <button type="button" data-ctype="Camera Ring" onclick="selectCoverTypeFilter('Camera Ring', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Camera Ring</button>
+        <button type="button" data-ctype="Flip / Leather" onclick="selectCoverTypeFilter('Flip / Leather', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Flip / Leather</button>
+        <button type="button" data-ctype="Tempered Glass" onclick="selectCoverTypeFilter('Tempered Glass', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Tempered Glass</button>
+        <button type="button" data-ctype="Charger / Cable" onclick="selectCoverTypeFilter('Charger / Cable', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Charger / Cable</button>
+        <button type="button" data-ctype="Audio / Neckband" onclick="selectCoverTypeFilter('Audio / Neckband', this)" class="ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition">Audio / Neckband</button>
     </div>
 </div>
 
@@ -276,9 +291,17 @@
                     </span>
                 </div>
 
-                <!-- 3. Quantity Niche -->
-                <div class="inline-block bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg text-[12px] font-bold tracking-wide shadow-sm">
-                    <span id="detail-qty-unit">1 pcs</span>
+                <!-- 3. Quantity & Shop Meta -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-block bg-gray-50 text-gray-600 border border-gray-200 px-3 py-1.5 rounded-lg text-[12px] font-bold tracking-wide shadow-sm">
+                        <span id="detail-qty-unit">1 pcs</span>
+                    </div>
+                    <div id="detail-type-badge" class="hidden bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-lg text-[12px] font-bold tracking-wide"></div>
+                    <div id="detail-rack-badge" class="hidden bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-lg text-[12px] font-extrabold tracking-wide"></div>
+                </div>
+                <div id="detail-models-box" class="hidden mt-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                    <p class="text-[10px] font-black uppercase tracking-wider text-emerald-700 mb-1"><i class="fas fa-mobile-alt mr-1"></i> Compatible Phone Models</p>
+                    <p id="detail-models-text" class="text-xs font-bold text-emerald-900"></p>
                 </div>
             </div>
 
@@ -1024,8 +1047,15 @@
                         try { const dec = JSON.parse(decodeURIComponent(safeImages)); if(dec.length > 0 && dec[0]) firstImg = dec[0]; } catch(e){}
                     }
 
+                    const modelsText = Array.isArray(product.compatibleModels) ? product.compatibleModels.join(', ') : (product.compatibleModelsText || '');
+                    const coverTypeVal = product.coverType || '';
+                    const rackVal = product.rackLocation || '';
+                    const searchAttr = `${product.name || ''} ${modelsText} ${coverTypeVal} ${rackVal} ${product.description || ''}`.toLowerCase().replace(/"/g, '&quot;');
+                    const modelsBadgeHtml = modelsText ? `<p class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2 py-1 mt-1.5 font-bold line-clamp-1"><i class="fas fa-mobile-alt mr-1"></i>${modelsText}</p>` : '';
+                    const rackBadgeHtml = rackVal ? `<span class="inline-block mt-1.5 text-[9px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded"><i class="fas fa-th-large mr-1"></i>${rackVal}</span>` : '';
+
                     html += `
-                    <div onclick="openProductDetails('${safeName}', '${product.mrp||0}', '${product.price}', '${safeShopName}', '${globalShopPhone}', '${safeImages}', currentShopId, ${isServiceItem}, '${safeDesc}', '${qtySize}', '${safeUnit}')" class="grid-item p-4 flex flex-col active:bg-gray-50 transition relative cursor-pointer">
+                    <div data-search="${searchAttr}" data-cover-type="${coverTypeVal.replace(/"/g, '&quot;')}" data-models="${modelsText.replace(/"/g, '&quot;')}" data-rack="${rackVal.replace(/"/g, '&quot;')}" onclick="openProductDetails('${safeName}', '${product.mrp||0}', '${product.price}', '${safeShopName}', '${globalShopPhone}', '${safeImages}', currentShopId, ${isServiceItem}, '${safeDesc}', '${qtySize}', '${safeUnit}', '${encodeURIComponent(modelsText)}', '${encodeURIComponent(coverTypeVal)}', '${encodeURIComponent(rackVal)}')" class="grid-item p-4 flex flex-col active:bg-gray-50 transition relative cursor-pointer">
                         <div class="w-full aspect-square bg-gray-50 rounded-[14px] mb-3 flex items-center justify-center overflow-hidden relative">
                             ${firstImg ? `<img src="${firstImg}" class="w-full h-full object-cover">` : `<i class="fas fa-box text-3xl text-gray-200"></i>`}
                             ${discountBadgeHtml}
@@ -1116,8 +1146,15 @@
                         try { const dec = JSON.parse(decodeURIComponent(safeImages)); if(dec.length > 0 && dec[0]) firstImg = dec[0]; } catch(e){}
                     }
 
+                    const modelsText = Array.isArray(product.compatibleModels) ? product.compatibleModels.join(', ') : (product.compatibleModelsText || '');
+                    const coverTypeVal = product.coverType || '';
+                    const rackVal = product.rackLocation || '';
+                    const searchAttr = `${product.name || ''} ${modelsText} ${coverTypeVal} ${rackVal} ${product.description || ''}`.toLowerCase().replace(/"/g, '&quot;');
+                    const modelsBadgeHtml = modelsText ? `<p class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-md px-2 py-1 mt-1.5 font-bold line-clamp-1"><i class="fas fa-mobile-alt mr-1"></i>${modelsText}</p>` : '';
+                    const rackBadgeHtml = rackVal ? `<span class="inline-block mt-1.5 text-[9px] font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded"><i class="fas fa-th-large mr-1"></i>${rackVal}</span>` : '';
+
                     html += `
-                    <div onclick="openProductDetails('${safeName}', '${product.mrp||0}', '${product.price}', '${safeShopName}', '${globalShopPhone}', '${safeImages}', currentShopId, ${isServiceItem}, '${safeDesc}', '${qtySize}', '${safeUnit}')" class="grid-item p-4 flex flex-col active:bg-gray-50 transition relative cursor-pointer">
+                    <div data-search="${searchAttr}" data-cover-type="${coverTypeVal.replace(/"/g, '&quot;')}" data-models="${modelsText.replace(/"/g, '&quot;')}" data-rack="${rackVal.replace(/"/g, '&quot;')}" onclick="openProductDetails('${safeName}', '${product.mrp||0}', '${product.price}', '${safeShopName}', '${globalShopPhone}', '${safeImages}', currentShopId, ${isServiceItem}, '${safeDesc}', '${qtySize}', '${safeUnit}', '${encodeURIComponent(modelsText)}', '${encodeURIComponent(coverTypeVal)}', '${encodeURIComponent(rackVal)}')" class="grid-item p-4 flex flex-col active:bg-gray-50 transition relative cursor-pointer">
                         <div class="w-full aspect-square bg-gray-50 rounded-[14px] mb-3 flex items-center justify-center overflow-hidden relative">
                             ${firstImg ? `<img src="${firstImg}" class="w-full h-full object-cover">` : `<i class="fas fa-box text-3xl text-gray-200"></i>`}
                             ${discountBadgeHtml}
@@ -1164,7 +1201,26 @@
         }
 
         // ✨ UPDATED MODAL FUNCTION ✨
-        function openProductDetails(safeName, mrp, price, safeShopName, shopPhone, safeImagesArr, shopId, isService, safeDesc, qtySize = 1, safeUnit = 'pcs') {
+        function openProductDetails(safeName, mrp, price, safeShopName, shopPhone, safeImagesArr, shopId, isService, safeDesc, qtySize = 1, safeUnit = 'pcs', safeModels = '', safeCoverType = '', safeRack = '') {
+            const modelsStr = safeModels ? decodeURIComponent(safeModels) : '';
+            const coverTypeStr = safeCoverType ? decodeURIComponent(safeCoverType) : '';
+            const rackStr = safeRack ? decodeURIComponent(safeRack) : '';
+            const typeBadgeEl = document.getElementById('detail-type-badge');
+            const rackBadgeEl = document.getElementById('detail-rack-badge');
+            const modelsBoxEl = document.getElementById('detail-models-box');
+            const modelsTextEl = document.getElementById('detail-models-text');
+            if (typeBadgeEl) {
+                if (coverTypeStr) { typeBadgeEl.textContent = coverTypeStr; typeBadgeEl.classList.remove('hidden'); }
+                else typeBadgeEl.classList.add('hidden');
+            }
+            if (rackBadgeEl) {
+                if (rackStr) { rackBadgeEl.innerHTML = `<i class="fas fa-th-large mr-1"></i>${rackStr}`; rackBadgeEl.classList.remove('hidden'); }
+                else rackBadgeEl.classList.add('hidden');
+            }
+            if (modelsBoxEl && modelsTextEl) {
+                if (modelsStr) { modelsTextEl.textContent = modelsStr; modelsBoxEl.classList.remove('hidden'); }
+                else modelsBoxEl.classList.add('hidden');
+            }
             const name = decodeURIComponent(safeName);
             const shopName = decodeURIComponent(safeShopName);
             const desc = decodeURIComponent(safeDesc);
@@ -2417,17 +2473,33 @@ async function submitOrder(e) {
 
         function closeSuccessAndGoToOrders() { window.location.href = 'my-orders.html'; }
 
+        let selectedCoverTypeFilter = '';
+
+        function selectCoverTypeFilter(typeVal, btnEl) {
+            selectedCoverTypeFilter = typeVal || '';
+            document.querySelectorAll('#cover-type-pills .ctype-pill').forEach(b => {
+                b.className = 'ctype-pill px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-gray-50 text-gray-700 border border-gray-200 hover:border-purple-400 transition';
+            });
+            if (btnEl) {
+                btnEl.className = 'ctype-pill px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap bg-gray-900 text-white border border-gray-900 transition';
+            }
+            const searchEl = document.getElementById('store-product-search');
+            filterStoreProducts(searchEl ? searchEl.value : '');
+        }
+
         function filterStoreProducts(query) {
-            query = query.toLowerCase().trim();
+            query = (query || '').toLowerCase().trim();
             const container = document.getElementById('products-grid'); 
             if (!container) return;
-            const productCards = container.children;
-            for (let i = 0; i < productCards.length; i++) {
-                const card = productCards[i];
-                if(card.innerText.includes("Loading catalog") || card.innerText.includes("No products available")) continue; 
-                const text = card.innerText.toLowerCase();
-                if (text.includes(query)) card.style.display = ''; else card.style.display = 'none'; 
-            }
+            const productCards = container.querySelectorAll('.grid-item');
+            productCards.forEach(card => {
+                if (card.innerText.includes("Loading catalog") || card.innerText.includes("No products available")) return;
+                const searchable = (card.getAttribute('data-search') || card.innerText || '').toLowerCase();
+                const cType = (card.getAttribute('data-cover-type') || '').toLowerCase();
+                const matchesQuery = !query || searchable.includes(query);
+                const matchesType = !selectedCoverTypeFilter || cType === selectedCoverTypeFilter.toLowerCase();
+                card.style.display = (matchesQuery && matchesType) ? '' : 'none';
+            });
         }
 
         function fetchCustomerGPS(inputId, btnId) {

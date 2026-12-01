@@ -790,7 +790,35 @@
                                         
                                         <!-- ✨ NAYA: MRP & SELLING PRICE ✨ -->
                                                               <div class="flex flex-col gap-3">
-                                        <input type="text" id="prod-name" placeholder="Product Name (e.g. Amul Milk)" required class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-4 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
+                                        <input type="text" id="prod-name" placeholder="Product Name / Cover Design (e.g. Matte Black Cover)" required class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-4 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
+
+                                        <!-- ✨ MOBILE SHOP UPGRADE: RACK/BOX & COVER TYPE ✨ -->
+                                        <div class="flex flex-row gap-3">
+                                            <div class="flex-1 flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 focus-within:border-[#A855F7] transition shadow-sm">
+                                                <i class="fas fa-th-large text-[#A855F7] text-xs mr-2"></i>
+                                                <input type="text" id="prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827]">
+                                            </div>
+                                            <div class="flex-1 flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 focus-within:border-[#2563EB] transition shadow-sm">
+                                                <i class="fas fa-tag text-[#2563EB] text-xs mr-2"></i>
+                                                <select id="prod-cover-type" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827] cursor-pointer">
+                                                    <option value="">Type (Optional)</option>
+                                                    <option value="Silicone">Silicone Cover</option>
+                                                    <option value="Transparent">Transparent Cover</option>
+                                                    <option value="MagSafe">MagSafe Cover</option>
+                                                    <option value="Camera Ring">Camera Ring Cover</option>
+                                                    <option value="Flip / Leather">Flip / Leather</option>
+                                                    <option value="Tempered Glass">Tempered Glass</option>
+                                                    <option value="Charger / Cable">Charger / Cable</option>
+                                                    <option value="Audio / Neckband">Audio / Neckband</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <!-- ✨ MOBILE SHOP UPGRADE: COMPATIBLE PHONE MODELS ✨ -->
+                                        <div class="flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 focus-within:border-[#16A34A] transition shadow-sm">
+                                            <i class="fas fa-mobile-alt text-[#16A34A] text-sm mr-2.5"></i>
+                                            <input type="text" id="prod-models" placeholder="Phone Models (e.g. Vivo Y20, Y12s, Y20i - comma separated)" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827]">
+                                        </div>
                                         
                                         <!-- ✨ NAYA: MRP & SELLING PRICE ✨ -->
                                         <div class="flex flex-row gap-3">
@@ -883,7 +911,7 @@
                                 <!-- ✨ NAYA: INVENTORY SEARCH BAR ✨ -->
                                 <div class="relative mb-4 mt-2">
                                     <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-[#9CA3AF]"></i>
-                                    <input type="text" id="inventory-search" oninput="window.filterInventory()" placeholder="Search products by name..." class="w-full bg-[#F7F7F9] focus:bg-white border border-[#E5E7EB] focus:border-[#A855F7] rounded-[14px] h-[46px] pl-11 pr-4 text-sm font-semibold outline-none transition-all shadow-sm">
+                                    <input type="text" id="inventory-search" oninput="window.filterInventory()" placeholder="Search phone model (e.g. Vivo Y20), cover, or rack..." class="w-full bg-[#F7F7F9] focus:bg-white border border-[#E5E7EB] focus:border-[#A855F7] rounded-[14px] h-[46px] pl-11 pr-4 text-sm font-semibold outline-none transition-all shadow-sm">
                                 </div>
 
                             <div id="admin-products-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-1"></div>
@@ -1684,6 +1712,29 @@
             <form id="edit-product-form" onsubmit="handleEditProduct(event)" class="flex flex-col gap-4">
                 <div class="ios-input flex items-center px-4">
                     <input type="text" id="edit-prod-name" placeholder="Product Name" required class="w-full bg-transparent outline-none text-[#111827] font-semibold text-sm">
+                </div>
+                <div class="flex gap-2.5">
+                    <div class="ios-input flex items-center px-3 flex-1">
+                        <i class="fas fa-th-large text-[#A855F7] text-xs mr-2"></i>
+                        <input type="text" id="edit-prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs">
+                    </div>
+                    <div class="ios-input flex items-center px-3 flex-1">
+                        <select id="edit-prod-cover-type" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs cursor-pointer">
+                            <option value="">Type</option>
+                            <option value="Silicone">Silicone Cover</option>
+                            <option value="Transparent">Transparent Cover</option>
+                            <option value="MagSafe">MagSafe Cover</option>
+                            <option value="Camera Ring">Camera Ring Cover</option>
+                            <option value="Flip / Leather">Flip / Leather</option>
+                            <option value="Tempered Glass">Tempered Glass</option>
+                            <option value="Charger / Cable">Charger / Cable</option>
+                            <option value="Audio / Neckband">Audio / Neckband</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ios-input flex items-center px-4">
+                    <i class="fas fa-mobile-alt text-[#16A34A] text-xs mr-2.5"></i>
+                    <input type="text" id="edit-prod-models" placeholder="Phone Models (comma separated)" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs">
                 </div>
                                 <div class="flex gap-3">
                     <div class="ios-input flex items-center px-4 flex-1">
@@ -3933,18 +3984,36 @@ async function processImage(fileInput) {
                 let qtyVal = p.qtySize !== undefined ? p.qtySize : (p.stock !== undefined ? p.stock : 1);
                 let qtyHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-[#F3E8FF] text-[#A855F7] border border-[#E9D5FF] ml-2">${qtyVal} ${p.unit||'pcs'}</span>`;
                 
-                html += `<div class="bg-white border border-[#E5E7EB] rounded-[16px] p-3 sm:p-4 flex justify-between items-center hover:shadow-md transition">
-                    <div class="flex items-center gap-3 min-w-0 flex-1 pr-2">
+                let rackHtml = p.rackLocation ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-[6px] bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-th-large text-[9px]"></i> ${p.rackLocation}</span>` : '';
+                let typeHtml = p.coverType ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-blue-50 text-blue-700 border border-blue-200">${p.coverType}</span>` : '';
+                let modelsStr = Array.isArray(p.compatibleModels) ? p.compatibleModels.join(', ') : (p.compatibleModelsText || '');
+                let modelsHtml = modelsStr ? `<p class="text-[11px] text-emerald-700 bg-emerald-50/80 border border-emerald-100 rounded-lg px-2 py-1 mt-1.5 font-semibold truncate"><i class="fas fa-mobile-alt mr-1"></i>${modelsStr}</p>` : '';
+                let searchBlob = `${p.name || ''} ${p.rackLocation || ''} ${p.coverType || ''} ${modelsStr} ${p.description || ''}`.toLowerCase().replace(/"/g, '&quot;');
+
+                html += `<div data-search="${searchBlob}" class="inv-product-card bg-white border border-[#E5E7EB] rounded-[16px] p-3 sm:p-4 flex justify-between items-start hover:shadow-md transition">
+                    <div class="flex items-start gap-3 min-w-0 flex-1 pr-2">
                         ${imgHtml}
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <h4 class="text-[#111827] font-bold text-sm truncate">${p.name}</h4>
-                            <div class="flex items-center mt-0.5">${priceHtml}${qtyHtml}</div>
+                            <div class="flex items-center flex-wrap mt-0.5">${priceHtml}${qtyHtml}</div>
+                            ${(rackHtml || typeHtml) ? `<div class="flex items-center flex-wrap gap-1.5 mt-1.5">${rackHtml}${typeHtml}</div>` : ''}
+                            ${modelsHtml}
                         </div>
                     </div>
                     <div class="flex gap-2 shrink-0"><button onclick="openEditProductModal('${p.id}')" class="w-8 h-8 bg-[#F3E8FF] text-[#A855F7] rounded-[8px] flex items-center justify-center hover:bg-[#A855F7] hover:text-white transition shadow-sm"><i class="fas fa-pen text-xs"></i></button><button onclick="deleteProduct('${p.id}')" class="w-8 h-8 bg-[#FEF2F2] text-[#DC2626] rounded-[8px] flex items-center justify-center hover:bg-[#DC2626] hover:text-white transition shadow-sm"><i class="fas fa-trash-alt text-xs"></i></button></div>
                 </div>`;
             }); list.innerHTML = html;
+            if (typeof window.filterInventory === 'function') window.filterInventory();
         }
+
+        window.filterInventory = function() {
+            const input = document.getElementById('inventory-search');
+            const q = input ? input.value.toLowerCase().trim() : '';
+            document.querySelectorAll('#admin-products-list .inv-product-card').forEach(card => {
+                const blob = card.getAttribute('data-search') || card.innerText.toLowerCase();
+                card.style.display = (!q || blob.includes(q)) ? '' : 'none';
+            });
+        };
 
 // 2. Updated Add Product Function
 async function addProduct(e) {
@@ -4008,12 +4077,21 @@ async function addProduct(e) {
             rankScore = 50;
         }
 
+        const rackLocation = document.getElementById('prod-rack') ? document.getElementById('prod-rack').value.trim() : '';
+        const coverType = document.getElementById('prod-cover-type') ? document.getElementById('prod-cover-type').value.trim() : '';
+        const rawModels = document.getElementById('prod-models') ? document.getElementById('prod-models').value.trim() : '';
+        const compatibleModels = rawModels ? rawModels.split(',').map(m => m.trim()).filter(Boolean) : [];
+
         let pd = { 
             name: n, 
             mrp: mrpVal, 
             price: p, 
             qtySize: qtySize, 
             unit: unit, 
+            rackLocation: rackLocation,
+            coverType: coverType,
+            compatibleModels: compatibleModels,
+            compatibleModelsText: compatibleModels.join(', '),
             description: desc, 
             image: imgBase64_1,     
             image2: imgBase64_2,    
@@ -4051,6 +4129,11 @@ async function addProduct(e) {
             document.getElementById('edit-prod-mrp').value = p.mrp || p.price; 
             document.getElementById('edit-prod-price').value = p.price; 
             document.getElementById('edit-prod-qty').value = p.qtySize !== undefined ? p.qtySize : (p.stock !== undefined ? p.stock : 1);
+            if (document.getElementById('edit-prod-rack')) document.getElementById('edit-prod-rack').value = p.rackLocation || '';
+            if (document.getElementById('edit-prod-cover-type')) document.getElementById('edit-prod-cover-type').value = p.coverType || '';
+            if (document.getElementById('edit-prod-models')) {
+                document.getElementById('edit-prod-models').value = Array.isArray(p.compatibleModels) ? p.compatibleModels.join(', ') : (p.compatibleModelsText || '');
+            }
             document.getElementById('edit-prod-desc').value = p.description || '';
 
             const unitVal = p.unit || 'pcs';
@@ -4091,7 +4174,22 @@ async function handleEditProduct(e) {
     btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Updating...`; 
     btn.disabled = true;
 
-    let updateData = { name: n, mrp: mrpVal, price: p, qtySize: qtySize, unit: unit, description: updatedDesc };
+    const editRack = document.getElementById('edit-prod-rack') ? document.getElementById('edit-prod-rack').value.trim() : '';
+    const editCoverType = document.getElementById('edit-prod-cover-type') ? document.getElementById('edit-prod-cover-type').value.trim() : '';
+    const editRawModels = document.getElementById('edit-prod-models') ? document.getElementById('edit-prod-models').value.trim() : '';
+    const editModelsArr = editRawModels ? editRawModels.split(',').map(m => m.trim()).filter(Boolean) : [];
+    let updateData = {
+        name: n,
+        mrp: mrpVal,
+        price: p,
+        qtySize: qtySize,
+        unit: unit,
+        rackLocation: editRack,
+        coverType: editCoverType,
+        compatibleModels: editModelsArr,
+        compatibleModelsText: editModelsArr.join(', '),
+        description: updatedDesc
+    };
     
     try {
         // ✨ Image Cross/Delete Logic Handle karna ✨
@@ -4126,6 +4224,10 @@ async function handleEditProduct(e) {
             storeProducts[idx].price = p; 
             storeProducts[idx].qtySize = qtySize; 
             storeProducts[idx].unit = unit; 
+            storeProducts[idx].rackLocation = editRack;
+            storeProducts[idx].coverType = editCoverType;
+            storeProducts[idx].compatibleModels = editModelsArr;
+            storeProducts[idx].compatibleModelsText = editModelsArr.join(', ');
             storeProducts[idx].description = updatedDesc; 
             
             if (newImg1 !== "") storeProducts[idx].image = newImg1;

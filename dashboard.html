@@ -792,32 +792,38 @@
                                                               <div class="flex flex-col gap-3">
                                         <input type="text" id="prod-name" placeholder="Product Name / Cover Design (e.g. Matte Black Cover)" required class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-4 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
 
-                                        <!-- ✨ MOBILE SHOP UPGRADE: RACK/BOX & COVER TYPE ✨ -->
-                                        <div class="flex flex-row gap-3">
-                                            <div class="flex-1 flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 focus-within:border-[#A855F7] transition shadow-sm">
-                                                <i class="fas fa-th-large text-[#A855F7] text-xs mr-2"></i>
-                                                <input type="text" id="prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827]">
+                                        <!-- ✨ CONDITIONAL MOBILE & TECH FIELDS (ONLY FOR ELECTRONICS & TECH) ✨ -->
+                                        <div id="mobile-shop-fields-group" class="hidden flex-col gap-2.5 bg-purple-50/50 border border-purple-100/80 rounded-[16px] p-3">
+                                            <div class="flex items-center justify-between px-0.5">
+                                                <span class="text-[10px] font-black uppercase tracking-widest text-purple-700 flex items-center gap-1.5">
+                                                    <i class="fas fa-mobile-alt"></i> Cover &amp; Model Finder
+                                                </span>
+                                                <span class="text-[10px] font-semibold text-purple-500">Electronics &amp; Tech</span>
                                             </div>
-                                            <div class="flex-1 flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 focus-within:border-[#2563EB] transition shadow-sm">
-                                                <i class="fas fa-tag text-[#2563EB] text-xs mr-2"></i>
-                                                <select id="prod-cover-type" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827] cursor-pointer">
-                                                    <option value="">Type (Optional)</option>
-                                                    <option value="Silicone">Silicone Cover</option>
-                                                    <option value="Transparent">Transparent Cover</option>
-                                                    <option value="MagSafe">MagSafe Cover</option>
-                                                    <option value="Camera Ring">Camera Ring Cover</option>
-                                                    <option value="Flip / Leather">Flip / Leather</option>
-                                                    <option value="Tempered Glass">Tempered Glass</option>
-                                                    <option value="Charger / Cable">Charger / Cable</option>
-                                                    <option value="Audio / Neckband">Audio / Neckband</option>
-                                                </select>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                                <div class="flex items-center bg-white border border-gray-200/90 rounded-[12px] px-3 h-11 focus-within:border-purple-500 focus-within:ring-2 focus-within:ring-purple-100 transition min-w-0">
+                                                    <i class="fas fa-th-large text-purple-600 text-xs mr-2.5 shrink-0"></i>
+                                                    <input type="text" id="prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full min-w-0 bg-transparent text-xs sm:text-sm font-semibold outline-none text-[#111827]">
+                                                </div>
+                                                <div class="flex items-center bg-white border border-gray-200/90 rounded-[12px] px-3 h-11 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 transition min-w-0">
+                                                    <i class="fas fa-tag text-blue-600 text-xs mr-2.5 shrink-0"></i>
+                                                    <select id="prod-cover-type" class="w-full min-w-0 bg-transparent text-xs sm:text-sm font-semibold outline-none text-[#111827] cursor-pointer">
+                                                        <option value="">Accessory Type</option>
+                                                        <option value="Silicone">Silicone Cover</option>
+                                                        <option value="Transparent">Transparent Cover</option>
+                                                        <option value="MagSafe">MagSafe Cover</option>
+                                                        <option value="Camera Ring">Camera Ring Cover</option>
+                                                        <option value="Flip / Leather">Flip / Leather</option>
+                                                        <option value="Tempered Glass">Tempered Glass</option>
+                                                        <option value="Charger / Cable">Charger / Cable</option>
+                                                        <option value="Audio / Neckband">Audio / Neckband</option>
+                                                    </select>
+                                                </div>
                                             </div>
-                                        </div>
-
-                                        <!-- ✨ MOBILE SHOP UPGRADE: COMPATIBLE PHONE MODELS ✨ -->
-                                        <div class="flex items-center bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 focus-within:border-[#16A34A] transition shadow-sm">
-                                            <i class="fas fa-mobile-alt text-[#16A34A] text-sm mr-2.5"></i>
-                                            <input type="text" id="prod-models" placeholder="Phone Models (e.g. Vivo Y20, Y12s, Y20i - comma separated)" class="w-full bg-transparent text-sm font-semibold outline-none text-[#111827]">
+                                            <div class="flex items-center bg-white border border-gray-200/90 rounded-[12px] px-3.5 h-11 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-100 transition min-w-0">
+                                                <i class="fas fa-mobile-alt text-emerald-600 text-sm mr-2.5 shrink-0"></i>
+                                                <input type="text" id="prod-models" placeholder="Models: Vivo Y20, Y12s, Y20i..." class="w-full min-w-0 bg-transparent text-xs sm:text-sm font-semibold outline-none text-[#111827]">
+                                            </div>
                                         </div>
                                         
                                         <!-- ✨ NAYA: MRP & SELLING PRICE ✨ -->
@@ -1713,28 +1719,30 @@
                 <div class="ios-input flex items-center px-4">
                     <input type="text" id="edit-prod-name" placeholder="Product Name" required class="w-full bg-transparent outline-none text-[#111827] font-semibold text-sm">
                 </div>
-                <div class="flex gap-2.5">
-                    <div class="ios-input flex items-center px-3 flex-1">
-                        <i class="fas fa-th-large text-[#A855F7] text-xs mr-2"></i>
-                        <input type="text" id="edit-prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs">
+                <div id="edit-mobile-shop-fields-group" class="hidden flex-col gap-2.5 bg-purple-50/50 border border-purple-100/80 rounded-[16px] p-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="bg-white border border-gray-200 rounded-[12px] flex items-center px-3 h-11 min-w-0">
+                            <i class="fas fa-th-large text-[#A855F7] text-xs mr-2 shrink-0"></i>
+                            <input type="text" id="edit-prod-rack" placeholder="Rack / Box (e.g. Rack B-4)" class="w-full min-w-0 bg-transparent outline-none text-[#111827] font-semibold text-xs">
+                        </div>
+                        <div class="bg-white border border-gray-200 rounded-[12px] flex items-center px-3 h-11 min-w-0">
+                            <select id="edit-prod-cover-type" class="w-full min-w-0 bg-transparent outline-none text-[#111827] font-semibold text-xs cursor-pointer">
+                                <option value="">Type</option>
+                                <option value="Silicone">Silicone Cover</option>
+                                <option value="Transparent">Transparent Cover</option>
+                                <option value="MagSafe">MagSafe Cover</option>
+                                <option value="Camera Ring">Camera Ring Cover</option>
+                                <option value="Flip / Leather">Flip / Leather</option>
+                                <option value="Tempered Glass">Tempered Glass</option>
+                                <option value="Charger / Cable">Charger / Cable</option>
+                                <option value="Audio / Neckband">Audio / Neckband</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="ios-input flex items-center px-3 flex-1">
-                        <select id="edit-prod-cover-type" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs cursor-pointer">
-                            <option value="">Type</option>
-                            <option value="Silicone">Silicone Cover</option>
-                            <option value="Transparent">Transparent Cover</option>
-                            <option value="MagSafe">MagSafe Cover</option>
-                            <option value="Camera Ring">Camera Ring Cover</option>
-                            <option value="Flip / Leather">Flip / Leather</option>
-                            <option value="Tempered Glass">Tempered Glass</option>
-                            <option value="Charger / Cable">Charger / Cable</option>
-                            <option value="Audio / Neckband">Audio / Neckband</option>
-                        </select>
+                    <div class="bg-white border border-gray-200 rounded-[12px] flex items-center px-3.5 h-11 min-w-0">
+                        <i class="fas fa-mobile-alt text-[#16A34A] text-xs mr-2.5 shrink-0"></i>
+                        <input type="text" id="edit-prod-models" placeholder="Phone Models (comma separated)" class="w-full min-w-0 bg-transparent outline-none text-[#111827] font-semibold text-xs">
                     </div>
-                </div>
-                <div class="ios-input flex items-center px-4">
-                    <i class="fas fa-mobile-alt text-[#16A34A] text-xs mr-2.5"></i>
-                    <input type="text" id="edit-prod-models" placeholder="Phone Models (comma separated)" class="w-full bg-transparent outline-none text-[#111827] font-semibold text-xs">
                 </div>
                                 <div class="flex gap-3">
                     <div class="ios-input flex items-center px-4 flex-1">
@@ -2330,6 +2338,27 @@ function applyProLocks(shopData) {
                     
                     document.getElementById('store-setup-modal')?.classList.add('hidden');
                     document.getElementById('main-dashboard')?.classList.remove('hidden');
+                    window.syncMobileShopVisibility = function() {
+                        const cat = (globalShopData && globalShopData.category) ? String(globalShopData.category).toLowerCase() : '';
+                        const isMobileTech = cat.includes('mobile') || cat.includes('electronic') || cat.includes('tech');
+                        const addGroup = document.getElementById('mobile-shop-fields-group');
+                        const editGroup = document.getElementById('edit-mobile-shop-fields-group');
+                        const invSearch = document.getElementById('inventory-search');
+                        if (addGroup) {
+                            addGroup.classList.toggle('hidden', !isMobileTech);
+                            addGroup.classList.toggle('flex', isMobileTech);
+                        }
+                        if (editGroup) {
+                            editGroup.classList.toggle('hidden', !isMobileTech);
+                            editGroup.classList.toggle('flex', isMobileTech);
+                        }
+                        if (invSearch) {
+                            invSearch.placeholder = isMobileTech
+                                ? 'Search phone model (Vivo Y20), cover, or rack...'
+                                : 'Search products by name...';
+                        }
+                    };
+                    window.syncMobileShopVisibility();
                     document.getElementById('store-name-display').innerText = globalShopData.shopName;
                     document.getElementById('menu-owner-name').innerText = globalShopData.ownerName;
                                         // ✨ NAYA: Dashboard header me logo/photo lagane ka code ✨
@@ -3984,10 +4013,12 @@ async function processImage(fileInput) {
                 let qtyVal = p.qtySize !== undefined ? p.qtySize : (p.stock !== undefined ? p.stock : 1);
                 let qtyHtml = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-[#F3E8FF] text-[#A855F7] border border-[#E9D5FF] ml-2">${qtyVal} ${p.unit||'pcs'}</span>`;
                 
-                let rackHtml = p.rackLocation ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-[6px] bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-th-large text-[9px]"></i> ${p.rackLocation}</span>` : '';
-                let typeHtml = p.coverType ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-blue-50 text-blue-700 border border-blue-200">${p.coverType}</span>` : '';
+                const curCatLower = (globalShopData && globalShopData.category) ? String(globalShopData.category).toLowerCase() : '';
+                const showMobileShopMeta = curCatLower.includes('mobile') || curCatLower.includes('electronic') || curCatLower.includes('tech');
+                let rackHtml = (showMobileShopMeta && p.rackLocation) ? `<span class="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-[6px] bg-amber-50 text-amber-700 border border-amber-200"><i class="fas fa-th-large text-[9px]"></i> ${p.rackLocation}</span>` : '';
+                let typeHtml = (showMobileShopMeta && p.coverType) ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-[6px] bg-blue-50 text-blue-700 border border-blue-200">${p.coverType}</span>` : '';
                 let modelsStr = Array.isArray(p.compatibleModels) ? p.compatibleModels.join(', ') : (p.compatibleModelsText || '');
-                let modelsHtml = modelsStr ? `<p class="text-[11px] text-emerald-700 bg-emerald-50/80 border border-emerald-100 rounded-lg px-2 py-1 mt-1.5 font-semibold truncate"><i class="fas fa-mobile-alt mr-1"></i>${modelsStr}</p>` : '';
+                let modelsHtml = (showMobileShopMeta && modelsStr) ? `<p class="text-[11px] text-emerald-700 bg-emerald-50/80 border border-emerald-100 rounded-lg px-2 py-1 mt-1.5 font-semibold truncate"><i class="fas fa-mobile-alt mr-1"></i>${modelsStr}</p>` : '';
                 let searchBlob = `${p.name || ''} ${p.rackLocation || ''} ${p.coverType || ''} ${modelsStr} ${p.description || ''}`.toLowerCase().replace(/"/g, '&quot;');
 
                 html += `<div data-search="${searchBlob}" class="inv-product-card bg-white border border-[#E5E7EB] rounded-[16px] p-3 sm:p-4 flex justify-between items-start hover:shadow-md transition">
@@ -5232,6 +5263,7 @@ async function deleteProduct(id) {
                 
                 if(!globalShopData) globalShopData = {};
                 Object.assign(globalShopData, updateData);
+                if (typeof window.syncMobileShopVisibility === 'function') window.syncMobileShopVisibility();
                 localStorage.setItem('BikriPage_owner_name', ownerName);
                 
                 const wizard = document.getElementById('store-setup-modal');

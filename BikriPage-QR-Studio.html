@@ -1160,9 +1160,27 @@
         // Photo / Multi-Image Gallery QR State
         var STORAGE_GALLERY_KEY = "bp_qr_studio_galleries";
         var galleryDraftImages = [];
+        var gallerySelectedIndices = {};
+        var unlockedGalleryPhotoKeys = {};
         var activeGalleryShareUrl = "";
         var activeGalleryCloudId = "";
         var gallerySyncTimer = null;
+
+        async function hashPasswordSha256(plain) {
+            var str = String(plain || "");
+            if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+                var data = new TextEncoder().encode(str);
+                var digest = await window.crypto.subtle.digest("SHA-256", data);
+                var arr = Array.from(new Uint8Array(digest));
+                return arr.map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+            }
+            var h = 2166136261;
+            for (var i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            return "fnv_" + (h >>> 0).toString(16);
+        }
 
         // Distinct aesthetic themes with unique layout geometry, surfaces, accents & typography feel
         var cardThemes = {
@@ -1556,6 +1574,18 @@
                         '<i class="fas fa-circle-notch fa-spin text-blue-600"></i>' +
                         '<span id="gal-sync-status-text">Processing &amp; syncing photos...</span>' +
                         '</div>' +
+                        '<div id="gal-lock-controls" class="' + (galleryDraftImages.length ? 'block' : 'hidden') + ' p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2">' +
+                        '<div class="flex items-center justify-between gap-2">' +
+                        '<span class="text-[11px] font-extrabold text-amber-950 flex items-center gap-1.5"><i class="fas fa-lock text-amber-600"></i> Lock Selected Photos (<span id="gal-selected-count">0</span> selected)</span>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<button type="button" id="btn-gal-select-all" class="text-[10px] font-bold text-blue-700 hover:underline">Select All</button>' +
+                        '<button type="button" id="btn-gal-unselect-all" class="text-[10px] font-bold text-gray-600 hover:underline">Unselect</button>' +
+                        '</div></div>' +
+                        '<div class="flex items-center gap-2">' +
+                        '<input type="password" id="fld-gal-lock-pass" placeholder="Set password for selected photos..." class="flex-1 ios-input rounded-xl px-3 py-2 text-xs font-semibold bg-white">' +
+                        '<button type="button" id="btn-apply-gal-lock" class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition active:scale-95 shrink-0"><i class="fas fa-lock mr-1"></i> Lock Selected</button>' +
+                        '<button type="button" id="btn-unlock-gal-selected" class="px-2.5 py-2 rounded-xl bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 text-[11px] font-bold transition active:scale-95 shrink-0" title="Remove lock from selected"><i class="fas fa-lock-open"></i></button>' +
+                        '</div></div>' +
                         '<p class="text-[10px] text-gray-500 bg-fuchsia-50/60 border border-fuchsia-100 rounded-xl px-3 py-2 leading-relaxed">' +
                         '<i class="fas fa-clock text-fuchsia-600 mr-1"></i> <strong>1-Hour Temporary Draft:</strong> Unsaved photos stay for 1 hour. Click <strong>Save to My Codes</strong> to keep them permanently until deleted.' +
                         '</p></div>';
@@ -2808,6 +2838,8 @@
             var titleEl = document.getElementById("fld-gal-title");
             var descEl = document.getElementById("fld-gal-desc");
             var imgs = galleryDraftImages.map(function (img) { return img.dataUrl; });
+            var lockFlags = galleryDraftImages.map(function (img) { return !!img.locked; });
+            var passHashes = galleryDraftImages.map(function (img) { return img.passHash || ""; });
             var names = galleryDraftImages.map(function (img) { return img.name; });
 
             var oneHourLater = Date.now() + (60 * 60 * 1000);
@@ -2818,6 +2850,8 @@
                 description: (descEl && descEl.value.trim()) || "",
                 images: imgs,
                 names: names,
+                lockedList: lockFlags,
+                passHashes: passHashes,
                 photoCount: imgs.length,
                 isSavedPermanent: !!activeGalleryIsPermanent,
                 expiresAt: activeGalleryIsPermanent ? 0 : oneHourLater,
@@ -2836,6 +2870,8 @@
                         title: galData.title,
                         description: galData.description,
                         names: galData.names,
+                        lockedList: galData.lockedList || [],
+                        passHashes: galData.passHashes || [],
                         photoCount: imgs.length,
                         totalPages: totalPages,
                         isSavedPermanent: galData.isSavedPermanent,
@@ -2878,30 +2914,70 @@
             }, 350);
         }
 
+        function updateSelectedCountUi() {
+            var el = document.getElementById("gal-selected-count");
+            if (!el) return;
+            var cnt = Object.keys(gallerySelectedIndices).filter(function (k) {
+                return !!gallerySelectedIndices[k] && parseInt(k, 10) < galleryDraftImages.length;
+            }).length;
+            el.textContent = String(cnt);
+        }
+
         function renderGalleryDraftThumbs() {
             var grid = document.getElementById("gal-thumbs-grid");
             var countPill = document.getElementById("gal-count-pill");
             var actionsRow = document.getElementById("gal-actions-row");
+            var lockBox = document.getElementById("gal-lock-controls");
             if (countPill) countPill.textContent = galleryDraftImages.length + " / 500 Photos";
+            var hasImgs = galleryDraftImages.length > 0;
             if (actionsRow) {
-                actionsRow.classList.toggle("hidden", galleryDraftImages.length === 0);
-                actionsRow.classList.toggle("flex", galleryDraftImages.length > 0);
+                actionsRow.classList.toggle("hidden", !hasImgs);
+                actionsRow.classList.toggle("flex", hasImgs);
             }
+            if (lockBox) {
+                lockBox.classList.toggle("hidden", !hasImgs);
+                lockBox.classList.toggle("block", hasImgs);
+            }
+            updateSelectedCountUi();
             if (!grid) return;
 
             grid.innerHTML = galleryDraftImages.map(function (item, idx) {
-                return '<div class="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-100">' +
-                    '<img src="' + item.dataUrl + '" class="w-full h-full object-cover">' +
+                var isChecked = !!gallerySelectedIndices[idx];
+                var isLocked = !!item.locked;
+                return '<div class="relative group aspect-square rounded-xl overflow-hidden border ' + (isChecked ? 'border-blue-600 ring-2 ring-blue-500/40' : 'border-gray-200') + ' bg-gray-100">' +
+                    '<img src="' + item.dataUrl + '" class="w-full h-full object-cover ' + (isLocked ? 'blur-[2px] brightness-75' : '') + '">' +
+                    '<button type="button" data-sel-gal-idx="' + idx + '" class="absolute top-1 left-1 w-6 h-6 rounded-md ' + (isChecked ? 'bg-blue-600 text-white border-blue-600' : 'bg-white/90 text-gray-800 border-gray-300') + ' border text-[10px] font-bold flex items-center justify-center shadow" title="Select Photo">' +
+                    (isChecked ? '<i class="fas fa-check"></i>' : '') + '</button>' +
+                    (isLocked ? '<span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-amber-600 text-white flex items-center justify-center shadow-md pointer-events-none"><i class="fas fa-lock text-xs"></i></span>' : '') +
                     '<button type="button" data-rm-gal-idx="' + idx + '" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center hover:bg-red-600 transition" title="Remove">' +
                     '<i class="fas fa-times"></i></button>' +
-                    '<span class="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">' + (idx + 1) + '</span>' +
+                    '<span class="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">' + (idx + 1) + (isLocked ? ' 🔒' : '') + '</span>' +
                     '</div>';
             }).join("");
+
+            grid.querySelectorAll("[data-sel-gal-idx]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var idx = parseInt(btn.getAttribute("data-sel-gal-idx"), 10);
+                    if (gallerySelectedIndices[idx]) {
+                        delete gallerySelectedIndices[idx];
+                    } else {
+                        gallerySelectedIndices[idx] = true;
+                    }
+                    renderGalleryDraftThumbs();
+                });
+            });
 
             grid.querySelectorAll("[data-rm-gal-idx]").forEach(function (btn) {
                 btn.addEventListener("click", function () {
                     var idx = parseInt(btn.getAttribute("data-rm-gal-idx"), 10);
                     galleryDraftImages.splice(idx, 1);
+                    var nextSel = {};
+                    Object.keys(gallerySelectedIndices).forEach(function (k) {
+                        var ki = parseInt(k, 10);
+                        if (ki < idx) nextSel[ki] = true;
+                        else if (ki > idx) nextSel[ki - 1] = true;
+                    });
+                    gallerySelectedIndices = nextSel;
                     renderGalleryDraftThumbs();
                     renderLiveQr();
                     scheduleGallerySync();
@@ -3153,6 +3229,80 @@
                 });
             }
 
+            var selAllBtn = document.getElementById("btn-gal-select-all");
+            var unselAllBtn = document.getElementById("btn-gal-unselect-all");
+            var applyLockBtn = document.getElementById("btn-apply-gal-lock");
+            var unlockSelBtn = document.getElementById("btn-unlock-gal-selected");
+
+            if (selAllBtn) {
+                selAllBtn.addEventListener("click", function () {
+                    gallerySelectedIndices = {};
+                    for (var i = 0; i < galleryDraftImages.length; i++) {
+                        gallerySelectedIndices[i] = true;
+                    }
+                    renderGalleryDraftThumbs();
+                });
+            }
+
+            if (unselAllBtn) {
+                unselAllBtn.addEventListener("click", function () {
+                    gallerySelectedIndices = {};
+                    renderGalleryDraftThumbs();
+                });
+            }
+
+            if (applyLockBtn) {
+                applyLockBtn.addEventListener("click", async function () {
+                    var passInput = document.getElementById("fld-gal-lock-pass");
+                    var passVal = passInput ? passInput.value.trim() : "";
+                    var selectedIdx = Object.keys(gallerySelectedIndices)
+                        .filter(function (k) { return !!gallerySelectedIndices[k]; })
+                        .map(function (k) { return parseInt(k, 10); })
+                        .filter(function (i) { return i >= 0 && i < galleryDraftImages.length; });
+
+                    if (selectedIdx.length === 0) {
+                        showToast("Pehle photo select karein (top-left box tap karke)", "error");
+                        return;
+                    }
+                    if (!passVal || passVal.length < 3) {
+                        showToast("Kam se kam 3 character ka password set karein", "error");
+                        return;
+                    }
+                    var pHash = await hashPasswordSha256(passVal);
+                    selectedIdx.forEach(function (idx) {
+                        galleryDraftImages[idx].locked = true;
+                        galleryDraftImages[idx].passHash = pHash;
+                    });
+                    if (passInput) passInput.value = "";
+                    gallerySelectedIndices = {};
+                    renderGalleryDraftThumbs();
+                    await syncGalleryToCloud(false);
+                    showToast(selectedIdx.length + " selected photo(s) password-locked!");
+                });
+            }
+
+            if (unlockSelBtn) {
+                unlockSelBtn.addEventListener("click", async function () {
+                    var selectedIdx = Object.keys(gallerySelectedIndices)
+                        .filter(function (k) { return !!gallerySelectedIndices[k]; })
+                        .map(function (k) { return parseInt(k, 10); })
+                        .filter(function (i) { return i >= 0 && i < galleryDraftImages.length; });
+
+                    if (selectedIdx.length === 0) {
+                        showToast("Pehle photo select karein", "error");
+                        return;
+                    }
+                    selectedIdx.forEach(function (idx) {
+                        galleryDraftImages[idx].locked = false;
+                        galleryDraftImages[idx].passHash = "";
+                    });
+                    gallerySelectedIndices = {};
+                    renderGalleryDraftThumbs();
+                    await syncGalleryToCloud(false);
+                    showToast("Password lock hata diya gaya");
+                });
+            }
+
             if (previewBtn) {
                 previewBtn.addEventListener("click", async function () {
                     if (galleryDraftImages.length === 0) return;
@@ -3196,6 +3346,10 @@
 
             var imgs = Array.isArray(galData.images) ? galData.images : [];
             var names = Array.isArray(galData.names) ? galData.names : [];
+            var lockedList = Array.isArray(galData.lockedList) ? galData.lockedList : [];
+            var passHashes = Array.isArray(galData.passHashes) ? galData.passHashes : [];
+            var galKeyPrefix = (galData.id || "draft") + "_";
+
             document.getElementById("pub-gal-count-badge").textContent = imgs.length + (imgs.length === 1 ? " Photo" : " Photos");
             document.getElementById("pub-gal-title").textContent = galData.title || "Photo Gallery";
 
@@ -3214,6 +3368,19 @@
             grid.className = imgs.length === 1 ? "grid grid-cols-1 gap-3.5" : "grid grid-cols-2 gap-3";
             grid.innerHTML = imgs.map(function (src, i) {
                 var label = names[i] || ("Photo " + (i + 1));
+                var pKey = galKeyPrefix + i;
+                var isLocked = !!lockedList[i] && !unlockedGalleryPhotoKeys[pKey];
+
+                if (isLocked) {
+                    return '<div class="relative rounded-2xl overflow-hidden border border-amber-200 bg-amber-50/50 shadow-sm p-4 flex flex-col items-center justify-center text-center min-h-[190px]">' +
+                        '<div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-base mb-2"><i class="fas fa-lock"></i></div>' +
+                        '<p class="text-xs font-extrabold text-gray-900 truncate max-w-full">' + escapeHtml(label) + '</p>' +
+                        '<p class="text-[10px] text-amber-800 font-semibold mt-0.5 mb-3">Password Protected</p>' +
+                        '<button type="button" data-unlock-gal-idx="' + i + '" class="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-[11px] font-bold flex items-center gap-1.5 transition active:scale-95">' +
+                        '<i class="fas fa-key text-amber-400"></i> Unlock Photo</button>' +
+                        '</div>';
+                }
+
                 return '<div class="group relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 shadow-sm">' +
                     '<img src="' + src + '" alt="' + escapeHtml(label) + '" data-gal-view-idx="' + i + '" class="w-full ' + (imgs.length === 1 ? 'max-h-[420px] object-contain bg-gray-900' : 'aspect-square object-cover') + ' cursor-pointer transition group-hover:scale-[1.02]">' +
                     '<div class="p-2.5 bg-white flex items-center justify-between gap-2 border-t border-gray-100">' +
@@ -3221,6 +3388,23 @@
                     '<a href="' + src + '" download="' + escapeHtml(label) + '.jpg" class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center text-xs shrink-0" title="Download"><i class="fas fa-download"></i></a>' +
                     '</div></div>';
             }).join("");
+
+            grid.querySelectorAll("[data-unlock-gal-idx]").forEach(function (btn) {
+                btn.addEventListener("click", async function () {
+                    var idx = parseInt(btn.getAttribute("data-unlock-gal-idx"), 10);
+                    var entered = window.prompt("Is photo ko dekhne ke liye password daalein:");
+                    if (entered === null) return;
+                    var enteredHash = await hashPasswordSha256(entered.trim());
+                    var expectedHash = passHashes[idx] || "";
+                    if (expectedHash && enteredHash === expectedHash) {
+                        unlockedGalleryPhotoKeys[galKeyPrefix + idx] = true;
+                        openPublicGalleryView(galData, isDraftPreview);
+                        showToast("Photo unlocked!");
+                    } else {
+                        showToast("Galat password!", "error");
+                    }
+                });
+            });
 
             grid.querySelectorAll("[data-gal-view-idx]").forEach(function (imgEl) {
                 imgEl.addEventListener("click", function () {
@@ -3256,6 +3440,8 @@
                 title: metaDocData.title || "Live Photo Gallery",
                 description: metaDocData.description || "",
                 names: metaDocData.names || [],
+                lockedList: metaDocData.lockedList || [],
+                passHashes: metaDocData.passHashes || [],
                 images: allImgs
             };
         }

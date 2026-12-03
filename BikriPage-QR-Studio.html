@@ -19,9 +19,10 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
-    <!-- Firebase v8 SDKs (Short Cloud ID for Visiting Cards + Background Sync) -->
+    <!-- Firebase v8 SDKs (Short Cloud ID for Visiting Cards + Storage + Firestore Sync) -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
 
     <script>
         const firebaseConfig = {
@@ -35,7 +36,9 @@
         };
 
         var db = null;
+        var storageBucketRef = null;
         var firebaseReady = false;
+        var storageReady = false;
 
         try {
             if (typeof firebase !== "undefined") {
@@ -44,6 +47,10 @@
                 }
                 db = firebase.firestore();
                 firebaseReady = true;
+                if (typeof firebase.storage === "function") {
+                    storageBucketRef = firebase.storage().ref();
+                    storageReady = true;
+                }
             }
         } catch (e) {
             firebaseReady = false;
@@ -2642,11 +2649,11 @@
                     var origDataUrl = ev.target.result;
                     var img = new Image();
                     img.onload = function () {
-                        var maxDim = 1920;
-                        var needsResize = img.width > maxDim || img.height > maxDim;
+                        var maxDim = 1600;
                         var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
                         var w = Math.max(1, Math.round(img.width * scale));
                         var h = Math.max(1, Math.round(img.height * scale));
+
                         var canvas = document.createElement("canvas");
                         canvas.width = w;
                         canvas.height = h;
@@ -2655,22 +2662,32 @@
                         ctx.imageSmoothingQuality = "high";
                         ctx.drawImage(img, 0, 0, w, h);
 
-                        var hqDataUrl = canvas.toDataURL("image/webp", 0.92);
-                        if (!hqDataUrl || hqDataUrl.indexOf("data:image/webp") !== 0) {
-                            hqDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+                        // Adaptive quality: start high (0.88) and step down only if > ~420KB so Firestore free tier never hits 1MB doc limit
+                        var qualities = [0.88, 0.82, 0.76, 0.70];
+                        var chosenUrl = "";
+                        for (var q = 0; q < qualities.length; q++) {
+                            var attempt = canvas.toDataURL("image/webp", qualities[q]);
+                            if (!attempt || attempt.indexOf("data:image/webp") !== 0) {
+                                attempt = canvas.toDataURL("image/jpeg", qualities[q]);
+                            }
+                            chosenUrl = attempt;
+                            if (attempt.length <= 430000) {
+                                break;
+                            }
                         }
 
-                        // Keep original file if it is already compact and within 1920px
-                        var finalUrl = (!needsResize && origDataUrl && origDataUrl.length < 450000)
+                        var finalUrl = (origDataUrl && origDataUrl.length <= 430000 && scale === 1)
                             ? origDataUrl
-                            : hqDataUrl;
+                            : chosenUrl;
 
                         resolve({
-                            name: file.name.replace(/\.[^/.]+$/, "") || "Sony-Photo",
+                            name: file.name.replace(/\.[^/.]+$/, "") || "Photo",
                             dataUrl: finalUrl
                         });
                     };
-                    img.onerror = function () { resolve(null); };
+                    img.onerror = function () {
+                        resolve(null);
+                    };
                     img.src = origDataUrl;
                 };
                 reader.onerror = function () { resolve(null); };
@@ -2678,11 +2695,60 @@
             });
         }
 
-        function saveGalleryLocally(gid, payloadObj) {
+        function openGalleryIdb() {
+            return new Promise(function (resolve, reject) {
+                if (!("indexedDB" in window)) {
+                    reject(new Error("IndexedDB unavailable"));
+                    return;
+                }
+                var req = indexedDB.open("BikriPageGalleryDB", 1);
+                req.onupgradeneeded = function (e) {
+                    var idb = e.target.result;
+                    if (!idb.objectStoreNames.contains("galleries")) {
+                        idb.createObjectStore("galleries", { keyPath: "id" });
+                    }
+                };
+                req.onsuccess = function (e) { resolve(e.target.result); };
+                req.onerror = function (e) { reject(e.target.error); };
+            });
+        }
+
+        async function saveGalleryToIdb(gid, payloadObj) {
             try {
+                var idb = await openGalleryIdb();
+                var tx = idb.transaction("galleries", "readwrite");
+                tx.objectStore("galleries").put(payloadObj);
+            } catch (e) {}
+        }
+
+        async function loadGalleryFromIdb(gid) {
+            try {
+                var idb = await openGalleryIdb();
+                return await new Promise(function (resolve) {
+                    var tx = idb.transaction("galleries", "readonly");
+                    var req = tx.objectStore("galleries").get(gid);
+                    req.onsuccess = function () { resolve(req.result || null); };
+                    req.onerror = function () { resolve(null); };
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveGalleryLocally(gid, payloadObj) {
+            saveGalleryToIdb(gid, payloadObj);
+            try {
+                var lite = {
+                    id: payloadObj.id,
+                    deviceId: payloadObj.deviceId,
+                    title: payloadObj.title,
+                    description: payloadObj.description,
+                    names: payloadObj.names,
+                    photoCount: payloadObj.photoCount,
+                    updatedAt: payloadObj.updatedAt
+                };
                 var map = JSON.parse(localStorage.getItem(STORAGE_GALLERY_KEY) || "{}");
-                map[gid] = payloadObj;
-                // Keep latest 10 galleries in localStorage
+                map[gid] = lite;
                 var keys = Object.keys(map);
                 if (keys.length > 10) {
                     delete map[keys[0]];
@@ -2727,7 +2793,7 @@
             if (firebaseReady && db) {
                 try {
                     var pageSize = 1;
-                    var totalPages = Math.ceil(imgs.length / pageSize);
+                    var totalPages = imgs.length;
                     await db.collection("qr_studio_galleries").doc(activeGalleryCloudId).set({
                         id: galData.id,
                         deviceId: galData.deviceId,
@@ -2740,8 +2806,7 @@
                     }, { merge: true });
 
                     for (var p = 0; p < totalPages; p++) {
-                        var startIdx = p * pageSize;
-                        var chunkImgs = imgs.slice(startIdx, startIdx + pageSize);
+                        var chunkImgs = [imgs[p]];
                         await db.collection("qr_studio_galleries")
                             .doc(activeGalleryCloudId)
                             .collection("pages")
@@ -2752,12 +2817,10 @@
                                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                             });
                     }
-                    if (forceNotify) {
-                        showToast("Synced to cloud!");
-                    }
+                    if (forceNotify) showToast("Synced to cloud (Free Firestore)!");
                 } catch (err) {
                     if (forceNotify || navigator.onLine === false) {
-                        showToast("Saved on device; check connection for cloud sync.", "error");
+                        showToast("Saved on device; check internet connection for sync.", "error");
                     }
                 }
             }
@@ -2977,15 +3040,27 @@
                 setTimeout(function () { flash.style.opacity = "0"; }, 120);
             }
 
-            var maxDim = 1920;
+            var maxDim = 1600;
             var scale = Math.min(maxDim / videoEl.videoWidth, maxDim / videoEl.videoHeight, 1);
             var w = Math.max(1, Math.round(videoEl.videoWidth * scale));
             var h = Math.max(1, Math.round(videoEl.videoHeight * scale));
             var canvas = document.createElement("canvas");
             canvas.width = w;
             canvas.height = h;
-            canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
-            var dataUrl = canvas.toDataURL("image/webp", 0.92) || canvas.toDataURL("image/jpeg", 0.92);
+            var sctx = canvas.getContext("2d");
+            sctx.imageSmoothingEnabled = true;
+            sctx.imageSmoothingQuality = "high";
+            sctx.drawImage(videoEl, 0, 0, w, h);
+            var qs = [0.88, 0.82, 0.76, 0.70];
+            var dataUrl = "";
+            for (var qi = 0; qi < qs.length; qi++) {
+                var cand = canvas.toDataURL("image/webp", qs[qi]);
+                if (!cand || cand.indexOf("data:image/webp") !== 0) {
+                    cand = canvas.toDataURL("image/jpeg", qs[qi]);
+                }
+                dataUrl = cand;
+                if (cand.length <= 430000) break;
+            }
 
             galleryDraftImages.push({
                 name: "LiveCam-" + (galleryDraftImages.length + 1),
@@ -3118,9 +3193,13 @@
 
         async function assembleFullGalleryFromCloud(metaDocData, gid) {
             if (!metaDocData) return null;
+            if (metaDocData.storageMode === "storage_urls" && Array.isArray(metaDocData.images)) {
+                return metaDocData;
+            }
             if (Array.isArray(metaDocData.images) && metaDocData.images.length > 0 && !metaDocData.totalPages) {
                 return metaDocData;
             }
+            var totalPages = metaDocData.totalPages || 0;
             var allImgs = [];
             try {
                 var pagesSnap = await db.collection("qr_studio_galleries").doc(gid).collection("pages").get();
@@ -3158,7 +3237,16 @@
                     var doc = await db.collection("qr_studio_galleries").doc(gid).get();
                     if (doc.exists) {
                         var fullGal = await assembleFullGalleryFromCloud(doc.data(), gid);
-                        openPublicGalleryView(fullGal, false);
+                        if (fullGal && fullGal.images && fullGal.images.length > 0) {
+                            openPublicGalleryView(fullGal, false);
+                        } else {
+                            var localIdbFallback = await loadGalleryFromIdb(gid);
+                            if (localIdbFallback) {
+                                openPublicGalleryView(localIdbFallback, false);
+                            } else {
+                                openPublicGalleryView(fullGal, false);
+                            }
+                        }
                         var livePill = document.getElementById("pub-gal-live-pill");
                         if (livePill) {
                             livePill.classList.remove("hidden");
@@ -3167,11 +3255,13 @@
                         galleryUnsubscribe = db.collection("qr_studio_galleries").doc(gid).onSnapshot(async function (snap) {
                             if (snap.exists) {
                                 var updatedGal = await assembleFullGalleryFromCloud(snap.data(), gid);
-                                openPublicGalleryView(updatedGal, false);
-                                var lp = document.getElementById("pub-gal-live-pill");
-                                if (lp) {
-                                    lp.classList.remove("hidden");
-                                    lp.classList.add("inline-flex");
+                                if (updatedGal && updatedGal.images && updatedGal.images.length > 0) {
+                                    openPublicGalleryView(updatedGal, false);
+                                    var lp = document.getElementById("pub-gal-live-pill");
+                                    if (lp) {
+                                        lp.classList.remove("hidden");
+                                        lp.classList.add("inline-flex");
+                                    }
                                 }
                             }
                         });
@@ -3180,9 +3270,15 @@
                 } catch (err) {}
             }
 
+            var idbRecord = await loadGalleryFromIdb(gid);
+            if (idbRecord) {
+                openPublicGalleryView(idbRecord, false);
+                return;
+            }
+
             try {
                 var map = JSON.parse(localStorage.getItem(STORAGE_GALLERY_KEY) || "{}");
-                if (map[gid]) {
+                if (map[gid] && Array.isArray(map[gid].images)) {
                     openPublicGalleryView(map[gid], false);
                     return;
                 }

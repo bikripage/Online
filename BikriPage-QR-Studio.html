@@ -302,14 +302,24 @@
 
     <!-- In-App Physical Camera Viewfinder Modal -->
     <div id="live-camera-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex-col items-center justify-between p-4 sm:p-6">
-        <div class="w-full max-w-md flex items-center justify-between text-white">
-            <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="text-xs font-extrabold uppercase tracking-wider">Physical Camera • Live QR Sync</span>
+        <div class="w-full max-w-md flex flex-col gap-2 text-white">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider">Camera Feed • Live QR Sync</span>
+                </div>
+                <button type="button" id="btn-close-live-cam" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition">
+                    <i class="fas fa-times"></i>
+                </button>
             </div>
-            <button type="button" id="btn-close-live-cam" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition">
-                <i class="fas fa-times"></i>
-            </button>
+            <div class="flex items-center gap-2">
+                <select id="live-cam-device-select" class="flex-1 bg-white/15 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 outline-none">
+                    <option value="" class="text-gray-900">Auto Camera (Rear / Sony / USB)</option>
+                </select>
+                <button type="button" id="btn-refresh-cam-devices" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 transition" title="Detect Cameras">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
         </div>
 
         <div class="relative w-full max-w-md flex-1 my-4 rounded-3xl overflow-hidden bg-neutral-900 border border-white/15 flex items-center justify-center">
@@ -2631,7 +2641,7 @@
                 reader.onload = function (ev) {
                     var img = new Image();
                     img.onload = function () {
-                        var maxDim = 720;
+                        var maxDim = 1280;
                         var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
                         var w = Math.max(1, Math.round(img.width * scale));
                         var h = Math.max(1, Math.round(img.height * scale));
@@ -2639,7 +2649,7 @@
                         canvas.width = w;
                         canvas.height = h;
                         canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-                        var dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+                        var dataUrl = canvas.toDataURL("image/webp", 0.85) || canvas.toDataURL("image/jpeg", 0.85);
                         resolve({
                             name: file.name.replace(/\.[^/.]+$/, "") || "Photo",
                             dataUrl: dataUrl
@@ -2673,35 +2683,53 @@
             }
             var titleEl = document.getElementById("fld-gal-title");
             var descEl = document.getElementById("fld-gal-desc");
+            var imgs = galleryDraftImages.map(function (img) { return img.dataUrl; });
+            var names = galleryDraftImages.map(function (img) { return img.name; });
+
             var galData = {
                 id: activeGalleryCloudId,
                 deviceId: DEVICE_ID,
-                title: (titleEl && titleEl.value.trim()) || "Photo Gallery",
+                title: (titleEl && titleEl.value.trim()) || "Live Photo Gallery",
                 description: (descEl && descEl.value.trim()) || "",
-                images: galleryDraftImages.map(function (img) { return img.dataUrl; }),
-                names: galleryDraftImages.map(function (img) { return img.name; }),
+                images: imgs,
+                names: names,
+                photoCount: imgs.length,
                 updatedAt: new Date().toISOString()
             };
 
             saveGalleryLocally(activeGalleryCloudId, galData);
 
-            var approxBytes = JSON.stringify(galData.images).length;
-            if (firebaseReady && db && approxBytes < 850000) {
+            if (firebaseReady && db) {
                 try {
+                    var pageSize = 2;
+                    var totalPages = Math.ceil(imgs.length / pageSize);
                     await db.collection("qr_studio_galleries").doc(activeGalleryCloudId).set({
                         id: galData.id,
                         deviceId: galData.deviceId,
                         title: galData.title,
                         description: galData.description,
-                        images: galData.images,
                         names: galData.names,
+                        photoCount: imgs.length,
+                        totalPages: totalPages,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     }, { merge: true });
+
+                    for (var p = 0; p < totalPages; p++) {
+                        var startIdx = p * pageSize;
+                        var chunkImgs = imgs.slice(startIdx, startIdx + pageSize);
+                        await db.collection("qr_studio_galleries")
+                            .doc(activeGalleryCloudId)
+                            .collection("pages")
+                            .doc("p_" + p)
+                            .set({
+                                pageIndex: p,
+                                images: chunkImgs,
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                    }
                 } catch (err) {
-                    showToast("Cloud sync limit reached; saved on this device.", "error");
+                    showToast("Saved on device; check connection for cloud sync.", "error");
                 }
-            } else if (approxBytes >= 850000) {
-                showToast("Photos total size large; saved locally on device.", "error");
             }
         }
 
@@ -2789,26 +2817,86 @@
             if (b) b.textContent = galleryDraftImages.length + " / 12 Photos in QR";
         }
 
-        async function startLiveCameraStream(facingMode) {
+        var selectedCamDeviceId = "";
+
+        async function populateCameraDeviceList(preferredId) {
+            var selectEl = document.getElementById("live-cam-device-select");
+            if (!selectEl || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+            try {
+                var devices = await navigator.mediaDevices.enumerateDevices();
+                var cams = devices.filter(function (d) { return d.kind === "videoinput"; });
+                if (!cams.length) return;
+
+                var prevVal = preferredId || selectedCamDeviceId || "";
+                var htmlOpts = '<option value="" class="text-gray-900">Auto Camera (' + (liveCamFacing === "environment" ? "Rear" : "Front") + ')</option>';
+                var sonyOrExternalId = "";
+
+                cams.forEach(function (cam, idx) {
+                    var label = cam.label || ("Camera " + (idx + 1));
+                    var lower = label.toLowerCase();
+                    if (!sonyOrExternalId && (lower.indexOf("sony") !== -1 || lower.indexOf("usb") !== -1 || lower.indexOf("capture") !== -1 || lower.indexOf("hdmi") !== -1 || lower.indexOf("cam link") !== -1 || lower.indexOf("external") !== -1)) {
+                        sonyOrExternalId = cam.deviceId;
+                    }
+                    htmlOpts += '<option value="' + escapeHtml(cam.deviceId) + '" class="text-gray-900">' + escapeHtml(label) + '</option>';
+                });
+
+                selectEl.innerHTML = htmlOpts;
+                if (!prevVal && sonyOrExternalId) {
+                    prevVal = sonyOrExternalId;
+                    selectedCamDeviceId = sonyOrExternalId;
+                }
+                if (prevVal) {
+                    selectEl.value = prevVal;
+                }
+            } catch (e) {}
+        }
+
+        async function startLiveCameraStream(facingMode, explicitDeviceId) {
             stopLiveCameraStream();
             liveCamFacing = facingMode || "environment";
+            if (typeof explicitDeviceId === "string") {
+                selectedCamDeviceId = explicitDeviceId;
+            }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 showToast("Live viewfinder not supported here; use Phone Camera App button.", "error");
                 return false;
             }
             try {
+                var videoConstraints = selectedCamDeviceId
+                    ? { deviceId: { exact: selectedCamDeviceId } }
+                    : { facingMode: { ideal: liveCamFacing } };
+
                 liveCamStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: liveCamFacing } },
+                    video: videoConstraints,
                     audio: false
                 });
+
                 var videoEl = document.getElementById("live-cam-video");
                 if (videoEl) {
                     videoEl.srcObject = liveCamStream;
                     await videoEl.play();
                 }
+
+                await populateCameraDeviceList(selectedCamDeviceId);
                 return true;
             } catch (err) {
-                showToast("Camera permission denied or unavailable. Use Phone Camera App button.", "error");
+                if (selectedCamDeviceId) {
+                    selectedCamDeviceId = "";
+                    try {
+                        liveCamStream = await navigator.mediaDevices.getUserMedia({
+                            video: { facingMode: { ideal: liveCamFacing } },
+                            audio: false
+                        });
+                        var v2 = document.getElementById("live-cam-video");
+                        if (v2) {
+                            v2.srcObject = liveCamStream;
+                            await v2.play();
+                        }
+                        await populateCameraDeviceList("");
+                        return true;
+                    } catch (err2) {}
+                }
+                showToast("Camera permission denied or Sony/USB feed not detected.", "error");
                 return false;
             }
         }
@@ -2853,7 +2941,7 @@
                 setTimeout(function () { flash.style.opacity = "0"; }, 120);
             }
 
-            var maxDim = 720;
+            var maxDim = 1280;
             var scale = Math.min(maxDim / videoEl.videoWidth, maxDim / videoEl.videoHeight, 1);
             var w = Math.max(1, Math.round(videoEl.videoWidth * scale));
             var h = Math.max(1, Math.round(videoEl.videoHeight * scale));
@@ -2861,7 +2949,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
-            var dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+            var dataUrl = canvas.toDataURL("image/webp", 0.85) || canvas.toDataURL("image/jpeg", 0.85);
 
             galleryDraftImages.push({
                 name: "LiveCam-" + (galleryDraftImages.length + 1),
@@ -2992,6 +3080,32 @@
             });
         }
 
+        async function assembleFullGalleryFromCloud(metaDocData, gid) {
+            if (!metaDocData) return null;
+            if (Array.isArray(metaDocData.images) && metaDocData.images.length > 0 && !metaDocData.totalPages) {
+                return metaDocData;
+            }
+            var allImgs = [];
+            try {
+                var pagesSnap = await db.collection("qr_studio_galleries").doc(gid).collection("pages").get();
+                var pageDocs = [];
+                pagesSnap.forEach(function (d) { pageDocs.push(d.data()); });
+                pageDocs.sort(function (a, b) { return (a.pageIndex || 0) - (b.pageIndex || 0); });
+                pageDocs.forEach(function (pd) {
+                    if (Array.isArray(pd.images)) {
+                        allImgs = allImgs.concat(pd.images);
+                    }
+                });
+            } catch (e) {}
+            return {
+                id: metaDocData.id || gid,
+                title: metaDocData.title || "Live Photo Gallery",
+                description: metaDocData.description || "",
+                names: metaDocData.names || [],
+                images: allImgs
+            };
+        }
+
         async function openGalleryByCloudId(gid) {
             document.getElementById("studio-app-shell").classList.add("hidden");
             document.getElementById("public-gallery-screen").classList.remove("hidden");
@@ -3007,15 +3121,17 @@
                 try {
                     var doc = await db.collection("qr_studio_galleries").doc(gid).get();
                     if (doc.exists) {
-                        openPublicGalleryView(doc.data(), false);
+                        var fullGal = await assembleFullGalleryFromCloud(doc.data(), gid);
+                        openPublicGalleryView(fullGal, false);
                         var livePill = document.getElementById("pub-gal-live-pill");
                         if (livePill) {
                             livePill.classList.remove("hidden");
                             livePill.classList.add("inline-flex");
                         }
-                        galleryUnsubscribe = db.collection("qr_studio_galleries").doc(gid).onSnapshot(function (snap) {
+                        galleryUnsubscribe = db.collection("qr_studio_galleries").doc(gid).onSnapshot(async function (snap) {
                             if (snap.exists) {
-                                openPublicGalleryView(snap.data(), false);
+                                var updatedGal = await assembleFullGalleryFromCloud(snap.data(), gid);
+                                openPublicGalleryView(updatedGal, false);
                                 var lp = document.getElementById("pub-gal-live-pill");
                                 if (lp) {
                                     lp.classList.remove("hidden");
@@ -3672,8 +3788,19 @@
             document.getElementById("btn-done-live-cam").addEventListener("click", closeLiveCameraModal);
             document.getElementById("btn-snap-live-cam").addEventListener("click", snapPhotoFromLiveCamera);
             document.getElementById("btn-switch-cam-facing").addEventListener("click", function () {
+                selectedCamDeviceId = "";
+                var sel = document.getElementById("live-cam-device-select");
+                if (sel) sel.value = "";
                 var nextFacing = liveCamFacing === "environment" ? "user" : "environment";
-                startLiveCameraStream(nextFacing);
+                startLiveCameraStream(nextFacing, "");
+            });
+            document.getElementById("live-cam-device-select").addEventListener("change", function (e) {
+                var chosenId = e.target.value || "";
+                startLiveCameraStream(liveCamFacing, chosenId);
+            });
+            document.getElementById("btn-refresh-cam-devices").addEventListener("click", async function () {
+                await populateCameraDeviceList(selectedCamDeviceId);
+                showToast("Scanned connected cameras");
             });
             document.getElementById("gal-lightbox-modal").addEventListener("click", function (e) {
                 if (e.target.id === "gal-lightbox-modal") closeLightboxModal();

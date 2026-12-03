@@ -2639,24 +2639,39 @@
             return new Promise(function (resolve) {
                 var reader = new FileReader();
                 reader.onload = function (ev) {
+                    var origDataUrl = ev.target.result;
                     var img = new Image();
                     img.onload = function () {
-                        var maxDim = 1280;
+                        var maxDim = 1920;
+                        var needsResize = img.width > maxDim || img.height > maxDim;
                         var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
                         var w = Math.max(1, Math.round(img.width * scale));
                         var h = Math.max(1, Math.round(img.height * scale));
                         var canvas = document.createElement("canvas");
                         canvas.width = w;
                         canvas.height = h;
-                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-                        var dataUrl = canvas.toDataURL("image/webp", 0.85) || canvas.toDataURL("image/jpeg", 0.85);
+                        var ctx = canvas.getContext("2d");
+                        ctx.imageSmoothingEnabled = true;
+                        ctx.imageSmoothingQuality = "high";
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        var hqDataUrl = canvas.toDataURL("image/webp", 0.92);
+                        if (!hqDataUrl || hqDataUrl.indexOf("data:image/webp") !== 0) {
+                            hqDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+                        }
+
+                        // Keep original file if it is already compact and within 1920px
+                        var finalUrl = (!needsResize && origDataUrl && origDataUrl.length < 450000)
+                            ? origDataUrl
+                            : hqDataUrl;
+
                         resolve({
-                            name: file.name.replace(/\.[^/.]+$/, "") || "Photo",
-                            dataUrl: dataUrl
+                            name: file.name.replace(/\.[^/.]+$/, "") || "Sony-Photo",
+                            dataUrl: finalUrl
                         });
                     };
                     img.onerror = function () { resolve(null); };
-                    img.src = ev.target.result;
+                    img.src = origDataUrl;
                 };
                 reader.onerror = function () { resolve(null); };
                 reader.readAsDataURL(file);
@@ -2676,8 +2691,18 @@
             } catch (e) {}
         }
 
-        async function syncGalleryToCloud() {
+        var isSyncingGallery = false;
+        var hasPendingGallerySync = false;
+
+        async function syncGalleryToCloud(forceNotify) {
             if (galleryDraftImages.length === 0) return;
+            if (isSyncingGallery) {
+                hasPendingGallerySync = true;
+                return;
+            }
+            isSyncingGallery = true;
+            hasPendingGallerySync = false;
+
             if (!activeGalleryCloudId) {
                 activeGalleryCloudId = "g_" + DEVICE_ID + "_" + Date.now().toString(36);
             }
@@ -2701,7 +2726,7 @@
 
             if (firebaseReady && db) {
                 try {
-                    var pageSize = 2;
+                    var pageSize = 1;
                     var totalPages = Math.ceil(imgs.length / pageSize);
                     await db.collection("qr_studio_galleries").doc(activeGalleryCloudId).set({
                         id: galData.id,
@@ -2727,9 +2752,20 @@
                                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                             });
                     }
+                    if (forceNotify) {
+                        showToast("Synced to cloud!");
+                    }
                 } catch (err) {
-                    showToast("Saved on device; check connection for cloud sync.", "error");
+                    if (forceNotify || navigator.onLine === false) {
+                        showToast("Saved on device; check connection for cloud sync.", "error");
+                    }
                 }
+            }
+
+            isSyncingGallery = false;
+            if (hasPendingGallerySync) {
+                hasPendingGallerySync = false;
+                syncGalleryToCloud(false);
             }
         }
 
@@ -2796,7 +2832,7 @@
             showFieldErrors = true;
             renderGalleryDraftThumbs();
             renderLiveQr();
-            await syncGalleryToCloud();
+            await syncGalleryToCloud(false);
             showToast(isCameraCapture ? "Photo added to Live QR!" : (galleryDraftImages.length + " photo(s) ready in QR!"));
         }
 
@@ -2941,7 +2977,7 @@
                 setTimeout(function () { flash.style.opacity = "0"; }, 120);
             }
 
-            var maxDim = 1280;
+            var maxDim = 1920;
             var scale = Math.min(maxDim / videoEl.videoWidth, maxDim / videoEl.videoHeight, 1);
             var w = Math.max(1, Math.round(videoEl.videoWidth * scale));
             var h = Math.max(1, Math.round(videoEl.videoHeight * scale));
@@ -2949,7 +2985,7 @@
             canvas.width = w;
             canvas.height = h;
             canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
-            var dataUrl = canvas.toDataURL("image/webp", 0.85) || canvas.toDataURL("image/jpeg", 0.85);
+            var dataUrl = canvas.toDataURL("image/webp", 0.92) || canvas.toDataURL("image/jpeg", 0.92);
 
             galleryDraftImages.push({
                 name: "LiveCam-" + (galleryDraftImages.length + 1),
@@ -2960,7 +2996,7 @@
             updateLiveCamBadge();
             renderGalleryDraftThumbs();
             renderLiveQr();
-            await syncGalleryToCloud();
+            await syncGalleryToCloud(false);
             showToast("Photo #" + galleryDraftImages.length + " synced to Live QR!");
         }
 
@@ -3006,7 +3042,7 @@
             if (previewBtn) {
                 previewBtn.addEventListener("click", async function () {
                     if (galleryDraftImages.length === 0) return;
-                    await syncGalleryToCloud();
+                    await syncGalleryToCloud(false);
                     var titleVal = (document.getElementById("fld-gal-title") && document.getElementById("fld-gal-title").value.trim()) || "Photo Gallery";
                     var descVal = (document.getElementById("fld-gal-desc") && document.getElementById("fld-gal-desc").value.trim()) || "";
                     openPublicGalleryView({
@@ -3596,7 +3632,7 @@
                     return;
                 }
                 if (currentQrType === "gallery") {
-                    await syncGalleryToCloud();
+                    await syncGalleryToCloud(false);
                 }
                 var galTitleEl = document.getElementById("fld-gal-title");
                 var defaultTitle = (currentQrType === "gallery" && galTitleEl && galTitleEl.value.trim())

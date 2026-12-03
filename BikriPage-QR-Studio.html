@@ -258,9 +258,14 @@
         <div id="pub-gal-container" class="w-full max-w-lg bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.07)] border border-gray-100 overflow-hidden animate-view">
             <div class="bg-gradient-to-r from-[#1D1D1F] via-[#312E81] to-[#A21CAF] px-6 py-6 text-white relative">
                 <div class="flex items-center justify-between gap-2 mb-3">
-                    <span class="bg-white/15 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5">
-                        <i class="fas fa-images text-fuchsia-300"></i> <span id="pub-gal-count-badge">Photo Gallery</span>
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-white/15 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5">
+                            <i class="fas fa-images text-fuchsia-300"></i> <span id="pub-gal-count-badge">Photo Gallery</span>
+                        </span>
+                        <span id="pub-gal-live-pill" class="hidden bg-emerald-500/20 backdrop-blur-md text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border border-emerald-300/30 items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+                        </span>
+                    </div>
                     <button type="button" id="btn-exit-public-gallery" class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 transition">
                         Create QR
                     </button>
@@ -292,6 +297,48 @@
             <a id="gal-lightbox-dl" href="#" download="BikriPage-Photo.jpg" class="bg-white text-gray-900 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg active:scale-95 transition">
                 <i class="fas fa-download text-blue-600"></i> Download Photo
             </a>
+        </div>
+    </div>
+
+    <!-- In-App Physical Camera Viewfinder Modal -->
+    <div id="live-camera-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 hidden flex-col items-center justify-between p-4 sm:p-6">
+        <div class="w-full max-w-md flex items-center justify-between text-white">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-extrabold uppercase tracking-wider">Physical Camera • Live QR Sync</span>
+            </div>
+            <button type="button" id="btn-close-live-cam" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="relative w-full max-w-md flex-1 my-4 rounded-3xl overflow-hidden bg-neutral-900 border border-white/15 flex items-center justify-center">
+            <video id="live-cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <div id="live-cam-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150"></div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
+                <span id="live-cam-photo-badge" class="bg-black/65 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/15">
+                    0 / 12 Photos in QR
+                </span>
+                <span class="bg-emerald-500/80 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                    Auto-Sync ON
+                </span>
+            </div>
+        </div>
+
+        <div class="w-full max-w-md flex items-center justify-between gap-4 pb-2">
+            <button type="button" id="btn-switch-cam-facing" class="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base transition active:scale-95" title="Switch Front / Rear Camera">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+
+            <button type="button" id="btn-snap-live-cam" class="w-16 h-16 rounded-full bg-white p-1 shadow-[0_0_0_4px_rgba(255,255,255,0.3)] active:scale-90 transition flex items-center justify-center" title="Capture Photo">
+                <span class="w-full h-full rounded-full bg-emerald-500 flex items-center justify-center text-white text-xl">
+                    <i class="fas fa-camera"></i>
+                </span>
+            </button>
+
+            <button type="button" id="btn-done-live-cam" class="px-4 h-12 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fas fa-check"></i> Done
+            </button>
         </div>
     </div>
 
@@ -1464,12 +1511,25 @@
                         '<label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">' + f.label + '</label>' +
                         '<span id="gal-count-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">' + galleryDraftImages.length + ' / 12 Photos</span>' +
                         '</div>' +
-                        '<label class="w-full ios-input rounded-2xl p-4 text-xs font-bold text-gray-700 hover:bg-fuchsia-50/40 hover:border-fuchsia-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-300 transition">' +
-                        '<div class="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-base"><i class="fas fa-cloud-upload-alt"></i></div>' +
-                        '<span>Tap to Select Single or Multiple Photos</span>' +
-                        '<span class="text-[10px] font-medium text-gray-400">Auto-compressed for instant QR scanning (Max 12 photos)</span>' +
+                        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
+                        '<button type="button" id="btn-open-live-cam" class="w-full ios-input rounded-2xl p-3 text-xs font-bold text-gray-900 hover:bg-emerald-50/70 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-emerald-400/80 bg-emerald-50/35 transition active:scale-95">' +
+                        '<div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm"><i class="fas fa-video"></i></div>' +
+                        '<span>Live Camera Mode</span>' +
+                        '<span class="text-[10px] font-medium text-emerald-700 text-center">In-app viewfinder + snap</span>' +
+                        '</button>' +
+                        '<label class="w-full ios-input rounded-2xl p-3 text-xs font-bold text-gray-800 hover:bg-blue-50/50 hover:border-blue-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-blue-300/80 bg-blue-50/20 transition">' +
+                        '<div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-base"><i class="fas fa-camera"></i></div>' +
+                        '<span>Phone Camera App</span>' +
+                        '<span class="text-[10px] font-medium text-blue-700/80 text-center">Native camera capture</span>' +
+                        '<input type="file" id="fld-gal-camera" accept="image/*" capture="environment" class="hidden">' +
+                        '</label>' +
+                        '<label class="w-full ios-input rounded-2xl p-3 text-xs font-bold text-gray-700 hover:bg-fuchsia-50/40 hover:border-fuchsia-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-300 transition">' +
+                        '<div class="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-base"><i class="fas fa-images"></i></div>' +
+                        '<span>Select From Gallery</span>' +
+                        '<span class="text-[10px] font-medium text-gray-400 text-center">1 to 12 photos</span>' +
                         '<input type="file" id="fld-gal-files" accept="image/*" multiple class="hidden">' +
                         '</label>' +
+                        '</div>' +
                         '<div id="gal-thumbs-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1"></div>' +
                         '<div id="gal-actions-row" class="' + (galleryDraftImages.length ? 'flex' : 'hidden') + ' items-center justify-between pt-1">' +
                         '<button type="button" id="btn-preview-gal-draft" class="text-[11px] font-bold text-fuchsia-700 bg-fuchsia-50 hover:bg-fuchsia-100 px-3 py-1.5 rounded-xl transition"><i class="fas fa-eye mr-1"></i> Preview Gallery</button>' +
@@ -2683,37 +2743,165 @@
             });
         }
 
+        var galleryUnsubscribe = null;
+
+        async function handleSelectedGalleryFiles(rawFiles, isCameraCapture) {
+            var files = Array.from(rawFiles || []);
+            if (!files.length) return;
+            var remaining = 12 - galleryDraftImages.length;
+            if (remaining <= 0) {
+                showToast("Maximum 12 photos allowed per QR", "error");
+                return;
+            }
+            var slice = files.slice(0, remaining);
+            showToast(isCameraCapture ? "Processing captured photo..." : ("Optimizing " + slice.length + " photo(s)..."));
+            for (var i = 0; i < slice.length; i++) {
+                var item = slice[i];
+                var compressed = await compressGalleryImageFile(item);
+                if (compressed) {
+                    if (isCameraCapture) {
+                        compressed.name = "Camera-" + (galleryDraftImages.length + 1);
+                    }
+                    galleryDraftImages.push(compressed);
+                }
+            }
+            showFieldErrors = true;
+            renderGalleryDraftThumbs();
+            renderLiveQr();
+            await syncGalleryToCloud();
+            showToast(isCameraCapture ? "Photo added to Live QR!" : (galleryDraftImages.length + " photo(s) ready in QR!"));
+        }
+
+        var liveCamStream = null;
+        var liveCamFacing = "environment";
+
+        function stopLiveCameraStream() {
+            if (liveCamStream) {
+                liveCamStream.getTracks().forEach(function (t) { t.stop(); });
+                liveCamStream = null;
+            }
+            var videoEl = document.getElementById("live-cam-video");
+            if (videoEl) videoEl.srcObject = null;
+        }
+
+        function updateLiveCamBadge() {
+            var b = document.getElementById("live-cam-photo-badge");
+            if (b) b.textContent = galleryDraftImages.length + " / 12 Photos in QR";
+        }
+
+        async function startLiveCameraStream(facingMode) {
+            stopLiveCameraStream();
+            liveCamFacing = facingMode || "environment";
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("Live viewfinder not supported here; use Phone Camera App button.", "error");
+                return false;
+            }
+            try {
+                liveCamStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: liveCamFacing } },
+                    audio: false
+                });
+                var videoEl = document.getElementById("live-cam-video");
+                if (videoEl) {
+                    videoEl.srcObject = liveCamStream;
+                    await videoEl.play();
+                }
+                return true;
+            } catch (err) {
+                showToast("Camera permission denied or unavailable. Use Phone Camera App button.", "error");
+                return false;
+            }
+        }
+
+        async function openLiveCameraModal() {
+            if (galleryDraftImages.length >= 12) {
+                showToast("Maximum 12 photos allowed per QR", "error");
+                return;
+            }
+            var modal = document.getElementById("live-camera-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            updateLiveCamBadge();
+            var ok = await startLiveCameraStream(liveCamFacing);
+            if (!ok) {
+                closeLiveCameraModal();
+            }
+        }
+
+        function closeLiveCameraModal() {
+            stopLiveCameraStream();
+            var modal = document.getElementById("live-camera-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function snapPhotoFromLiveCamera() {
+            var videoEl = document.getElementById("live-cam-video");
+            if (!videoEl || !videoEl.videoWidth) {
+                showToast("Camera warming up, try again...", "error");
+                return;
+            }
+            if (galleryDraftImages.length >= 12) {
+                showToast("Maximum 12 photos reached!", "error");
+                return;
+            }
+
+            // Flash feedback
+            var flash = document.getElementById("live-cam-flash");
+            if (flash) {
+                flash.style.opacity = "0.85";
+                setTimeout(function () { flash.style.opacity = "0"; }, 120);
+            }
+
+            var maxDim = 720;
+            var scale = Math.min(maxDim / videoEl.videoWidth, maxDim / videoEl.videoHeight, 1);
+            var w = Math.max(1, Math.round(videoEl.videoWidth * scale));
+            var h = Math.max(1, Math.round(videoEl.videoHeight * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(videoEl, 0, 0, w, h);
+            var dataUrl = canvas.toDataURL("image/jpeg", 0.65);
+
+            galleryDraftImages.push({
+                name: "LiveCam-" + (galleryDraftImages.length + 1),
+                dataUrl: dataUrl
+            });
+
+            showFieldErrors = true;
+            updateLiveCamBadge();
+            renderGalleryDraftThumbs();
+            renderLiveQr();
+            await syncGalleryToCloud();
+            showToast("Photo #" + galleryDraftImages.length + " synced to Live QR!");
+        }
+
         function initGalleryUploaderBindings() {
+            var openLiveCamBtn = document.getElementById("btn-open-live-cam");
+            var cameraInput = document.getElementById("fld-gal-camera");
             var fileInput = document.getElementById("fld-gal-files");
             var titleInput = document.getElementById("fld-gal-title");
             var descInput = document.getElementById("fld-gal-desc");
             var clearBtn = document.getElementById("btn-clear-gal-photos");
             var previewBtn = document.getElementById("btn-preview-gal-draft");
 
+            if (openLiveCamBtn) {
+                openLiveCamBtn.addEventListener("click", openLiveCameraModal);
+            }
             if (titleInput) titleInput.addEventListener("input", scheduleGallerySync);
             if (descInput) descInput.addEventListener("input", scheduleGallerySync);
 
+            if (cameraInput) {
+                cameraInput.addEventListener("change", async function (e) {
+                    await handleSelectedGalleryFiles(e.target.files, true);
+                    e.target.value = "";
+                });
+            }
+
             if (fileInput) {
                 fileInput.addEventListener("change", async function (e) {
-                    var files = Array.from(e.target.files || []);
-                    if (!files.length) return;
-                    var remaining = 12 - galleryDraftImages.length;
-                    if (remaining <= 0) {
-                        showToast("Maximum 12 photos allowed per QR", "error");
-                        return;
-                    }
-                    var slice = files.slice(0, remaining);
-                    showToast("Optimizing " + slice.length + " photo(s)...");
-                    for (var i = 0; i < slice.length; i++) {
-                        var compressed = await compressGalleryImageFile(slice[i]);
-                        if (compressed) galleryDraftImages.push(compressed);
-                    }
+                    await handleSelectedGalleryFiles(e.target.files, false);
                     e.target.value = "";
-                    showFieldErrors = true;
-                    renderGalleryDraftThumbs();
-                    renderLiveQr();
-                    await syncGalleryToCloud();
-                    showToast(galleryDraftImages.length + " photo(s) ready in QR!");
                 });
             }
 
@@ -2810,11 +2998,31 @@
             document.getElementById("pub-gal-loading").classList.remove("hidden");
             document.getElementById("pub-gal-container").classList.add("hidden");
 
+            if (typeof galleryUnsubscribe === "function") {
+                galleryUnsubscribe();
+                galleryUnsubscribe = null;
+            }
+
             if (firebaseReady && db) {
                 try {
                     var doc = await db.collection("qr_studio_galleries").doc(gid).get();
                     if (doc.exists) {
                         openPublicGalleryView(doc.data(), false);
+                        var livePill = document.getElementById("pub-gal-live-pill");
+                        if (livePill) {
+                            livePill.classList.remove("hidden");
+                            livePill.classList.add("inline-flex");
+                        }
+                        galleryUnsubscribe = db.collection("qr_studio_galleries").doc(gid).onSnapshot(function (snap) {
+                            if (snap.exists) {
+                                openPublicGalleryView(snap.data(), false);
+                                var lp = document.getElementById("pub-gal-live-pill");
+                                if (lp) {
+                                    lp.classList.remove("hidden");
+                                    lp.classList.add("inline-flex");
+                                }
+                            }
+                        });
                         return;
                     }
                 } catch (err) {}
@@ -2834,6 +3042,10 @@
         }
 
         function returnFromPublicGallery() {
+            if (typeof galleryUnsubscribe === "function") {
+                galleryUnsubscribe();
+                galleryUnsubscribe = null;
+            }
             document.getElementById("public-gallery-screen").classList.add("hidden");
             document.getElementById("studio-app-shell").classList.remove("hidden");
             if (window.location.search.indexOf("gid=") !== -1) {
@@ -3456,6 +3668,13 @@
             document.getElementById("btn-exit-public-card").addEventListener("click", returnFromPublicCard);
             document.getElementById("btn-exit-public-gallery").addEventListener("click", returnFromPublicGallery);
             document.getElementById("btn-close-lightbox").addEventListener("click", closeLightboxModal);
+            document.getElementById("btn-close-live-cam").addEventListener("click", closeLiveCameraModal);
+            document.getElementById("btn-done-live-cam").addEventListener("click", closeLiveCameraModal);
+            document.getElementById("btn-snap-live-cam").addEventListener("click", snapPhotoFromLiveCamera);
+            document.getElementById("btn-switch-cam-facing").addEventListener("click", function () {
+                var nextFacing = liveCamFacing === "environment" ? "user" : "environment";
+                startLiveCameraStream(nextFacing);
+            });
             document.getElementById("gal-lightbox-modal").addEventListener("click", function (e) {
                 if (e.target.id === "gal-lightbox-modal") closeLightboxModal();
             });

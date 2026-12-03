@@ -1543,7 +1543,7 @@
                         '<label class="w-full ios-input rounded-2xl p-3 text-xs font-bold text-gray-700 hover:bg-fuchsia-50/40 hover:border-fuchsia-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-300 transition">' +
                         '<div class="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-base"><i class="fas fa-images"></i></div>' +
                         '<span>Select From Gallery</span>' +
-                        '<span class="text-[10px] font-medium text-gray-400 text-center">1 to 12 photos</span>' +
+                        '<span class="text-[10px] font-medium text-gray-400 text-center">1 to 500 photos</span>' +
                         '<input type="file" id="fld-gal-files" accept="image/*" multiple class="hidden">' +
                         '</label>' +
                         '</div>' +
@@ -1552,8 +1552,12 @@
                         '<button type="button" id="btn-preview-gal-draft" class="text-[11px] font-bold text-fuchsia-700 bg-fuchsia-50 hover:bg-fuchsia-100 px-3 py-1.5 rounded-xl transition"><i class="fas fa-eye mr-1"></i> Preview Gallery</button>' +
                         '<button type="button" id="btn-clear-gal-photos" class="text-[11px] font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-xl transition"><i class="fas fa-trash-alt mr-1"></i> Clear All</button>' +
                         '</div>' +
+                        '<div id="gal-sync-status-bar" class="hidden items-center gap-2 text-[11px] font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3 py-2">' +
+                        '<i class="fas fa-circle-notch fa-spin text-blue-600"></i>' +
+                        '<span id="gal-sync-status-text">Processing &amp; syncing photos...</span>' +
+                        '</div>' +
                         '<p class="text-[10px] text-gray-500 bg-fuchsia-50/60 border border-fuchsia-100 rounded-xl px-3 py-2 leading-relaxed">' +
-                        '<i class="fas fa-bolt text-fuchsia-600 mr-1"></i> <strong>Smart Cloud Link:</strong> Your photos are hosted securely so the QR stays super clean &amp; scans in 0.2s on any phone.' +
+                        '<i class="fas fa-clock text-fuchsia-600 mr-1"></i> <strong>1-Hour Temporary Draft:</strong> Unsaved photos stay for 1 hour. Click <strong>Save to My Codes</strong> to keep them permanently until deleted.' +
                         '</p></div>';
                 }
                 if (f.type === "textarea") {
@@ -2735,6 +2739,20 @@
             }
         }
 
+        function setGalleryLoading(isLoading, labelText) {
+            var bar = document.getElementById("gal-sync-status-bar");
+            var txt = document.getElementById("gal-sync-status-text");
+            if (!bar) return;
+            if (isLoading) {
+                if (txt && labelText) txt.textContent = labelText;
+                bar.classList.remove("hidden");
+                bar.classList.add("flex");
+            } else {
+                bar.classList.add("hidden");
+                bar.classList.remove("flex");
+            }
+        }
+
         function saveGalleryLocally(gid, payloadObj) {
             saveGalleryToIdb(gid, payloadObj);
             try {
@@ -2745,22 +2763,36 @@
                     description: payloadObj.description,
                     names: payloadObj.names,
                     photoCount: payloadObj.photoCount,
+                    isSavedPermanent: !!payloadObj.isSavedPermanent,
+                    expiresAt: payloadObj.expiresAt || 0,
                     updatedAt: payloadObj.updatedAt
                 };
                 var map = JSON.parse(localStorage.getItem(STORAGE_GALLERY_KEY) || "{}");
                 map[gid] = lite;
                 var keys = Object.keys(map);
-                if (keys.length > 10) {
+                if (keys.length > 25) {
                     delete map[keys[0]];
                 }
                 localStorage.setItem(STORAGE_GALLERY_KEY, JSON.stringify(map));
             } catch (e) {}
         }
 
+        function isGalleryExpired(galObj) {
+            if (!galObj) return false;
+            if (galObj.isSavedPermanent) return false;
+            if (!galObj.expiresAt) return false;
+            return Date.now() > Number(galObj.expiresAt);
+        }
+
         var isSyncingGallery = false;
         var hasPendingGallerySync = false;
+        var activeGalleryIsPermanent = false;
+        var editingSavedRecordId = "";
 
-        async function syncGalleryToCloud(forceNotify) {
+        async function syncGalleryToCloud(forceNotify, markPermanent) {
+            if (markPermanent) {
+                activeGalleryIsPermanent = true;
+            }
             if (galleryDraftImages.length === 0) return;
             if (isSyncingGallery) {
                 hasPendingGallerySync = true;
@@ -2768,6 +2800,7 @@
             }
             isSyncingGallery = true;
             hasPendingGallerySync = false;
+            setGalleryLoading(true, "Syncing " + galleryDraftImages.length + " photo(s)...");
 
             if (!activeGalleryCloudId) {
                 activeGalleryCloudId = "g_" + DEVICE_ID + "_" + Date.now().toString(36);
@@ -2777,6 +2810,7 @@
             var imgs = galleryDraftImages.map(function (img) { return img.dataUrl; });
             var names = galleryDraftImages.map(function (img) { return img.name; });
 
+            var oneHourLater = Date.now() + (60 * 60 * 1000);
             var galData = {
                 id: activeGalleryCloudId,
                 deviceId: DEVICE_ID,
@@ -2785,6 +2819,8 @@
                 images: imgs,
                 names: names,
                 photoCount: imgs.length,
+                isSavedPermanent: !!activeGalleryIsPermanent,
+                expiresAt: activeGalleryIsPermanent ? 0 : oneHourLater,
                 updatedAt: new Date().toISOString()
             };
 
@@ -2802,6 +2838,8 @@
                         names: galData.names,
                         photoCount: imgs.length,
                         totalPages: totalPages,
+                        isSavedPermanent: galData.isSavedPermanent,
+                        expiresAt: galData.expiresAt,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     }, { merge: true });
 
@@ -2817,7 +2855,7 @@
                                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                             });
                     }
-                    if (forceNotify) showToast("Synced to cloud (Free Firestore)!");
+                    if (forceNotify) showToast("Synced to cloud!");
                 } catch (err) {
                     if (forceNotify || navigator.onLine === false) {
                         showToast("Saved on device; check internet connection for sync.", "error");
@@ -2825,10 +2863,11 @@
                 }
             }
 
+            setGalleryLoading(false, "");
             isSyncingGallery = false;
             if (hasPendingGallerySync) {
                 hasPendingGallerySync = false;
-                syncGalleryToCloud(false);
+                syncGalleryToCloud(false, activeGalleryIsPermanent);
             }
         }
 
@@ -2875,9 +2914,9 @@
         async function handleSelectedGalleryFiles(rawFiles, isCameraCapture) {
             var files = Array.from(rawFiles || []);
             if (!files.length) return;
-            var remaining = 12 - galleryDraftImages.length;
+            var remaining = 500 - galleryDraftImages.length;
             if (remaining <= 0) {
-                showToast("Maximum 12 photos allowed per QR", "error");
+                showToast("Maximum 500 photos allowed per QR", "error");
                 return;
             }
             var slice = files.slice(0, remaining);
@@ -3001,8 +3040,8 @@
         }
 
         async function openLiveCameraModal() {
-            if (galleryDraftImages.length >= 12) {
-                showToast("Maximum 12 photos allowed per QR", "error");
+            if (galleryDraftImages.length >= 500) {
+                showToast("Maximum 500 photos allowed per QR", "error");
                 return;
             }
             var modal = document.getElementById("live-camera-modal");
@@ -3028,8 +3067,8 @@
                 showToast("Camera warming up, try again...", "error");
                 return;
             }
-            if (galleryDraftImages.length >= 12) {
-                showToast("Maximum 12 photos reached!", "error");
+            if (galleryDraftImages.length >= 500) {
+                showToast("Maximum 500 photos reached!", "error");
                 return;
             }
 
@@ -3236,7 +3275,14 @@
                 try {
                     var doc = await db.collection("qr_studio_galleries").doc(gid).get();
                     if (doc.exists) {
-                        var fullGal = await assembleFullGalleryFromCloud(doc.data(), gid);
+                        var rawMeta = doc.data();
+                        if (isGalleryExpired(rawMeta)) {
+                            document.getElementById("pub-gal-loading").innerHTML =
+                                '<p class="text-sm font-bold text-amber-600 mb-3">Temporary 1-hour gallery link expired.</p>' +
+                                '<button type="button" onclick="returnFromPublicGallery()" class="bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Open Studio</button>';
+                            return;
+                        }
+                        var fullGal = await assembleFullGalleryFromCloud(rawMeta, gid);
                         if (fullGal && fullGal.images && fullGal.images.length > 0) {
                             openPublicGalleryView(fullGal, false);
                         } else {
@@ -3271,7 +3317,7 @@
             }
 
             var idbRecord = await loadGalleryFromIdb(gid);
-            if (idbRecord) {
+            if (idbRecord && !isGalleryExpired(idbRecord)) {
                 openPublicGalleryView(idbRecord, false);
                 return;
             }
@@ -3469,9 +3515,10 @@
                     '<p class="text-[11px] text-gray-500 truncate">' + escapeHtml(item.caption) + '</p></div>' +
                     '<button type="button" data-del-qr="' + item.id + '" class="w-7 h-7 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 flex items-center justify-center transition" title="Delete"><i class="fas fa-trash-alt text-xs"></i></button></div>' +
                     '<div class="p-3 rounded-2xl border border-gray-100 flex items-center justify-center min-h-[150px]" style="background-color: ' + item.bg + ';"><canvas id="saved-canvas-' + item.id + '" ' + canvasDims + '></canvas></div>' +
-                    '<div class="grid grid-cols-2 gap-2">' +
-                    '<button type="button" data-dl-qr="' + item.id + '" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1.5"><i class="fas fa-download"></i> PNG</button>' +
-                    '<button type="button" data-cp-qr="' + item.id + '" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1.5"><i class="fas fa-copy"></i> Copy</button></div></div>';
+                    '<div class="grid grid-cols-3 gap-2">' +
+                    '<button type="button" data-dl-qr="' + item.id + '" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1"><i class="fas fa-download"></i> PNG</button>' +
+                    '<button type="button" data-edit-qr="' + item.id + '" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1"><i class="fas fa-pen"></i> Edit</button>' +
+                    '<button type="button" data-cp-qr="' + item.id + '" class="bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1"><i class="fas fa-copy"></i> Copy</button></div></div>';
             }).join("");
 
             filtered.forEach(function (item) {
@@ -3525,6 +3572,52 @@
                             a.click();
                             showToast("Saved QR downloaded!");
                         }, 100);
+                    }
+                });
+            });
+
+            grid.querySelectorAll("[data-edit-qr]").forEach(function (btn) {
+                btn.addEventListener("click", async function () {
+                    var id = btn.getAttribute("data-edit-qr");
+                    var item = getSavedQrList().find(function (x) { return x.id === id; });
+                    if (!item) return;
+                    editingSavedRecordId = item.id;
+                    if (item.kind === "barcode") {
+                        switchTab("barcode");
+                        switchBarcodeMode("single");
+                        selectBarcodeFormat(item.bcFormat || "CODE128");
+                        document.getElementById("bc-value-input").value = item.payload || "";
+                        document.getElementById("bc-product-title").value = item.title || "";
+                        document.getElementById("bc-price-tag").value = item.caption || "";
+                        document.getElementById("bc-fg-color").value = item.fg || "#111827";
+                        document.getElementById("bc-bg-color").value = item.bg || "#FFFFFF";
+                        renderLiveBarcode();
+                        showToast("Loaded barcode into editor");
+                    } else {
+                        switchTab("generator");
+                        var targetType = qrTypeConfigs[item.type] ? item.type : "url";
+                        selectQrType(targetType);
+                        document.getElementById("qr-custom-title").value = item.title || "";
+                        document.getElementById("qr-custom-caption").value = item.caption || "";
+                        document.getElementById("qr-fg-color").value = item.fg || "#1D1D1F";
+                        document.getElementById("qr-bg-color").value = item.bg || "#FFFFFF";
+                        if (targetType === "url" && document.getElementById("fld-url")) {
+                            document.getElementById("fld-url").value = item.payload || "";
+                        } else if (targetType === "text" && document.getElementById("fld-text")) {
+                            document.getElementById("fld-text").value = item.payload || "";
+                        } else if (targetType === "gallery" && item.galleryId) {
+                            activeGalleryCloudId = item.galleryId;
+                            activeGalleryIsPermanent = true;
+                            var storedGal = await loadGalleryFromIdb(item.galleryId);
+                            if (storedGal && Array.isArray(storedGal.images)) {
+                                galleryDraftImages = storedGal.images.map(function (src, i) {
+                                    return { name: (storedGal.names && storedGal.names[i]) || ("Photo-" + (i + 1)), dataUrl: src };
+                                });
+                                renderGalleryDraftThumbs();
+                            }
+                        }
+                        renderLiveQr();
+                        showToast("Loaded code into editor");
                     }
                 });
             });
@@ -3728,7 +3821,7 @@
                     return;
                 }
                 if (currentQrType === "gallery") {
-                    await syncGalleryToCloud(false);
+                    await syncGalleryToCloud(false, true);
                 }
                 var galTitleEl = document.getElementById("fld-gal-title");
                 var defaultTitle = (currentQrType === "gallery" && galTitleEl && galTitleEl.value.trim())
@@ -3737,15 +3830,30 @@
                 var title = document.getElementById("qr-custom-title").value.trim() || defaultTitle;
                 var caption = document.getElementById("qr-custom-caption").value.trim() ||
                     (currentQrType === "gallery" ? (galleryDraftImages.length + " Photos Gallery") : currentQrPayload.substring(0, 32));
-                saveQrRecord({
+                var recordData = {
                     kind: "qr",
                     type: currentQrType,
+                    galleryId: currentQrType === "gallery" ? activeGalleryCloudId : "",
                     title: title,
                     caption: caption,
                     payload: currentQrPayload,
                     fg: document.getElementById("qr-fg-color").value,
                     bg: document.getElementById("qr-bg-color").value
-                });
+                };
+                if (editingSavedRecordId) {
+                    var list = getSavedQrList();
+                    var idx = list.findIndex(function (x) { return x.id === editingSavedRecordId; });
+                    if (idx !== -1) {
+                        list[idx] = Object.assign({}, list[idx], recordData, { updatedAt: new Date().toISOString() });
+                        setSavedQrList(list);
+                        editingSavedRecordId = "";
+                        renderSavedQrCodes();
+                        showToast("Saved code updated!");
+                        return;
+                    }
+                    editingSavedRecordId = "";
+                }
+                saveQrRecord(recordData);
             });
 
             // Barcode & Bulk Events

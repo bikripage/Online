@@ -248,6 +248,53 @@
         <p id="pub-footer-text" class="text-[11px] text-gray-400 font-semibold mt-5">Powered by <span class="text-gray-700 font-bold">BikriPage Studio</span></p>
     </div>
 
+    <!-- ==================== PUBLIC PHOTO / MULTI-IMAGE GALLERY VIEW ==================== -->
+    <div id="public-gallery-screen" class="hidden min-h-screen bg-gradient-to-b from-[#F8FAFC] via-[#F5F5F7] to-[#FFFFFF] py-6 px-4 flex flex-col items-center">
+        <div id="pub-gal-loading" class="hidden w-full max-w-lg bg-white rounded-[2rem] p-12 text-center shadow-lg border border-gray-100 my-auto">
+            <i class="fas fa-circle-notch fa-spin text-3xl text-fuchsia-600 mb-3"></i>
+            <p class="text-sm font-bold text-gray-800">Loading Photo Gallery...</p>
+        </div>
+
+        <div id="pub-gal-container" class="w-full max-w-lg bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.07)] border border-gray-100 overflow-hidden animate-view">
+            <div class="bg-gradient-to-r from-[#1D1D1F] via-[#312E81] to-[#A21CAF] px-6 py-6 text-white relative">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span class="bg-white/15 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5">
+                        <i class="fas fa-images text-fuchsia-300"></i> <span id="pub-gal-count-badge">Photo Gallery</span>
+                    </span>
+                    <button type="button" id="btn-exit-public-gallery" class="bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/20 transition">
+                        Create QR
+                    </button>
+                </div>
+                <h1 id="pub-gal-title" class="text-xl sm:text-2xl font-black tracking-tight">Photo Album</h1>
+                <p id="pub-gal-desc" class="text-xs text-white/80 mt-1.5 leading-relaxed hidden"></p>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-4">
+                <div id="pub-gal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" id="btn-share-public-gallery" class="flex-1 py-3 px-4 rounded-2xl bg-[#1D1D1F] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                        <i class="fas fa-share-alt text-fuchsia-400"></i> Share Gallery Link
+                    </button>
+                </div>
+            </div>
+        </div>
+        <p class="text-[11px] text-gray-400 font-semibold mt-5">Powered by <span class="text-gray-700 font-bold">BikriPage Studio</span></p>
+    </div>
+
+    <!-- Lightbox Modal for Fullscreen Photo Viewing -->
+    <div id="gal-lightbox-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4">
+        <button type="button" id="btn-close-lightbox" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base transition">
+            <i class="fas fa-times"></i>
+        </button>
+        <img id="gal-lightbox-img" src="" alt="Preview" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl object-contain">
+        <div class="mt-4 flex items-center gap-3">
+            <a id="gal-lightbox-dl" href="#" download="BikriPage-Photo.jpg" class="bg-white text-gray-900 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg active:scale-95 transition">
+                <i class="fas fa-download text-blue-600"></i> Download Photo
+            </a>
+        </div>
+    </div>
+
     <!-- ==================== MAIN STANDALONE STUDIO APP ==================== -->
     <div id="studio-app-shell" class="flex-1 flex flex-col">
 
@@ -360,6 +407,9 @@
                             </button>
                             <button type="button" data-qrtype="text" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
                                 <i class="fas fa-align-left text-gray-600"></i> Plain Text
+                            </button>
+                            <button type="button" data-qrtype="gallery" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+                                <i class="fas fa-images text-fuchsia-600"></i> Photo / Multi-Image
                             </button>
                             <button type="button" data-qrtype="upi" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
                                 <i class="fas fa-rupee-sign text-emerald-700"></i> UPI Payment
@@ -1043,6 +1093,13 @@
         // Saved Filter State
         var currentSavedFilter = "all";
 
+        // Photo / Multi-Image Gallery QR State
+        var STORAGE_GALLERY_KEY = "bp_qr_studio_galleries";
+        var galleryDraftImages = [];
+        var activeGalleryShareUrl = "";
+        var activeGalleryCloudId = "";
+        var gallerySyncTimer = null;
+
         // Distinct aesthetic themes with unique layout geometry, surfaces, accents & typography feel
         var cardThemes = {
             classic: {
@@ -1187,6 +1244,14 @@
                 heading: "Plain Text / Note QR",
                 fields: [
                     { id: "fld-text", label: "Text Content *", type: "textarea", placeholder: "Enter any text, coupon code, or message..." }
+                ]
+            },
+            gallery: {
+                heading: "Photo / Multi-Image Gallery QR",
+                fields: [
+                    { id: "fld-gal-title", label: "Gallery / Catalog Title *", type: "text", placeholder: "e.g. New Product Catalog or Event Photos", defaultVal: "Photo Gallery" },
+                    { id: "fld-gal-desc", label: "Short Note / Caption (Optional)", type: "text", placeholder: "e.g. Scan to view & download all photos" },
+                    { id: "fld-gal-files", label: "Select 1 or Multiple Photos (JPG / PNG / WebP) *", type: "gallery_uploader" }
                 ]
             },
             upi: {
@@ -1393,6 +1458,27 @@
                         }).join("") +
                         '</select></div>';
                 }
+                if (f.type === "gallery_uploader") {
+                    return '<div class="space-y-2.5">' +
+                        '<div class="flex items-center justify-between">' +
+                        '<label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">' + f.label + '</label>' +
+                        '<span id="gal-count-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">' + galleryDraftImages.length + ' / 12 Photos</span>' +
+                        '</div>' +
+                        '<label class="w-full ios-input rounded-2xl p-4 text-xs font-bold text-gray-700 hover:bg-fuchsia-50/40 hover:border-fuchsia-300 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-gray-300 transition">' +
+                        '<div class="w-9 h-9 rounded-xl bg-fuchsia-50 text-fuchsia-600 flex items-center justify-center text-base"><i class="fas fa-cloud-upload-alt"></i></div>' +
+                        '<span>Tap to Select Single or Multiple Photos</span>' +
+                        '<span class="text-[10px] font-medium text-gray-400">Auto-compressed for instant QR scanning (Max 12 photos)</span>' +
+                        '<input type="file" id="fld-gal-files" accept="image/*" multiple class="hidden">' +
+                        '</label>' +
+                        '<div id="gal-thumbs-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 pt-1"></div>' +
+                        '<div id="gal-actions-row" class="' + (galleryDraftImages.length ? 'flex' : 'hidden') + ' items-center justify-between pt-1">' +
+                        '<button type="button" id="btn-preview-gal-draft" class="text-[11px] font-bold text-fuchsia-700 bg-fuchsia-50 hover:bg-fuchsia-100 px-3 py-1.5 rounded-xl transition"><i class="fas fa-eye mr-1"></i> Preview Gallery</button>' +
+                        '<button type="button" id="btn-clear-gal-photos" class="text-[11px] font-bold text-red-600 hover:bg-red-50 px-2.5 py-1.5 rounded-xl transition"><i class="fas fa-trash-alt mr-1"></i> Clear All</button>' +
+                        '</div>' +
+                        '<p class="text-[10px] text-gray-500 bg-fuchsia-50/60 border border-fuchsia-100 rounded-xl px-3 py-2 leading-relaxed">' +
+                        '<i class="fas fa-bolt text-fuchsia-600 mr-1"></i> <strong>Smart Cloud Link:</strong> Your photos are hosted securely so the QR stays super clean &amp; scans in 0.2s on any phone.' +
+                        '</p></div>';
+                }
                 if (f.type === "textarea") {
                     return '<div><label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">' + f.label + '</label>' +
                         '<textarea id="' + f.id + '" rows="3" placeholder="' + (f.placeholder || "") + '" class="qr-dyn-input w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold resize-none">' + (f.defaultVal || "") + '</textarea></div>';
@@ -1411,6 +1497,11 @@
                     renderLiveQr();
                 });
             });
+
+            if (type === "gallery") {
+                initGalleryUploaderBindings();
+                renderGalleryDraftThumbs();
+            }
 
             renderLiveQr();
         }
@@ -1519,6 +1610,18 @@
                 var t = val("fld-text");
                 if (!t) { error = "Enter some text to encode."; }
                 else { payload = t; }
+            } else if (currentQrType === "gallery") {
+                var gTitle = val("fld-gal-title") || "Photo Gallery";
+                if (galleryDraftImages.length === 0) {
+                    error = "Please select at least 1 photo to create a Photo Gallery QR.";
+                } else {
+                    if (!activeGalleryCloudId) {
+                        activeGalleryCloudId = "g_" + DEVICE_ID + "_" + Date.now().toString(36);
+                    }
+                    var baseUrl = window.location.href.split("?")[0].split("#")[0];
+                    activeGalleryShareUrl = baseUrl + "?gid=" + encodeURIComponent(activeGalleryCloudId);
+                    payload = activeGalleryShareUrl;
+                }
             } else if (currentQrType === "upi") {
                 var pa = val("fld-upi-id");
                 var pn = val("fld-upi-name");
@@ -2461,6 +2564,283 @@
             showToast("Contact (.vcf) downloaded! Open to save.");
         }
 
+        // -------------------- PHOTO / MULTI-IMAGE GALLERY QR --------------------
+        function compressGalleryImageFile(file) {
+            return new Promise(function (resolve) {
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    var img = new Image();
+                    img.onload = function () {
+                        var maxDim = 720;
+                        var scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+                        var w = Math.max(1, Math.round(img.width * scale));
+                        var h = Math.max(1, Math.round(img.height * scale));
+                        var canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+                        var dataUrl = canvas.toDataURL("image/jpeg", 0.62);
+                        resolve({
+                            name: file.name.replace(/\.[^/.]+$/, "") || "Photo",
+                            dataUrl: dataUrl
+                        });
+                    };
+                    img.onerror = function () { resolve(null); };
+                    img.src = ev.target.result;
+                };
+                reader.onerror = function () { resolve(null); };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function saveGalleryLocally(gid, payloadObj) {
+            try {
+                var map = JSON.parse(localStorage.getItem(STORAGE_GALLERY_KEY) || "{}");
+                map[gid] = payloadObj;
+                // Keep latest 10 galleries in localStorage
+                var keys = Object.keys(map);
+                if (keys.length > 10) {
+                    delete map[keys[0]];
+                }
+                localStorage.setItem(STORAGE_GALLERY_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        async function syncGalleryToCloud() {
+            if (galleryDraftImages.length === 0) return;
+            if (!activeGalleryCloudId) {
+                activeGalleryCloudId = "g_" + DEVICE_ID + "_" + Date.now().toString(36);
+            }
+            var titleEl = document.getElementById("fld-gal-title");
+            var descEl = document.getElementById("fld-gal-desc");
+            var galData = {
+                id: activeGalleryCloudId,
+                deviceId: DEVICE_ID,
+                title: (titleEl && titleEl.value.trim()) || "Photo Gallery",
+                description: (descEl && descEl.value.trim()) || "",
+                images: galleryDraftImages.map(function (img) { return img.dataUrl; }),
+                names: galleryDraftImages.map(function (img) { return img.name; }),
+                updatedAt: new Date().toISOString()
+            };
+
+            saveGalleryLocally(activeGalleryCloudId, galData);
+
+            var approxBytes = JSON.stringify(galData.images).length;
+            if (firebaseReady && db && approxBytes < 850000) {
+                try {
+                    await db.collection("qr_studio_galleries").doc(activeGalleryCloudId).set({
+                        id: galData.id,
+                        deviceId: galData.deviceId,
+                        title: galData.title,
+                        description: galData.description,
+                        images: galData.images,
+                        names: galData.names,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                } catch (err) {
+                    showToast("Cloud sync limit reached; saved on this device.", "error");
+                }
+            } else if (approxBytes >= 850000) {
+                showToast("Photos total size large; saved locally on device.", "error");
+            }
+        }
+
+        function scheduleGallerySync() {
+            clearTimeout(gallerySyncTimer);
+            gallerySyncTimer = setTimeout(function () {
+                syncGalleryToCloud();
+            }, 350);
+        }
+
+        function renderGalleryDraftThumbs() {
+            var grid = document.getElementById("gal-thumbs-grid");
+            var countPill = document.getElementById("gal-count-pill");
+            var actionsRow = document.getElementById("gal-actions-row");
+            if (countPill) countPill.textContent = galleryDraftImages.length + " / 12 Photos";
+            if (actionsRow) {
+                actionsRow.classList.toggle("hidden", galleryDraftImages.length === 0);
+                actionsRow.classList.toggle("flex", galleryDraftImages.length > 0);
+            }
+            if (!grid) return;
+
+            grid.innerHTML = galleryDraftImages.map(function (item, idx) {
+                return '<div class="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-100">' +
+                    '<img src="' + item.dataUrl + '" class="w-full h-full object-cover">' +
+                    '<button type="button" data-rm-gal-idx="' + idx + '" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white text-[10px] flex items-center justify-center hover:bg-red-600 transition" title="Remove">' +
+                    '<i class="fas fa-times"></i></button>' +
+                    '<span class="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">' + (idx + 1) + '</span>' +
+                    '</div>';
+            }).join("");
+
+            grid.querySelectorAll("[data-rm-gal-idx]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    var idx = parseInt(btn.getAttribute("data-rm-gal-idx"), 10);
+                    galleryDraftImages.splice(idx, 1);
+                    renderGalleryDraftThumbs();
+                    renderLiveQr();
+                    scheduleGallerySync();
+                });
+            });
+        }
+
+        function initGalleryUploaderBindings() {
+            var fileInput = document.getElementById("fld-gal-files");
+            var titleInput = document.getElementById("fld-gal-title");
+            var descInput = document.getElementById("fld-gal-desc");
+            var clearBtn = document.getElementById("btn-clear-gal-photos");
+            var previewBtn = document.getElementById("btn-preview-gal-draft");
+
+            if (titleInput) titleInput.addEventListener("input", scheduleGallerySync);
+            if (descInput) descInput.addEventListener("input", scheduleGallerySync);
+
+            if (fileInput) {
+                fileInput.addEventListener("change", async function (e) {
+                    var files = Array.from(e.target.files || []);
+                    if (!files.length) return;
+                    var remaining = 12 - galleryDraftImages.length;
+                    if (remaining <= 0) {
+                        showToast("Maximum 12 photos allowed per QR", "error");
+                        return;
+                    }
+                    var slice = files.slice(0, remaining);
+                    showToast("Optimizing " + slice.length + " photo(s)...");
+                    for (var i = 0; i < slice.length; i++) {
+                        var compressed = await compressGalleryImageFile(slice[i]);
+                        if (compressed) galleryDraftImages.push(compressed);
+                    }
+                    e.target.value = "";
+                    showFieldErrors = true;
+                    renderGalleryDraftThumbs();
+                    renderLiveQr();
+                    await syncGalleryToCloud();
+                    showToast(galleryDraftImages.length + " photo(s) ready in QR!");
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener("click", function () {
+                    galleryDraftImages = [];
+                    activeGalleryCloudId = "";
+                    renderGalleryDraftThumbs();
+                    renderLiveQr();
+                    showToast("Photos cleared");
+                });
+            }
+
+            if (previewBtn) {
+                previewBtn.addEventListener("click", async function () {
+                    if (galleryDraftImages.length === 0) return;
+                    await syncGalleryToCloud();
+                    var titleVal = (document.getElementById("fld-gal-title") && document.getElementById("fld-gal-title").value.trim()) || "Photo Gallery";
+                    var descVal = (document.getElementById("fld-gal-desc") && document.getElementById("fld-gal-desc").value.trim()) || "";
+                    openPublicGalleryView({
+                        title: titleVal,
+                        description: descVal,
+                        images: galleryDraftImages.map(function (x) { return x.dataUrl; }),
+                        names: galleryDraftImages.map(function (x) { return x.name; })
+                    }, true);
+                });
+            }
+        }
+
+        function openLightboxModal(imgSrc, fileName) {
+            var modal = document.getElementById("gal-lightbox-modal");
+            document.getElementById("gal-lightbox-img").src = imgSrc;
+            var dl = document.getElementById("gal-lightbox-dl");
+            dl.href = imgSrc;
+            dl.download = (fileName || "BikriPage-Photo") + ".jpg";
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeLightboxModal() {
+            var modal = document.getElementById("gal-lightbox-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function openPublicGalleryView(galData, isDraftPreview) {
+            document.getElementById("studio-app-shell").classList.add("hidden");
+            document.getElementById("public-vcard-screen").classList.add("hidden");
+            var screen = document.getElementById("public-gallery-screen");
+            screen.classList.remove("hidden");
+
+            document.getElementById("pub-gal-loading").classList.add("hidden");
+            document.getElementById("pub-gal-container").classList.remove("hidden");
+
+            var imgs = Array.isArray(galData.images) ? galData.images : [];
+            var names = Array.isArray(galData.names) ? galData.names : [];
+            document.getElementById("pub-gal-count-badge").textContent = imgs.length + (imgs.length === 1 ? " Photo" : " Photos");
+            document.getElementById("pub-gal-title").textContent = galData.title || "Photo Gallery";
+
+            var descEl = document.getElementById("pub-gal-desc");
+            if (galData.description) {
+                descEl.textContent = galData.description;
+                descEl.classList.remove("hidden");
+            } else {
+                descEl.classList.add("hidden");
+            }
+
+            var exitBtn = document.getElementById("btn-exit-public-gallery");
+            exitBtn.textContent = isDraftPreview ? "Back to Editor" : "Create QR";
+
+            var grid = document.getElementById("pub-gal-grid");
+            grid.className = imgs.length === 1 ? "grid grid-cols-1 gap-3.5" : "grid grid-cols-2 gap-3";
+            grid.innerHTML = imgs.map(function (src, i) {
+                var label = names[i] || ("Photo " + (i + 1));
+                return '<div class="group relative rounded-2xl overflow-hidden border border-gray-200 bg-gray-50 shadow-sm">' +
+                    '<img src="' + src + '" alt="' + escapeHtml(label) + '" data-gal-view-idx="' + i + '" class="w-full ' + (imgs.length === 1 ? 'max-h-[420px] object-contain bg-gray-900' : 'aspect-square object-cover') + ' cursor-pointer transition group-hover:scale-[1.02]">' +
+                    '<div class="p-2.5 bg-white flex items-center justify-between gap-2 border-t border-gray-100">' +
+                    '<span class="text-[11px] font-bold text-gray-700 truncate">' + escapeHtml(label) + '</span>' +
+                    '<a href="' + src + '" download="' + escapeHtml(label) + '.jpg" class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center text-xs shrink-0" title="Download"><i class="fas fa-download"></i></a>' +
+                    '</div></div>';
+            }).join("");
+
+            grid.querySelectorAll("[data-gal-view-idx]").forEach(function (imgEl) {
+                imgEl.addEventListener("click", function () {
+                    var idx = parseInt(imgEl.getAttribute("data-gal-view-idx"), 10);
+                    openLightboxModal(imgs[idx], names[idx] || ("Photo-" + (idx + 1)));
+                });
+            });
+        }
+
+        async function openGalleryByCloudId(gid) {
+            document.getElementById("studio-app-shell").classList.add("hidden");
+            document.getElementById("public-gallery-screen").classList.remove("hidden");
+            document.getElementById("pub-gal-loading").classList.remove("hidden");
+            document.getElementById("pub-gal-container").classList.add("hidden");
+
+            if (firebaseReady && db) {
+                try {
+                    var doc = await db.collection("qr_studio_galleries").doc(gid).get();
+                    if (doc.exists) {
+                        openPublicGalleryView(doc.data(), false);
+                        return;
+                    }
+                } catch (err) {}
+            }
+
+            try {
+                var map = JSON.parse(localStorage.getItem(STORAGE_GALLERY_KEY) || "{}");
+                if (map[gid]) {
+                    openPublicGalleryView(map[gid], false);
+                    return;
+                }
+            } catch (e) {}
+
+            document.getElementById("pub-gal-loading").innerHTML =
+                '<p class="text-sm font-bold text-red-600 mb-3">Photo gallery not found or offline.</p>' +
+                '<button type="button" onclick="returnFromPublicGallery()" class="bg-gray-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Open Studio</button>';
+        }
+
+        function returnFromPublicGallery() {
+            document.getElementById("public-gallery-screen").classList.add("hidden");
+            document.getElementById("studio-app-shell").classList.remove("hidden");
+            if (window.location.search.indexOf("gid=") !== -1) {
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+
         // -------------------- UPI PAYMENT QR --------------------
         function initUpiSection() {
             var savedUpi = localStorage.getItem(STORAGE_UPI_KEY) || "";
@@ -2789,10 +3169,13 @@
         // -------------------- INITIALIZE APP --------------------
         async function initStudioApp() {
             var params = new URLSearchParams(window.location.search);
+            var gidParam = params.get("gid");
             var cidParam = params.get("cid");
             var cardParam = params.get("c") || params.get("card");
 
-            if (cidParam) {
+            if (gidParam) {
+                await openGalleryByCloudId(gidParam);
+            } else if (cidParam) {
                 await openCardByCloudId(cidParam);
             } else if (cardParam) {
                 try {
@@ -2824,6 +3207,10 @@
             });
 
             document.getElementById("btn-clear-qr-fields").addEventListener("click", function () {
+                if (currentQrType === "gallery") {
+                    galleryDraftImages = [];
+                    activeGalleryCloudId = "";
+                }
                 selectQrType(currentQrType);
                 document.getElementById("qr-custom-title").value = "";
                 document.getElementById("qr-custom-caption").value = "";
@@ -2872,7 +3259,7 @@
             });
             document.getElementById("btn-download-png").addEventListener("click", downloadQrPng);
             document.getElementById("btn-download-svg").addEventListener("click", downloadQrSvg);
-            document.getElementById("btn-save-qr").addEventListener("click", function () {
+            document.getElementById("btn-save-qr").addEventListener("click", async function () {
                 var res = buildPayloadFromCurrentType();
                 if (res.error) {
                     showFieldErrors = true;
@@ -2880,8 +3267,16 @@
                     showToast(res.error, "error");
                     return;
                 }
-                var title = document.getElementById("qr-custom-title").value.trim() || (currentQrType.toUpperCase() + " QR");
-                var caption = document.getElementById("qr-custom-caption").value.trim() || currentQrPayload.substring(0, 32);
+                if (currentQrType === "gallery") {
+                    await syncGalleryToCloud();
+                }
+                var galTitleEl = document.getElementById("fld-gal-title");
+                var defaultTitle = (currentQrType === "gallery" && galTitleEl && galTitleEl.value.trim())
+                    ? galTitleEl.value.trim()
+                    : (currentQrType.toUpperCase() + " QR");
+                var title = document.getElementById("qr-custom-title").value.trim() || defaultTitle;
+                var caption = document.getElementById("qr-custom-caption").value.trim() ||
+                    (currentQrType === "gallery" ? (galleryDraftImages.length + " Photos Gallery") : currentQrPayload.substring(0, 32));
                 saveQrRecord({
                     kind: "qr",
                     type: currentQrType,
@@ -3059,6 +3454,20 @@
 
             document.getElementById("btn-back-from-preview").addEventListener("click", returnFromPublicCard);
             document.getElementById("btn-exit-public-card").addEventListener("click", returnFromPublicCard);
+            document.getElementById("btn-exit-public-gallery").addEventListener("click", returnFromPublicGallery);
+            document.getElementById("btn-close-lightbox").addEventListener("click", closeLightboxModal);
+            document.getElementById("gal-lightbox-modal").addEventListener("click", function (e) {
+                if (e.target.id === "gal-lightbox-modal") closeLightboxModal();
+            });
+            document.getElementById("btn-share-public-gallery").addEventListener("click", function () {
+                var shareUrl = (window.location.search.indexOf("gid=") !== -1) ? window.location.href : activeGalleryShareUrl;
+                var title = document.getElementById("pub-gal-title").textContent || "Photo Gallery";
+                if (navigator.share) {
+                    navigator.share({ title: title, text: "Scan or open to view " + title, url: shareUrl }).catch(function () {});
+                } else {
+                    navigator.clipboard.writeText(shareUrl).then(function () { showToast("Gallery link copied!"); });
+                }
+            });
             document.getElementById("btn-download-public-vcf").addEventListener("click", downloadPublicVCard);
 
             document.getElementById("btn-share-public-card").addEventListener("click", function () {
@@ -3157,10 +3566,10 @@
                 });
             }
 
-            document.getElementById("btn-saved-create-new").addEventListener("click", function () {
+            if (document.getElementById("btn-saved-create-new")) document.getElementById("btn-saved-create-new").addEventListener("click", function () {
                 switchTab("generator");
             });
-            document.getElementById("btn-saved-create-bc").addEventListener("click", function () {
+            if (document.getElementById("btn-saved-create-bc")) document.getElementById("btn-saved-create-bc").addEventListener("click", function () {
                 switchTab("barcode");
             });
 

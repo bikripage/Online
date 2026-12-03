@@ -334,7 +334,7 @@
             <div id="live-cam-flash" class="absolute inset-0 bg-white opacity-0 pointer-events-none transition-opacity duration-150"></div>
             <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between pointer-events-none">
                 <span id="live-cam-photo-badge" class="bg-black/65 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full border border-white/15">
-                    0 / 12 Photos in QR
+                    0 / 500 Photos in QR
                 </span>
                 <span class="bg-emerald-500/80 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">
                     Auto-Sync ON
@@ -1526,7 +1526,7 @@
                     return '<div class="space-y-2.5">' +
                         '<div class="flex items-center justify-between">' +
                         '<label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider">' + f.label + '</label>' +
-                        '<span id="gal-count-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">' + galleryDraftImages.length + ' / 12 Photos</span>' +
+                        '<span id="gal-count-pill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200">' + galleryDraftImages.length + ' / 500 Photos</span>' +
                         '</div>' +
                         '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">' +
                         '<button type="button" id="btn-open-live-cam" class="w-full ios-input rounded-2xl p-3 text-xs font-bold text-gray-900 hover:bg-emerald-50/70 hover:border-emerald-400 cursor-pointer flex flex-col items-center justify-center gap-1.5 border-2 border-emerald-400/80 bg-emerald-50/35 transition active:scale-95">' +
@@ -2882,7 +2882,7 @@
             var grid = document.getElementById("gal-thumbs-grid");
             var countPill = document.getElementById("gal-count-pill");
             var actionsRow = document.getElementById("gal-actions-row");
-            if (countPill) countPill.textContent = galleryDraftImages.length + " / 12 Photos";
+            if (countPill) countPill.textContent = galleryDraftImages.length + " / 500 Photos";
             if (actionsRow) {
                 actionsRow.classList.toggle("hidden", galleryDraftImages.length === 0);
                 actionsRow.classList.toggle("flex", galleryDraftImages.length > 0);
@@ -2952,7 +2952,7 @@
 
         function updateLiveCamBadge() {
             var b = document.getElementById("live-cam-photo-badge");
-            if (b) b.textContent = galleryDraftImages.length + " / 12 Photos in QR";
+            if (b) b.textContent = galleryDraftImages.length + " / 500 Photos in QR";
         }
 
         var selectedCamDeviceId = "";

@@ -3815,6 +3815,7 @@
                     var item = getSavedQrList().find(function (x) { return x.id === id; });
                     if (!item) return;
                     editingSavedRecordId = item.id;
+
                     if (item.kind === "barcode") {
                         switchTab("barcode");
                         switchBarcodeMode("single");
@@ -3824,8 +3825,10 @@
                         document.getElementById("bc-price-tag").value = item.caption || "";
                         document.getElementById("bc-fg-color").value = item.fg || "#111827";
                         document.getElementById("bc-bg-color").value = item.bg || "#FFFFFF";
+                        var saveBcBtn = document.getElementById("btn-save-bc");
+                        if (saveBcBtn) saveBcBtn.innerHTML = '<i class="fas fa-check-circle"></i> Update Saved Barcode';
                         renderLiveBarcode();
-                        showToast("Loaded barcode into editor");
+                        showToast("Barcode loaded for editing");
                     } else {
                         switchTab("generator");
                         var targetType = qrTypeConfigs[item.type] ? item.type : "url";
@@ -3834,23 +3837,59 @@
                         document.getElementById("qr-custom-caption").value = item.caption || "";
                         document.getElementById("qr-fg-color").value = item.fg || "#1D1D1F";
                         document.getElementById("qr-bg-color").value = item.bg || "#FFFFFF";
+
+                        var saveQrBtn = document.getElementById("btn-save-qr");
+                        if (saveQrBtn) saveQrBtn.innerHTML = '<i class="fas fa-check-circle"></i> Update Saved Code';
+
                         if (targetType === "url" && document.getElementById("fld-url")) {
                             document.getElementById("fld-url").value = item.payload || "";
                         } else if (targetType === "text" && document.getElementById("fld-text")) {
                             document.getElementById("fld-text").value = item.payload || "";
-                        } else if (targetType === "gallery" && item.galleryId) {
-                            activeGalleryCloudId = item.galleryId;
+                        } else if (targetType === "youtube" && document.getElementById("fld-yt-url")) {
+                            document.getElementById("fld-yt-url").value = item.payload || "";
+                        } else if (targetType === "instagram" && document.getElementById("fld-ig-user")) {
+                            document.getElementById("fld-ig-user").value = item.payload || "";
+                        } else if (targetType === "facebook" && document.getElementById("fld-fb-url")) {
+                            document.getElementById("fld-fb-url").value = item.payload || "";
+                        } else if (targetType === "phone" && document.getElementById("fld-phone")) {
+                            document.getElementById("fld-phone").value = (item.payload || "").replace(/^tel:/i, "");
+                        } else if (targetType === "maps" && document.getElementById("fld-maps-query")) {
+                            document.getElementById("fld-maps-query").value = item.payload || "";
+                        } else if (targetType === "gallery") {
+                            if (item.galleryId) activeGalleryCloudId = item.galleryId;
                             activeGalleryIsPermanent = true;
-                            var storedGal = await loadGalleryFromIdb(item.galleryId);
+                            var storedGal = item.galleryId ? await loadGalleryFromIdb(item.galleryId) : null;
+                            if (!storedGal && item.galleryId && firebaseReady && db) {
+                                try {
+                                    var gDoc = await db.collection("qr_studio_galleries").doc(item.galleryId).get();
+                                    if (gDoc.exists) storedGal = await assembleFullGalleryFromCloud(gDoc.data(), item.galleryId);
+                                } catch (e) {}
+                            }
                             if (storedGal && Array.isArray(storedGal.images)) {
+                                var lList = (storedGal.lockedList && storedGal.lockedList.length) ? storedGal.lockedList : (item.lockedList || []);
+                                var hList = (storedGal.hiddenList && storedGal.hiddenList.length) ? storedGal.hiddenList : (item.hiddenList || []);
+                                var pList = (storedGal.passHashes && storedGal.passHashes.length) ? storedGal.passHashes : (item.passHashes || []);
                                 galleryDraftImages = storedGal.images.map(function (src, i) {
-                                    return { name: (storedGal.names && storedGal.names[i]) || ("Photo-" + (i + 1)), dataUrl: src };
+                                    return {
+                                        name: (storedGal.names && storedGal.names[i]) || ("Photo-" + (i + 1)),
+                                        dataUrl: src,
+                                        locked: !!lList[i],
+                                        hidden: !!hList[i],
+                                        passHash: pList[i] || ""
+                                    };
                                 });
+                                if (document.getElementById("fld-gal-title")) {
+                                    document.getElementById("fld-gal-title").value = item.galTitle || storedGal.title || item.title || "Photo Gallery";
+                                }
+                                if (document.getElementById("fld-gal-desc")) {
+                                    document.getElementById("fld-gal-desc").value = item.galDesc || storedGal.description || "";
+                                }
+                                gallerySelectedIndices = {};
                                 renderGalleryDraftThumbs();
                             }
                         }
                         renderLiveQr();
-                        showToast("Loaded code into editor");
+                        showToast("Loaded for editing — modify and click Update");
                     }
                 });
             });
@@ -4057,6 +4096,7 @@
                     await syncGalleryToCloud(false, true);
                 }
                 var galTitleEl = document.getElementById("fld-gal-title");
+                var galDescEl = document.getElementById("fld-gal-desc");
                 var defaultTitle = (currentQrType === "gallery" && galTitleEl && galTitleEl.value.trim())
                     ? galTitleEl.value.trim()
                     : (currentQrType.toUpperCase() + " QR");
@@ -4067,6 +4107,11 @@
                     kind: "qr",
                     type: currentQrType,
                     galleryId: currentQrType === "gallery" ? activeGalleryCloudId : "",
+                    galTitle: currentQrType === "gallery" && galTitleEl ? galTitleEl.value.trim() : "",
+                    galDesc: currentQrType === "gallery" && galDescEl ? galDescEl.value.trim() : "",
+                    lockedList: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return !!im.locked; }) : [],
+                    hiddenList: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return !!im.hidden; }) : [],
+                    passHashes: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return im.passHash || ""; }) : [],
                     title: title,
                     caption: caption,
                     payload: currentQrPayload,
@@ -4080,12 +4125,16 @@
                         list[idx] = Object.assign({}, list[idx], recordData, { updatedAt: new Date().toISOString() });
                         setSavedQrList(list);
                         editingSavedRecordId = "";
+                        var saveBtnEl = document.getElementById("btn-save-qr");
+                        if (saveBtnEl) saveBtnEl.innerHTML = '<i class="fas fa-bookmark"></i> Save to My Codes';
                         renderSavedQrCodes();
                         showToast("Saved code updated!");
                         return;
                     }
                     editingSavedRecordId = "";
                 }
+                var saveBtnEl2 = document.getElementById("btn-save-qr");
+                if (saveBtnEl2) saveBtnEl2.innerHTML = '<i class="fas fa-bookmark"></i> Save to My Codes';
                 saveQrRecord(recordData);
             });
 

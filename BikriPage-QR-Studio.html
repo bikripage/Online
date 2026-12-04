@@ -1574,20 +1574,21 @@
                         '<i class="fas fa-circle-notch fa-spin text-blue-600"></i>' +
                         '<span id="gal-sync-status-text">Processing &amp; syncing photos...</span>' +
                         '</div>' +
-                        '<div id="gal-lock-controls" class="' + (galleryDraftImages.length ? 'block' : 'hidden') + ' p-3.5 rounded-2xl bg-white/90 backdrop-blur-md border border-gray-200/90 shadow-sm space-y-2.5 overflow-hidden">' +
+                        '<div id="gal-lock-controls" class="' + (galleryDraftImages.length ? 'block' : 'hidden') + ' p-3.5 rounded-2xl bg-white/95 backdrop-blur-md border border-gray-200/90 shadow-sm space-y-2.5 overflow-hidden">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2">' +
                         '<span class="text-[11px] font-extrabold text-gray-900 flex items-center gap-1.5"><span class="w-5 h-5 rounded-full bg-blue-50 text-blue-600 inline-flex items-center justify-center text-[10px]"><i class="fas fa-shield-alt"></i></span> <span id="gal-selected-count">0</span> Selected</span>' +
-                        '<div class="flex items-center gap-1.5">' +
+                        '<div class="flex flex-wrap items-center gap-1.5">' +
                         '<button type="button" id="btn-gal-select-all" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-[10px] font-bold text-gray-800 transition">Select All</button>' +
                         '<button type="button" id="btn-gal-unselect-all" class="px-2.5 py-1 rounded-full bg-gray-100 hover:bg-gray-200 text-[10px] font-bold text-gray-600 transition">Clear</button>' +
+                        '<button type="button" id="btn-unhide-all-gal" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[10px] font-bold text-indigo-700 transition"><i class="fas fa-eye mr-1"></i>Unhide All</button>' +
                         '</div></div>' +
-                        '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">' +
-                        '<input type="password" id="fld-gal-lock-pass" placeholder="Password for lock (min 3 chars)..." class="w-full sm:flex-1 min-w-0 ios-input rounded-xl px-3 py-2 text-xs font-semibold bg-[#F7F7F9]">' +
-                        '<div class="grid grid-cols-3 gap-1.5 shrink-0">' +
+                        '<input type="password" id="fld-gal-lock-pass" placeholder="Set password for lock (min 3 chars)..." class="w-full min-w-0 ios-input rounded-xl px-3 py-2 text-xs font-semibold bg-[#F7F7F9]">' +
+                        '<div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">' +
                         '<button type="button" id="btn-apply-gal-lock" class="px-2.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-black text-white text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95"><i class="fas fa-lock text-amber-400"></i> Lock</button>' +
+                        '<button type="button" id="btn-unlock-gal-selected" class="px-2.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/70 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95"><i class="fas fa-lock-open"></i> Unlock</button>' +
                         '<button type="button" id="btn-hide-gal-selected" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95"><i class="fas fa-eye-slash text-indigo-600"></i> Hide</button>' +
-                        '<button type="button" id="btn-unlock-gal-selected" class="px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95" title="Show & Unlock Selected"><i class="fas fa-lock-open"></i> Open</button>' +
-                        '</div></div></div>' +
+                        '<button type="button" id="btn-unhide-gal-selected" class="px-2.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/70 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95"><i class="fas fa-eye"></i> Unhide</button>' +
+                        '</div></div>' +
                         '<p class="text-[10px] text-gray-500 bg-fuchsia-50/60 border border-fuchsia-100 rounded-xl px-3 py-2 leading-relaxed">' +
                         '<i class="fas fa-clock text-fuchsia-600 mr-1"></i> <strong>1-Hour Temporary Draft:</strong> Unsaved photos stay for 1 hour. Click <strong>Save to My Codes</strong> to keep them permanently until deleted.' +
                         '</p></div>';
@@ -2832,7 +2833,7 @@
             }
             isSyncingGallery = true;
             hasPendingGallerySync = false;
-            setGalleryLoading(true, "Syncing " + galleryDraftImages.length + " photo(s)...");
+            setGalleryLoading(true, "Uploading " + galleryDraftImages.length + " photo(s) to cloud...");
 
             if (!activeGalleryCloudId) {
                 activeGalleryCloudId = "g_" + DEVICE_ID + "_" + Date.now().toString(36);
@@ -2866,8 +2867,27 @@
 
             if (firebaseReady && db) {
                 try {
-                    var pageSize = 1;
                     var totalPages = imgs.length;
+                    var totalBytes = imgs.reduce(function (acc, s) { return acc + (s ? s.length : 0); }, 0);
+                    var inlineImages = totalBytes <= 720000 ? imgs : [];
+
+                    // Write all page chunks first so scanner never sees incomplete pages
+                    var pageWrites = [];
+                    for (var p = 0; p < totalPages; p++) {
+                        pageWrites.push(
+                            db.collection("qr_studio_galleries")
+                                .doc(activeGalleryCloudId)
+                                .collection("pages")
+                                .doc("p_" + p)
+                                .set({
+                                    pageIndex: p,
+                                    images: [imgs[p]],
+                                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                                })
+                        );
+                    }
+                    await Promise.all(pageWrites);
+
                     await db.collection("qr_studio_galleries").doc(activeGalleryCloudId).set({
                         id: galData.id,
                         deviceId: galData.deviceId,
@@ -2877,31 +2897,22 @@
                         lockedList: galData.lockedList || [],
                         hiddenList: galData.hiddenList || [],
                         passHashes: galData.passHashes || [],
+                        images: inlineImages,
                         photoCount: imgs.length,
                         totalPages: totalPages,
+                        syncComplete: true,
                         isSavedPermanent: galData.isSavedPermanent,
                         expiresAt: galData.expiresAt,
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    }, { merge: true });
+                    });
 
-                    for (var p = 0; p < totalPages; p++) {
-                        var chunkImgs = [imgs[p]];
-                        await db.collection("qr_studio_galleries")
-                            .doc(activeGalleryCloudId)
-                            .collection("pages")
-                            .doc("p_" + p)
-                            .set({
-                                pageIndex: p,
-                                images: chunkImgs,
-                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                            });
-                    }
-                    if (forceNotify) showToast("Synced to cloud!");
+                    if (forceNotify) showToast("Photos cloud par save ho gayi — ab koi bhi scan kar sakta hai!");
                 } catch (err) {
-                    if (forceNotify || navigator.onLine === false) {
-                        showToast("Saved on device; check internet connection for sync.", "error");
-                    }
+                    console.error("Gallery cloud sync error:", err);
+                    showToast("Cloud sync error: " + (err && err.message ? err.message : "Check internet"), "error");
                 }
+            } else {
+                showToast("Offline mode: sirf isi device par save hua", "error");
             }
 
             setGalleryLoading(false, "");
@@ -3289,6 +3300,9 @@
             }
 
             var hideSelBtn = document.getElementById("btn-hide-gal-selected");
+            var unhideSelBtn = document.getElementById("btn-unhide-gal-selected");
+            var unhideAllBtn = document.getElementById("btn-unhide-all-gal");
+
             if (hideSelBtn) {
                 hideSelBtn.addEventListener("click", async function () {
                     var selectedIdx = Object.keys(gallerySelectedIndices)
@@ -3302,13 +3316,51 @@
                     }
                     selectedIdx.forEach(function (idx) {
                         galleryDraftImages[idx].hidden = true;
-                        galleryDraftImages[idx].locked = false;
-                        galleryDraftImages[idx].passHash = "";
                     });
                     gallerySelectedIndices = {};
                     renderGalleryDraftThumbs();
                     await syncGalleryToCloud(false);
-                    showToast(selectedIdx.length + " photo(s) hidden from public view!");
+                    showToast(selectedIdx.length + " photo(s) hide kar di gayi!");
+                });
+            }
+
+            if (unhideSelBtn) {
+                unhideSelBtn.addEventListener("click", async function () {
+                    var selectedIdx = Object.keys(gallerySelectedIndices)
+                        .filter(function (k) { return !!gallerySelectedIndices[k]; })
+                        .map(function (k) { return parseInt(k, 10); })
+                        .filter(function (i) { return i >= 0 && i < galleryDraftImages.length; });
+
+                    if (selectedIdx.length === 0) {
+                        showToast("Unhide karne ke liye pehle photo select karein", "error");
+                        return;
+                    }
+                    selectedIdx.forEach(function (idx) {
+                        galleryDraftImages[idx].hidden = false;
+                    });
+                    gallerySelectedIndices = {};
+                    renderGalleryDraftThumbs();
+                    await syncGalleryToCloud(false);
+                    showToast(selectedIdx.length + " photo(s) unhide ho gayi!");
+                });
+            }
+
+            if (unhideAllBtn) {
+                unhideAllBtn.addEventListener("click", async function () {
+                    var count = 0;
+                    galleryDraftImages.forEach(function (img) {
+                        if (img.hidden) {
+                            img.hidden = false;
+                            count++;
+                        }
+                    });
+                    if (count === 0) {
+                        showToast("Koi hidden photo nahi hai");
+                        return;
+                    }
+                    renderGalleryDraftThumbs();
+                    await syncGalleryToCloud(false);
+                    showToast(count + " photo(s) unhide kar di gayi!");
                 });
             }
 
@@ -3320,18 +3372,17 @@
                         .filter(function (i) { return i >= 0 && i < galleryDraftImages.length; });
 
                     if (selectedIdx.length === 0) {
-                        showToast("Pehle photo select karein", "error");
+                        showToast("Unlock karne ke liye pehle photo select karein", "error");
                         return;
                     }
                     selectedIdx.forEach(function (idx) {
                         galleryDraftImages[idx].locked = false;
-                        galleryDraftImages[idx].hidden = false;
                         galleryDraftImages[idx].passHash = "";
                     });
                     gallerySelectedIndices = {};
                     renderGalleryDraftThumbs();
                     await syncGalleryToCloud(false);
-                    showToast("Lock & hide remove kar diya gaya");
+                    showToast("Selected photo(s) ka password lock hata diya gaya");
                 });
             }
 
@@ -3342,10 +3393,14 @@
                     var titleVal = (document.getElementById("fld-gal-title") && document.getElementById("fld-gal-title").value.trim()) || "Photo Gallery";
                     var descVal = (document.getElementById("fld-gal-desc") && document.getElementById("fld-gal-desc").value.trim()) || "";
                     openPublicGalleryView({
+                        id: activeGalleryCloudId || "draft",
                         title: titleVal,
                         description: descVal,
                         images: galleryDraftImages.map(function (x) { return x.dataUrl; }),
-                        names: galleryDraftImages.map(function (x) { return x.name; })
+                        names: galleryDraftImages.map(function (x) { return x.name; }),
+                        lockedList: galleryDraftImages.map(function (x) { return !!x.locked; }),
+                        hiddenList: galleryDraftImages.map(function (x) { return !!x.hidden; }),
+                        passHashes: galleryDraftImages.map(function (x) { return x.passHash || ""; })
                     }, true);
                 });
             }
@@ -3462,13 +3517,18 @@
 
         async function assembleFullGalleryFromCloud(metaDocData, gid) {
             if (!metaDocData) return null;
-            if (metaDocData.storageMode === "storage_urls" && Array.isArray(metaDocData.images)) {
-                return metaDocData;
+            if (Array.isArray(metaDocData.images) && metaDocData.images.length > 0) {
+                return {
+                    id: metaDocData.id || gid,
+                    title: metaDocData.title || "Live Photo Gallery",
+                    description: metaDocData.description || "",
+                    names: metaDocData.names || [],
+                    lockedList: metaDocData.lockedList || [],
+                    hiddenList: metaDocData.hiddenList || [],
+                    passHashes: metaDocData.passHashes || [],
+                    images: metaDocData.images
+                };
             }
-            if (Array.isArray(metaDocData.images) && metaDocData.images.length > 0 && !metaDocData.totalPages) {
-                return metaDocData;
-            }
-            var totalPages = metaDocData.totalPages || 0;
             var allImgs = [];
             try {
                 var pagesSnap = await db.collection("qr_studio_galleries").doc(gid).collection("pages").get();
@@ -3677,7 +3737,7 @@
         }
 
         async function saveQrRecord(item, silent) {
-            var record = {
+            var record = Object.assign({}, item, {
                 id: "qr_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
                 deviceId: DEVICE_ID,
                 kind: item.kind || "qr",
@@ -3689,7 +3749,7 @@
                 fg: item.fg || "#1D1D1F",
                 bg: item.bg || "#FFFFFF",
                 createdAt: new Date().toISOString()
-            };
+            });
 
             var list = getSavedQrList();
             list.unshift(record);
@@ -3832,6 +3892,17 @@
                     } else {
                         switchTab("generator");
                         var targetType = qrTypeConfigs[item.type] ? item.type : "url";
+                        var resolvedGid = item.galleryId || "";
+                        if (!resolvedGid && item.payload && item.payload.indexOf("gid=") !== -1) {
+                            try {
+                                resolvedGid = new URL(item.payload).searchParams.get("gid") || "";
+                            } catch (e) {}
+                        }
+                        if (targetType === "gallery" && resolvedGid) {
+                            activeGalleryCloudId = resolvedGid;
+                            activeGalleryIsPermanent = true;
+                        }
+
                         selectQrType(targetType);
                         document.getElementById("qr-custom-title").value = item.title || "";
                         document.getElementById("qr-custom-caption").value = item.caption || "";
@@ -3841,7 +3912,14 @@
                         var saveQrBtn = document.getElementById("btn-save-qr");
                         if (saveQrBtn) saveQrBtn.innerHTML = '<i class="fas fa-check-circle"></i> Update Saved Code';
 
-                        if (targetType === "url" && document.getElementById("fld-url")) {
+                        if (item.formSnapshot && typeof item.formSnapshot === "object") {
+                            Object.keys(item.formSnapshot).forEach(function (fid) {
+                                var el = document.getElementById(fid);
+                                if (el && el.type !== "file") {
+                                    el.value = item.formSnapshot[fid];
+                                }
+                            });
+                        } else if (targetType === "url" && document.getElementById("fld-url")) {
                             document.getElementById("fld-url").value = item.payload || "";
                         } else if (targetType === "text" && document.getElementById("fld-text")) {
                             document.getElementById("fld-text").value = item.payload || "";
@@ -3855,17 +3933,17 @@
                             document.getElementById("fld-phone").value = (item.payload || "").replace(/^tel:/i, "");
                         } else if (targetType === "maps" && document.getElementById("fld-maps-query")) {
                             document.getElementById("fld-maps-query").value = item.payload || "";
-                        } else if (targetType === "gallery") {
-                            if (item.galleryId) activeGalleryCloudId = item.galleryId;
-                            activeGalleryIsPermanent = true;
-                            var storedGal = item.galleryId ? await loadGalleryFromIdb(item.galleryId) : null;
-                            if (!storedGal && item.galleryId && firebaseReady && db) {
+                        }
+
+                        if (targetType === "gallery") {
+                            var storedGal = resolvedGid ? await loadGalleryFromIdb(resolvedGid) : null;
+                            if ((!storedGal || !Array.isArray(storedGal.images) || storedGal.images.length === 0) && resolvedGid && firebaseReady && db) {
                                 try {
-                                    var gDoc = await db.collection("qr_studio_galleries").doc(item.galleryId).get();
-                                    if (gDoc.exists) storedGal = await assembleFullGalleryFromCloud(gDoc.data(), item.galleryId);
+                                    var gDoc = await db.collection("qr_studio_galleries").doc(resolvedGid).get();
+                                    if (gDoc.exists) storedGal = await assembleFullGalleryFromCloud(gDoc.data(), resolvedGid);
                                 } catch (e) {}
                             }
-                            if (storedGal && Array.isArray(storedGal.images)) {
+                            if (storedGal && Array.isArray(storedGal.images) && storedGal.images.length > 0) {
                                 var lList = (storedGal.lockedList && storedGal.lockedList.length) ? storedGal.lockedList : (item.lockedList || []);
                                 var hList = (storedGal.hiddenList && storedGal.hiddenList.length) ? storedGal.hiddenList : (item.hiddenList || []);
                                 var pList = (storedGal.passHashes && storedGal.passHashes.length) ? storedGal.passHashes : (item.passHashes || []);
@@ -4103,6 +4181,12 @@
                 var title = document.getElementById("qr-custom-title").value.trim() || defaultTitle;
                 var caption = document.getElementById("qr-custom-caption").value.trim() ||
                     (currentQrType === "gallery" ? (galleryDraftImages.length + " Photos Gallery") : currentQrPayload.substring(0, 32));
+                var formSnapshot = {};
+                document.querySelectorAll("#dynamic-qr-fields input, #dynamic-qr-fields select, #dynamic-qr-fields textarea").forEach(function (inp) {
+                    if (inp.id && inp.type !== "file") {
+                        formSnapshot[inp.id] = inp.value;
+                    }
+                });
                 var recordData = {
                     kind: "qr",
                     type: currentQrType,
@@ -4112,6 +4196,7 @@
                     lockedList: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return !!im.locked; }) : [],
                     hiddenList: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return !!im.hidden; }) : [],
                     passHashes: currentQrType === "gallery" ? galleryDraftImages.map(function (im) { return im.passHash || ""; }) : [],
+                    formSnapshot: formSnapshot,
                     title: title,
                     caption: caption,
                     payload: currentQrPayload,

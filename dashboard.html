@@ -1606,7 +1606,6 @@
                             </div>
                         </div>
                     </div>
-                    <!-- Service Scope Fields in Direct Bill mode when businessType === 'Service Provider' -->
                     <div id="direct-service-scope-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-blue-200/70">
                         <div>
                             <label class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1 block">Included Work (Jo kaam karenge)</label>
@@ -1919,7 +1918,7 @@
             </div> 
             
             <div class="text-right pt-1">
-                <h2 class="text-5xl font-black tracking-tighter text-gray-900 uppercase leading-none mb-3">Receipt</h2>
+                <h2 id="receipt-doc-title" class="text-4xl font-extrabold tracking-tight text-[#111827] leading-none mb-2">Receipt</h2>
                 <p class="text-sm text-gray-600 font-black tracking-widest uppercase" id="receipt-id">#NJS-0000</p>
             </div>
         </div>
@@ -1930,7 +1929,7 @@
                 <p class="text-[11px] text-gray-500 uppercase font-black tracking-widest mb-2">Billed To</p>
                 <p class="text-xl font-black text-gray-900 tracking-tight" id="receipt-name">Customer Name</p>
                 <p class="text-sm text-gray-600 mt-1.5 max-w-[300px] leading-relaxed font-semibold hidden" id="receipt-address"></p>
-                <p class="text-xs text-purple-700 mt-1.5 max-w-[340px] leading-relaxed font-bold hidden" id="receipt-service-meta"></p>
+                <div class="mt-2 max-w-[360px] hidden" id="receipt-service-meta"></div>
             </div>
             <div class="text-right flex flex-col items-end gap-5">
                 <div>
@@ -4692,9 +4691,15 @@ async function deleteProduct(id) {
         document.getElementById('receipt-phone').innerText = (b.customerPhone && b.customerPhone !== "N/A") ? b.customerPhone : "Not Provided";
         document.getElementById('receipt-date').innerText = b.date || "-";
         const isServiceBill = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider') || b.isServiceBill === true || (Array.isArray(b.items) && b.items.some(it => it && (it.isService || it.serviceIncluded || it.serviceExcluded)));
-        const receiptTitleEl = document.querySelector('#receipt-container h2');
+        const receiptTitleEl = document.getElementById('receipt-doc-title') || document.querySelector('#receipt-container h2');
         if (receiptTitleEl) {
-            receiptTitleEl.innerText = isServiceBill ? 'Service Bill' : 'Receipt';
+            if (isServiceBill) {
+                receiptTitleEl.innerText = 'Service Invoice';
+                receiptTitleEl.className = 'text-2xl font-extrabold tracking-tight text-[#111827] leading-none mb-2';
+            } else {
+                receiptTitleEl.innerText = 'Receipt';
+                receiptTitleEl.className = 'text-4xl font-extrabold tracking-tight text-[#111827] leading-none mb-2';
+            }
         }
         const qtyHeaderEl = document.getElementById('receipt-qty-header');
         if (qtyHeaderEl) {
@@ -4721,7 +4726,7 @@ async function deleteProduct(id) {
         const srvMetaEl = document.getElementById('receipt-service-meta');
         if (srvMetaEl) {
             const metaParts = [];
-            if (b.serviceWarranty) metaParts.push(`Note / Warranty: ${b.serviceWarranty}`);
+            if (b.serviceWarranty) metaParts.push(`Note: ${b.serviceWarranty}`);
             if (b.deliveryStatus && isServiceBill) {
                 let cleanSrvStatus = String(b.deliveryStatus)
                     .replace(/^Delivery by\s*/i, 'Service Date: ')
@@ -4730,10 +4735,10 @@ async function deleteProduct(id) {
                 metaParts.push(cleanSrvStatus);
             }
             if (metaParts.length > 0) {
-                srvMetaEl.innerText = metaParts.join(' • ');
+                srvMetaEl.innerHTML = `<span style="display:inline-block;background:#F3E8FF;color:#6B21A8;border:1px solid #E9D5FF;border-radius:9999px;padding:3px 10px;font-size:10.5px;font-weight:700;">${metaParts.join('  •  ')}</span>`;
                 srvMetaEl.classList.remove('hidden');
             } else {
-                srvMetaEl.innerText = "";
+                srvMetaEl.innerHTML = "";
                 srvMetaEl.classList.add('hidden');
             }
         }
@@ -4765,16 +4770,18 @@ async function deleteProduct(id) {
                         let cleanName = (i.name || (isServiceBill ? "Service" : "Item")).replace(/\s*\([^)]*\)$/, '').trim();
                         const incVal = i.serviceIncluded || b.serviceIncluded || '';
                         const excVal = i.serviceExcluded || b.serviceExcluded || '';
+                        let scopeBadgesHtml = '';
                         if (incVal) {
-                            cleanName += `<div style="font-size:11px;color:#065F46;font-weight:700;margin-top:4px;">✓ Included: ${incVal}</div>`;
+                            const incList = String(incVal).split(',').map(s => s.trim()).filter(Boolean);
+                            scopeBadgesHtml += `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="font-size:10px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:0.04em;margin-right:2px;">Included:</span>${incList.map(x => `<span style="display:inline-block;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;border-radius:9999px;padding:2px 9px;font-size:10.5px;font-weight:700;">✓ ${x}</span>`).join('')}</div>`;
                         }
                         if (i.serviceNote) {
-                            cleanName += `<div style="font-size:10.5px;color:#6B7280;font-weight:600;margin-top:2px;">${i.serviceNote}</div>`;
+                            scopeBadgesHtml += `<div style="font-size:10.5px;color:#6B7280;font-weight:600;margin-top:4px;">${i.serviceNote}</div>`;
                         }
                         if (excVal) {
                             const exList = String(excVal).split(',').map(s => s.trim()).filter(Boolean);
                             if (exList.length > 0) {
-                                cleanName += `<div style="font-size:11px;color:#DC2626;font-weight:700;margin-top:4px;">Not Included: ${exList.map(x => `<span style="display:inline-block;margin-right:8px;">✕ ${x}</span>`).join('')}</div>`;
+                                scopeBadgesHtml += `<div style="margin-top:5px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;"><span style="font-size:10px;font-weight:800;color:#B91C1C;text-transform:uppercase;letter-spacing:0.04em;margin-right:2px;">Not Included:</span>${exList.map(x => `<span style="display:inline-block;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;border-radius:9999px;padding:2px 9px;font-size:10.5px;font-weight:700;">✕ ${x}</span>`).join('')}</div>`;
                             }
                         }
                         let qtyDisplay = i.unit ? `${i.qty} ${i.unit}` : i.qty;
@@ -4784,12 +4791,12 @@ async function deleteProduct(id) {
                             ? `₹${parseFloat(t).toFixed(2)}`
                             : (i.rateUnit ? `₹${parseFloat(displayPriceNum).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(displayPriceNum).toFixed(2)}`);
 
-                        iH += `<tr class="border-b border-gray-100/50">
-                            <td class="py-1.5 text-[11px] text-gray-500 font-medium align-top">${String(idx + 1).padStart(2, '0')}</td>
-                            <td class="py-1.5 text-[13px] text-gray-900 font-bold leading-tight pr-2 align-top">${cleanName}</td>
-                            ${isServiceBill ? '' : `<td class="py-1.5 text-center text-[12px] text-gray-800 font-bold align-top">${qtyDisplay}</td>`}
-                            <td class="py-1.5 text-center text-[12px] text-gray-600 font-medium pr-2 align-top">${displayRate}</td>
-                            <td class="py-1.5 text-right text-[13px] text-gray-900 font-black align-top">₹${t.toFixed(2)}</td>
+                        iH += `<tr class="border-b border-gray-100/70">
+                            <td class="py-2 text-[11px] text-gray-500 font-semibold align-top">${String(idx + 1).padStart(2, '0')}</td>
+                            <td class="py-2 text-[13.5px] text-gray-900 font-bold leading-snug pr-3 align-top">${cleanName}${scopeBadgesHtml}</td>
+                            ${isServiceBill ? '' : `<td class="py-2 text-center text-[12px] text-gray-800 font-bold align-top">${qtyDisplay}</td>`}
+                            <td class="py-2 text-center text-[12px] text-gray-600 font-semibold pr-2 align-top">${displayRate}</td>
+                            <td class="py-2 text-right text-[13.5px] text-gray-900 font-black align-top">₹${t.toFixed(2)}</td>
                         </tr>`;
                     });
 

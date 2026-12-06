@@ -9326,89 +9326,7 @@ td.mono {
         }
     <\/script>
 
-    
-<script>
-function isServiceProviderBusiness() {
-    return !!(typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
-}
-
-function applyServiceBillingModeUI() {
-    const isSrv = isServiceProviderBusiness();
-    const srvBox = document.getElementById('service-billing-box');
-    const delLbl = document.getElementById('bill-delivery-label');
-    const delStatusLbl = document.getElementById('bill-delivery-status-label');
-    const delStatusSel = document.getElementById('bill-delivery-status');
-    const modalHeading = document.querySelector('#create-bill-modal h3');
-    const datalist = document.getElementById('service-catalog-datalist');
-
-    if (srvBox) srvBox.classList.toggle('hidden', !isSrv);
-    if (delLbl) delLbl.innerText = isSrv ? 'Visit Fee (₹)' : 'Delivery (₹)';
-    if (delStatusLbl) delStatusLbl.innerText = isSrv ? 'Service Status' : 'Delivery Status';
-    if (modalHeading) {
-        modalHeading.innerHTML = isSrv
-            ? '<i class="fas fa-tools text-purple-600 mr-2"></i> New Service Bill'
-            : '<i class="fas fa-file-invoice text-[#16A34A] mr-2"></i> New Invoice';
-    }
-    if (delStatusSel && isSrv) {
-        const optProc = delStatusSel.querySelector('option[value="Processing"]');
-        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
-        if (optProc) optProc.text = 'In Progress';
-        if (optDel) optDel.text = 'Completed';
-    } else if (delStatusSel && !isSrv) {
-        const optProc = delStatusSel.querySelector('option[value="Processing"]');
-        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
-        if (optProc) optProc.text = 'Processing';
-        if (optDel) optDel.text = 'Delivered';
-    }
-    if (datalist && Array.isArray(storeProducts)) {
-        datalist.innerHTML = storeProducts.map(p => `<option value="${String(p.name || '').replace(/"/g, '&quot;')}"></option>`).join('');
-    }
-}
-
-function addServiceItemToDraftBill() {
-    const titleEl = document.getElementById('srv-bill-title');
-    const chargeEl = document.getElementById('srv-bill-charge');
-    const qtyEl = document.getElementById('srv-bill-qty');
-    const noteEl = document.getElementById('srv-bill-note');
-
-    const title = titleEl ? titleEl.value.trim() : '';
-    const charge = chargeEl ? parseFloat(chargeEl.value) : NaN;
-    const qty = qtyEl ? (parseFloat(qtyEl.value) || 1) : 1;
-    const note = noteEl ? noteEl.value.trim() : '';
-
-    if (!title) {
-        alert('Please enter the service / work title.');
-        if (titleEl) titleEl.focus();
-        return;
-    }
-    if (isNaN(charge) || charge <= 0) {
-        alert('Please enter a valid service charge.');
-        if (chargeEl) chargeEl.focus();
-        return;
-    }
-
-    const lineTotal = Math.round((charge * qty) * 100) / 100;
-    draftBillItems.push({
-        id: 'srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: title,
-        price: charge,
-        qty: qty,
-        unit: 'service',
-        isService: true,
-        serviceNote: note,
-        total: lineTotal
-    });
-
-    if (titleEl) titleEl.value = '';
-    if (chargeEl) chargeEl.value = '';
-    if (qtyEl) qtyEl.value = '1';
-    if (noteEl) noteEl.value = '';
-
-    renderDraftBill();
-    updateCartBar();
-}
-</script>
-</body>
+    </body>
 
     </html>
     `;
@@ -12833,5 +12751,87 @@ setTimeout(loadAppSecurityDetails, 2500);
     </div>
 
        
+
+<script>
+function isServiceProviderBusiness() {
+    return !!(typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+}
+
+function applyServiceBillingModeUI() {
+    const isSrv = isServiceProviderBusiness();
+    const srvBox = document.getElementById('service-billing-box');
+    const delLbl = document.getElementById('bill-delivery-label');
+    const delStatusLbl = document.getElementById('bill-delivery-status-label');
+    const delStatusSel = document.getElementById('bill-delivery-status');
+    const modalHeading = document.querySelector('#create-bill-modal h3');
+    const datalist = document.getElementById('service-catalog-datalist');
+
+    if (srvBox) srvBox.classList.toggle('hidden', !isSrv);
+    if (delLbl) delLbl.innerText = isSrv ? 'Visit Fee (₹)' : 'Delivery (₹)';
+    if (delStatusLbl) delStatusLbl.innerText = isSrv ? 'Service Status' : 'Delivery Status';
+    if (modalHeading) {
+        modalHeading.innerHTML = isSrv
+            ? '<i class="fas fa-tools text-purple-600 mr-2"></i> New Service Bill'
+            : '<i class="fas fa-file-invoice text-[#16A34A] mr-2"></i> New Invoice';
+    }
+    if (delStatusSel && isSrv) {
+        const optProc = delStatusSel.querySelector('option[value="Processing"]');
+        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
+        if (optProc) optProc.text = 'In Progress';
+        if (optDel) optDel.text = 'Completed';
+    } else if (delStatusSel && !isSrv) {
+        const optProc = delStatusSel.querySelector('option[value="Processing"]');
+        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
+        if (optProc) optProc.text = 'Processing';
+        if (optDel) optDel.text = 'Delivered';
+    }
+    if (datalist && Array.isArray(storeProducts)) {
+        datalist.innerHTML = storeProducts.map(p => `<option value="${String(p.name || '').replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+}
+
+function addServiceItemToDraftBill() {
+    const titleEl = document.getElementById('srv-bill-title');
+    const chargeEl = document.getElementById('srv-bill-charge');
+    const qtyEl = document.getElementById('srv-bill-qty');
+    const noteEl = document.getElementById('srv-bill-note');
+
+    const title = titleEl ? titleEl.value.trim() : '';
+    const charge = chargeEl ? parseFloat(chargeEl.value) : NaN;
+    const qty = qtyEl ? (parseFloat(qtyEl.value) || 1) : 1;
+    const note = noteEl ? noteEl.value.trim() : '';
+
+    if (!title) {
+        alert('Please enter the service / work title.');
+        if (titleEl) titleEl.focus();
+        return;
+    }
+    if (isNaN(charge) || charge <= 0) {
+        alert('Please enter a valid service charge.');
+        if (chargeEl) chargeEl.focus();
+        return;
+    }
+
+    const lineTotal = Math.round((charge * qty) * 100) / 100;
+    draftBillItems.push({
+        id: 'srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: title,
+        price: charge,
+        qty: qty,
+        unit: 'service',
+        isService: true,
+        serviceNote: note,
+        total: lineTotal
+    });
+
+    if (titleEl) titleEl.value = '';
+    if (chargeEl) chargeEl.value = '';
+    if (qtyEl) qtyEl.value = '1';
+    if (noteEl) noteEl.value = '';
+
+    renderDraftBill();
+    updateCartBar();
+}
+</script>
 </body>
 </html>

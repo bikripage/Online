@@ -1555,7 +1555,7 @@
             </div>
             
             <div class="px-4 sm:px-6 py-5 overflow-y-auto flex-1 custom-scrollbar space-y-6">
-                <!-- ✨ BILLING MODE SWITCH: Catalog / Product Mode vs Direct Name & Number Mode ✨ -->
+                <!-- ✨ BILLING FLOW SWITCH: Catalog Mode vs Default Direct Mode ✨ -->
                 <div id="billing-mode-switcher" class="flex flex-wrap items-center justify-between gap-2 bg-[#F7F7F9] border border-[#E5E7EB] rounded-[14px] p-2">
                     <span class="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider pl-2">Billing Flow</span>
                     <div class="inline-flex rounded-[10px] bg-white p-1 border border-[#E5E7EB] shadow-2xs">
@@ -1563,7 +1563,7 @@
                             Items / Catalog
                         </button>
                         <button type="button" id="mode-btn-direct" onclick="setBillingFlowMode('direct')" class="px-3.5 py-1.5 rounded-[8px] text-xs font-bold text-[#6B7280] hover:text-[#111827] transition">
-                            Direct (Name &amp; No.)
+                            Default (Name &amp; No.)
                         </button>
                     </div>
                 </div>
@@ -1585,23 +1585,23 @@
                     <div id="customer-suggestion-box" class="absolute top-[70px] left-0 w-full bg-white border border-[#E5E7EB] rounded-[12px] shadow-xl z-50 hidden max-h-40 overflow-y-auto custom-scrollbar divide-y divide-[#F7F7F9]"></div>
                 </div>
 
-                <!-- ✨ DIRECT BILLING AMOUNT BOX (Shown in Direct Name & Number mode when no line items are used) ✨ -->
-                <div id="direct-bill-amount-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-[16px] p-4 space-y-3">
+                <!-- ✨ DEFAULT DIRECT BILL AMOUNT BOX (No product selection required) ✨ -->
+                <div id="direct-bill-amount-box" class="hidden bg-blue-50/70 border border-blue-200 rounded-[16px] p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="fas fa-bolt"></i> Direct Bill Entry (No Product Selection)
+                        <span class="text-[11px] font-black text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-bolt"></i> Default Bill Entry (Name &amp; Number Direct)
                         </span>
-                        <span class="text-[10px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">Quick Bill</span>
+                        <span class="text-[10px] font-bold text-blue-700 bg-white px-2.5 py-0.5 rounded-full border border-blue-200">No Products</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="text-[10px] text-emerald-900 font-bold uppercase tracking-wider mb-1 block">Bill Description / Remark (Optional)</label>
-                            <input type="text" id="direct-bill-desc" placeholder="e.g. Quick Bill / General Payment" class="w-full bg-white border border-emerald-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-emerald-500 outline-none">
+                            <label class="text-[10px] text-blue-900 font-bold uppercase tracking-wider mb-1 block">Bill Note / Purpose (Optional)</label>
+                            <input type="text" id="direct-bill-desc" placeholder="e.g. Direct Bill / Service / Payment" class="w-full bg-white border border-blue-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-blue-500 outline-none">
                         </div>
                         <div>
-                            <label class="text-[10px] text-emerald-900 font-bold uppercase tracking-wider mb-1 block">Amount (₹)</label>
-                            <div class="flex items-center bg-white border border-emerald-200 rounded-[12px] px-3.5 h-11 focus-within:border-emerald-500">
-                                <span class="text-emerald-700 font-bold mr-2">₹</span>
+                            <label class="text-[10px] text-blue-900 font-bold uppercase tracking-wider mb-1 block">Amount (₹)</label>
+                            <div class="flex items-center bg-white border border-blue-200 rounded-[12px] px-3.5 h-11 focus-within:border-blue-500">
+                                <span class="text-blue-700 font-bold mr-2">₹</span>
                                 <input type="number" id="direct-bill-amount" min="0" step="any" placeholder="0.00" oninput="renderDraftBill()" class="w-full bg-transparent text-sm font-black text-[#111827] outline-none">
                             </div>
                         </div>
@@ -3375,7 +3375,7 @@ else if(o.status === 'accepted') {
             openCreateBillModal();
         }
 
-                     function openCreateBillModal() {
+                     function openCreateBillModal(initialFlowMode = 'catalog') {
             document.getElementById('bill-cust-name').value='';
             const custAddrInp = document.getElementById('bill-cust-address');
             if (custAddrInp) custAddrInp.value = '';
@@ -3393,7 +3393,7 @@ else if(o.status === 'accepted') {
             if (srvExcInp) srvExcInp.value = '';
             const srvWarInp = document.getElementById('srv-bill-warranty');
             if (srvWarInp) srvWarInp.value = '';
-            setBillingFlowMode('catalog');
+            setBillingFlowMode(initialFlowMode);
             applyServiceBillingModeUI();
 
             document.getElementById('bill-delivery-status').value='Processing';
@@ -11339,6 +11339,18 @@ function trackEvent(eventType) {
                     </div>
                     <i class="fas fa-chevron-right text-gray-300 ml-auto text-sm"></i>
                 </button>
+                <!-- Option: Default / Direct Bill (Name & Number only, no product selection) -->
+                <button onclick="closeBillingChoiceModal(); setTimeout(() => { openCreateBillModal('direct'); }, 300);" class="w-full bg-white border border-gray-200 rounded-[16px] p-4 flex items-center gap-4 hover:bg-gray-50 active:bg-gray-100 transition-colors shadow-sm text-left group">
+                    <div class="w-12 h-12 rounded-[12px] bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0 group-active:scale-95 transition-transform">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-[15px] font-bold text-gray-900 leading-tight mb-0.5">Default Bill</h4>
+                        <p class="text-[11px] font-semibold text-gray-500">Direct name, number &amp; amount — no product list</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-300 ml-auto text-sm"></i>
+                </button>
+
                      <button onclick="closeBillingChoiceModal(); setTimeout(() => { window.location.href = 'smart-scanner.html?shop=' + currentShopId; }, 300);" class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 border border-transparent rounded-[16px] p-4 flex items-center gap-4 hover:opacity-90 active:scale-95 transition-all shadow-md text-left mt-1">
                     <div class="w-12 h-12 rounded-[12px] bg-white/20 text-white flex items-center justify-center text-xl shrink-0">
                         <i class="fas fa-barcode"></i>

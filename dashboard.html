@@ -808,22 +808,20 @@
                                     <!-- ✨ NAYA: Product Description Box ✨ -->
 <textarea id="prod-desc" placeholder="Product Description (Optional - e.g. 100% Original, 1 Year Warranty)" rows="2" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-4 py-3 text-sm font-semibold outline-none focus:border-[#A855F7] transition resize-none"></textarea>
 
-                                    <div class="flex flex-col sm:flex-row gap-3">
-                                        <div class="flex gap-2 sm:w-48 shrink-0">
-                                            <input type="number" step="any" id="prod-qty" placeholder="Qty" required class="w-1/2 bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
-                                                                                                                                    <div class="w-1/2 relative">
+                                    <div class="flex flex-col gap-3">
+                                        <div id="prod-qty-unit-row" class="flex gap-2.5 w-full">
+                                            <input type="number" step="any" id="prod-qty" placeholder="Qty" required class="w-1/2 bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
+                                            <div id="prod-unit-wrap" class="w-1/2 relative">
                                                 <input type="hidden" id="prod-unit" value="pcs">
-                                                <button type="button" onclick="openUnitPicker('prod-unit')" id="prod-unit-display" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 text-sm font-semibold outline-none flex justify-between items-center focus:border-[#A855F7] transition active:scale-95 text-[#111827]">
-                                                    pcs <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
+                                                <button type="button" onclick="openUnitPicker('prod-unit')" id="prod-unit-display" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 text-sm font-semibold outline-none flex justify-between items-center focus:border-[#A855F7] transition active:scale-95 text-[#111827]">
+                                                    <span>pcs</span> <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
                                                 </button>
                                             </div>
-
-
                                         </div>
-                                                                                             <!-- ✨ NAYA: 3 Image Premium Uploader (ADD PRODUCT) ✨ -->
-                                        <div class="flex flex-col gap-2 flex-1 mt-2">
-                                            <label class="text-[10px] text-[#6B7280] font-bold uppercase tracking-wider mb-1 block">Upload Images (Max 3)</label>
-                                            <div class="flex gap-2 w-full">
+                                        <!-- ✨ NAYA: 3 Image Premium Uploader (ADD PRODUCT / SERVICE) ✨ -->
+                                        <div class="flex flex-col gap-2 w-full">
+                                            <label class="text-[10px] text-[#6B7280] font-bold uppercase tracking-wider block">Upload Images (Max 3)</label>
+                                            <div class="grid grid-cols-3 gap-2.5 w-full">
                                                 <!-- BOX 1 (Main Image) -->
                                                 <div class="flex-1 bg-white border border-[#E5E7EB] rounded-[16px] h-20 flex flex-col items-center justify-center overflow-hidden shadow-sm relative">
                                                     <input type="file" id="prod-image" accept="image/*" class="hidden" onchange="previewImg(this, 'add-prev-1', 'add-def-1', 'add-show-1')">
@@ -861,7 +859,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <button type="submit" class="w-full bg-[#111827] text-white font-bold px-5 h-12 rounded-[14px] mt-1 active:scale-95 transition flex justify-center items-center gap-2 shrink-0 text-[14px] shadow-lg hover:shadow-xl">Add Product <i class="fas fa-plus text-[12px]"></i></button>
+                                            <button type="submit" id="add-inventory-submit-btn" class="w-full bg-[#111827] text-white font-bold px-5 h-12 rounded-[14px] mt-1 active:scale-95 transition flex justify-center items-center gap-2 shrink-0 text-[14px] shadow-lg hover:shadow-xl"><span id="add-inventory-btn-label">Add Product</span> <i class="fas fa-plus text-[12px]"></i></button>
                                         </div>
 
                                     </div>
@@ -2384,13 +2382,17 @@ function applyProLocks(shopData) {
                     const unitSelect = document.getElementById('prod-unit');
                     const btnDisplay = document.getElementById('prod-unit-display');
 
+                    const addInvBtnLabel = document.getElementById('add-inventory-btn-label');
+                    if (addInvBtnLabel) {
+                        addInvBtnLabel.innerText = isService ? 'Add Service' : 'Add Product';
+                    }
                     if (isService) {
-                        if (qtyInput) { qtyInput.style.display = 'none'; qtyInput.value = '1'; }
+                        if (qtyInput) { qtyInput.classList.add('hidden'); qtyInput.style.display = 'none'; qtyInput.value = '1'; }
                         if (unitWrapper) { unitWrapper.classList.remove('w-1/2'); unitWrapper.classList.add('w-full'); }
                         if (unitSelect) unitSelect.value = 'fixed';
-                        if (btnDisplay) btnDisplay.innerHTML = 'fixed fee <i class="fas fa-chevron-down text-[10px] sm:text-[12px] text-gray-400"></i>';
+                        if (btnDisplay) btnDisplay.innerHTML = '<span>fixed fee</span> <i class="fas fa-chevron-down text-[10px] sm:text-[12px] text-gray-400"></i>';
                     } else {
-                        if (qtyInput) { qtyInput.style.display = 'block'; }
+                        if (qtyInput) { qtyInput.classList.remove('hidden'); qtyInput.style.display = 'block'; }
                         if (unitWrapper) { unitWrapper.classList.add('w-1/2'); unitWrapper.classList.remove('w-full'); }
                     }
 

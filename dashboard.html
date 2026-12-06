@@ -1564,8 +1564,44 @@
                         <label class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">WhatsApp No.</label>
                         <input type="number" id="bill-cust-phone" oninput="showCustomerSuggestions()" autocomplete="off" placeholder="91xxxxxxxxx" class="w-full bg-[#F7F7F9] border border-[#E5E7EB] rounded-[12px] px-4 py-2.5 text-[#111827] text-sm font-semibold focus:border-[#A855F7] outline-none transition">
                     </div>
+                    <div id="bill-cust-address-wrap" class="sm:col-span-2">
+                        <label class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">Customer Address <span class="text-[#9CA3AF] font-normal lowercase">(optional — leave blank if not needed)</span></label>
+                        <input type="text" id="bill-cust-address" autocomplete="off" placeholder="House / Street / Area / City (optional)" class="w-full bg-[#F7F7F9] border border-[#E5E7EB] rounded-[12px] px-4 py-2.5 text-[#111827] text-sm font-semibold focus:border-[#A855F7] outline-none transition">
+                    </div>
                     
                     <div id="customer-suggestion-box" class="absolute top-[70px] left-0 w-full bg-white border border-[#E5E7EB] rounded-[12px] shadow-xl z-50 hidden max-h-40 overflow-y-auto custom-scrollbar divide-y divide-[#F7F7F9]"></div>
+                </div>
+
+                <!-- ✨ SERVICE PROVIDER BILLING ENTRY (Shown automatically when businessType === 'Service Provider') ✨ -->
+                <div id="service-billing-box" class="hidden bg-purple-50/70 border border-purple-200 rounded-[16px] p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-black text-purple-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-tools"></i> Service Charge / Work Entry
+                        </span>
+                        <span class="text-[10px] font-bold text-purple-600 bg-white px-2.5 py-0.5 rounded-full border border-purple-100">Service Mode</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-5">
+                            <input type="text" id="srv-bill-title" list="service-catalog-datalist" placeholder="Service / Work Title (e.g. AC Servicing)" class="w-full bg-white border border-purple-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-purple-500 outline-none">
+                            <datalist id="service-catalog-datalist"></datalist>
+                        </div>
+                        <div class="sm:col-span-3 flex items-center bg-white border border-purple-200 rounded-[12px] px-3 h-11 focus-within:border-purple-500">
+                            <span class="text-purple-700 font-bold mr-1.5">₹</span>
+                            <input type="number" id="srv-bill-charge" min="0" step="any" placeholder="Service Fee" class="w-full bg-transparent text-sm font-bold text-[#111827] outline-none">
+                        </div>
+                        <div class="sm:col-span-2 flex items-center bg-white border border-purple-200 rounded-[12px] px-2.5 h-11 focus-within:border-purple-500">
+                            <input type="number" id="srv-bill-qty" min="0.1" step="any" value="1" placeholder="Units" class="w-full bg-transparent text-sm font-bold text-[#111827] text-center outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <button type="button" onclick="addServiceItemToDraftBill()" class="w-full h-11 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-[12px] active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fas fa-plus"></i> Add Service
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="srv-bill-note" placeholder="Work / Visit Note (Optional — e.g. Gas refill & filter wash)" class="w-full bg-white border border-purple-100 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-700 focus:border-purple-400 outline-none">
+                        <input type="text" id="srv-bill-warranty" placeholder="Service Warranty / Validity (Optional — e.g. 30 Days)" class="w-full bg-white border border-purple-100 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-700 focus:border-purple-400 outline-none">
+                    </div>
                 </div>
 
                 <div class="mb-6 bg-white border border-[#E5E7EB] rounded-[16px] overflow-x-auto">
@@ -1605,7 +1641,7 @@
                         <input type="number" id="bill-discount" value="0" min="0" oninput="renderDraftBill()" class="w-full bg-[#F7F7F9] border border-[#E5E7EB] rounded-[12px] px-3 py-2 text-[#111827] text-sm font-semibold outline-none transition focus:border-purple-500">
                     </div>
                     <div>
-                        <label class="text-[9px] sm:text-[10px] text-[#6B7280] font-bold uppercase tracking-wider mb-1 block">Delivery (₹)</label>
+                        <label id="bill-delivery-label" class="text-[9px] sm:text-[10px] text-[#6B7280] font-bold uppercase tracking-wider mb-1 block">Delivery (₹)</label>
                         <input type="number" id="bill-delivery" value="0" min="0" oninput="renderDraftBill()" class="w-full bg-[#F7F7F9] border border-[#E5E7EB] rounded-[12px] px-3 py-2 text-[#111827] text-sm font-semibold outline-none transition focus:border-purple-500">
                     </div>
                     <div>
@@ -1629,7 +1665,7 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-6">
                     <!-- नया Delivery Status ड्रॉपडाउन -->
                                         <div class="relative">
-                        <label class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">Delivery Status</label>
+                        <label id="bill-delivery-status-label" class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">Delivery Status</label>
                         <select id="bill-delivery-status" onchange="toggleNewBillDateField()" class="w-full bg-[#F7F7F9] border border-[#E5E7EB] rounded-[12px] px-3 py-2.5 text-[#111827] text-sm font-semibold outline-none transition cursor-pointer">
                             <option value="Processing">Processing</option>
                             <option value="Delivered">Delivered</option>
@@ -1826,7 +1862,8 @@
             <div>
                 <p class="text-[11px] text-gray-500 uppercase font-black tracking-widest mb-2">Billed To</p>
                 <p class="text-xl font-black text-gray-900 tracking-tight" id="receipt-name">Customer Name</p>
-                <p class="text-sm text-gray-600 mt-1.5 max-w-[300px] leading-relaxed font-semibold" id="receipt-address">Customer Address</p>
+                <p class="text-sm text-gray-600 mt-1.5 max-w-[300px] leading-relaxed font-semibold hidden" id="receipt-address"></p>
+                <p class="text-xs text-purple-700 mt-1.5 max-w-[320px] leading-relaxed font-bold hidden" id="receipt-service-meta"></p>
             </div>
             <div class="text-right flex flex-col items-end gap-5">
                 <div>
@@ -1883,7 +1920,7 @@
         <span class="text-right bg-rose-50 px-2.5 py-1 rounded-lg text-rose-600">-₹<span id="receipt-discount">0.00</span></span>
     </div>
     <div id="receipt-delivery-row" class="hidden justify-between items-center gap-8 text-blue-500">
-        <span>Delivery</span>
+        <span id="receipt-delivery-label">Delivery</span>
         <span class="text-right bg-blue-50 px-2.5 py-1 rounded-lg text-blue-600">+₹<span id="receipt-delivery">0.00</span></span>
     </div>
     <div id="receipt-gst-row" class="hidden justify-between items-center gap-8 text-purple-600">
@@ -3296,6 +3333,20 @@ else if(o.status === 'accepted') {
 
                      function openCreateBillModal() {
             document.getElementById('bill-cust-name').value='';
+            const custAddrInp = document.getElementById('bill-cust-address');
+            if (custAddrInp) custAddrInp.value = '';
+            const srvTitleInp = document.getElementById('srv-bill-title');
+            if (srvTitleInp) srvTitleInp.value = '';
+            const srvChargeInp = document.getElementById('srv-bill-charge');
+            if (srvChargeInp) srvChargeInp.value = '';
+            const srvQtyInp = document.getElementById('srv-bill-qty');
+            if (srvQtyInp) srvQtyInp.value = '1';
+            const srvNoteInp = document.getElementById('srv-bill-note');
+            if (srvNoteInp) srvNoteInp.value = '';
+            const srvWarInp = document.getElementById('srv-bill-warranty');
+            if (srvWarInp) srvWarInp.value = '';
+            applyServiceBillingModeUI();
+
             document.getElementById('bill-delivery-status').value='Processing';
             document.getElementById('bill-delivery-date').value = '';
             document.getElementById('bill-delivery-date').classList.add('hidden');
@@ -3501,8 +3552,29 @@ function toggleNewBillDateField() {
             const n = rawName === "" ? "Walk-in Customer" : rawName;
             
             const p = document.getElementById('bill-cust-phone').value.trim();
-            
-            if(draftBillItems.length === 0) return alert("Add items!");
+            const custAddrVal = document.getElementById('bill-cust-address') ? document.getElementById('bill-cust-address').value.trim() : "";
+            const srvTitleVal = document.getElementById('srv-bill-title') ? document.getElementById('srv-bill-title').value.trim() : "";
+            const srvChargeVal = document.getElementById('srv-bill-charge') ? parseFloat(document.getElementById('srv-bill-charge').value) : 0;
+            const srvQtyVal = document.getElementById('srv-bill-qty') ? (parseFloat(document.getElementById('srv-bill-qty').value) || 1) : 1;
+            const srvNoteVal = document.getElementById('srv-bill-note') ? document.getElementById('srv-bill-note').value.trim() : "";
+            const srvWarVal = document.getElementById('srv-bill-warranty') ? document.getElementById('srv-bill-warranty').value.trim() : "";
+            const isSrvMode = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+
+            if (draftBillItems.length === 0 && isSrvMode && srvTitleVal && !isNaN(srvChargeVal) && srvChargeVal > 0) {
+                draftBillItems.push({
+                    id: 'srv_' + Date.now(),
+                    name: srvTitleVal,
+                    price: srvChargeVal,
+                    qty: srvQtyVal,
+                    unit: 'service',
+                    isService: true,
+                    serviceNote: srvNoteVal,
+                    total: Math.round((srvChargeVal * srvQtyVal) * 100) / 100
+                });
+                renderDraftBill();
+            }
+
+            if(draftBillItems.length === 0) return alert(isSrvMode ? "Please add a service or item first!" : "Add items!");
             if(isSend && !p) { if(!confirm("No phone provided. Cannot WhatsApp. Save anyway?")) return; isSend = false; }
             
             const btn = event.currentTarget; const orig = btn.innerHTML; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`; btn.disabled = true;
@@ -3528,7 +3600,11 @@ function toggleNewBillDateField() {
             let nb = { 
                 date: dateStr, 
                 customerName: n, 
-                customerPhone: p||"N/A", 
+                customerPhone: p||"N/A",
+                address: custAddrVal,
+                customerAddress: custAddrVal,
+                isServiceBill: isSrvMode || draftBillItems.some(it => it && it.isService),
+                serviceWarranty: srvWarVal,
                 items: [...draftBillItems], 
                 discount: disc, 
                 delivery: del,
@@ -4452,7 +4528,42 @@ async function deleteProduct(id) {
         document.getElementById('receipt-name').innerText = b.customerName || "Customer";
         document.getElementById('receipt-phone').innerText = (b.customerPhone && b.customerPhone !== "N/A") ? b.customerPhone : "Not Provided";
         document.getElementById('receipt-date').innerText = b.date || "-";
-        document.getElementById('receipt-address').innerText = b.address ? b.address.replace(/(https?:\/\/[^\s]+)/g, '').replace(/🔗/g, "").trim() : "Delhi, India";
+        const isServiceBill = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider') || b.isServiceBill === true || (Array.isArray(b.items) && b.items.some(it => it && it.isService));
+        const receiptTitleEl = document.querySelector('#receipt-container h2');
+        if (receiptTitleEl) {
+            receiptTitleEl.innerText = isServiceBill ? 'Service Bill' : 'Receipt';
+        }
+
+        let rawCustAddr = "";
+        if (b.address) {
+            rawCustAddr = String(b.address).replace(/(https?:\/\/[^\s]+)/g, '').replace(/🔗/g, "").trim();
+        } else if (b.customerAddress) {
+            rawCustAddr = String(b.customerAddress).replace(/(https?:\/\/[^\s]+)/g, '').replace(/🔗/g, "").trim();
+        }
+        const addrEl = document.getElementById('receipt-address');
+        if (addrEl) {
+            if (rawCustAddr) {
+                addrEl.innerText = rawCustAddr;
+                addrEl.classList.remove('hidden');
+            } else {
+                addrEl.innerText = "";
+                addrEl.classList.add('hidden');
+            }
+        }
+
+        const srvMetaEl = document.getElementById('receipt-service-meta');
+        if (srvMetaEl) {
+            const metaParts = [];
+            if (b.serviceWarranty) metaParts.push(`Warranty: ${b.serviceWarranty}`);
+            if (b.deliveryStatus && isServiceBill) metaParts.push(`Status: ${b.deliveryStatus}`);
+            if (metaParts.length > 0) {
+                srvMetaEl.innerText = metaParts.join(' • ');
+                srvMetaEl.classList.remove('hidden');
+            } else {
+                srvMetaEl.innerText = "";
+                srvMetaEl.classList.add('hidden');
+            }
+        }
 
         const watermarkInitials = document.getElementById('watermark-initials');
         if (watermarkInitials) watermarkInitials.innerText = sName.substring(0, 2).toUpperCase();
@@ -4478,11 +4589,18 @@ async function deleteProduct(id) {
                         let t = i.total ? parseFloat(i.total) : (parseFloat(i.price) * parseFloat(i.qty || 1)); 
                         tA += t;
                         
-                        let cleanName = (i.name || "Item").replace(/\s*\([^)]*\)$/, '').trim();
-                        let qtyDisplay = i.unit ? `${i.qty} ${i.unit}` : i.qty;
+                        let cleanName = (i.name || (isServiceBill ? "Service" : "Item")).replace(/\s*\([^)]*\)$/, '').trim();
+                        if (i.serviceNote) {
+                            cleanName += `<div style="font-size:10.5px;color:#6B7280;font-weight:600;margin-top:2px;">${i.serviceNote}</div>`;
+                        }
+                        let qtyDisplay = isServiceBill
+                            ? (i.unit && i.unit !== 'fixed' ? `${i.qty} ${i.unit}` : `${i.qty} ${parseFloat(i.qty) === 1 ? 'Service' : 'Services'}`)
+                            : (i.unit ? `${i.qty} ${i.unit}` : i.qty);
                         
                         let displayPriceNum = i.originalRate ? i.originalRate : i.price;
-                        let displayRate = i.rateUnit ? `₹${parseFloat(displayPriceNum).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(displayPriceNum).toFixed(2)}`;
+                        let displayRate = isServiceBill
+                            ? `₹${parseFloat(displayPriceNum).toFixed(2)}`
+                            : (i.rateUnit ? `₹${parseFloat(displayPriceNum).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(displayPriceNum).toFixed(2)}`);
 
                         // ✨ FIX: 4th कॉलम (Rate) को text-center से text-right कर दिया है
                         iH += `<tr class="border-b border-gray-100/50">
@@ -4524,7 +4642,7 @@ async function deleteProduct(id) {
         if (dC > 0 || dL > 0 || bAdv > 0 || gstAmount > 0) {
             document.getElementById('receipt-subtotal').innerText = `₹${tA.toFixed(2)}`;
             if(dC>0){document.getElementById('receipt-discount').innerText=dC.toFixed(2); document.getElementById('receipt-discount-row').classList.remove('hidden');document.getElementById('receipt-discount-row').classList.add('flex');} else {document.getElementById('receipt-discount-row').classList.add('hidden');}
-            if(dL>0){document.getElementById('receipt-delivery').innerText=dL.toFixed(2); document.getElementById('receipt-delivery-row').classList.remove('hidden');document.getElementById('receipt-delivery-row').classList.add('flex');} else {document.getElementById('receipt-delivery-row').classList.add('hidden');}
+            if(dL>0){const delLbl=document.getElementById('receipt-delivery-label'); if(delLbl) delLbl.innerText = isServiceBill ? 'Visit / Service Charge' : 'Delivery'; document.getElementById('receipt-delivery').innerText=dL.toFixed(2); document.getElementById('receipt-delivery-row').classList.remove('hidden');document.getElementById('receipt-delivery-row').classList.add('flex');} else {document.getElementById('receipt-delivery-row').classList.add('hidden');}
             if(gstRow) {
                 if(gstAmount>0){document.getElementById('receipt-gst-rate').innerText=gstRate; document.getElementById('receipt-gst-amount').innerText=gstAmount.toFixed(2); gstRow.classList.remove('hidden'); gstRow.classList.add('flex');} else {gstRow.classList.add('hidden'); gstRow.classList.remove('flex');}
             }
@@ -9208,7 +9326,89 @@ td.mono {
         }
     <\/script>
 
-    </body>
+    
+<script>
+function isServiceProviderBusiness() {
+    return !!(typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+}
+
+function applyServiceBillingModeUI() {
+    const isSrv = isServiceProviderBusiness();
+    const srvBox = document.getElementById('service-billing-box');
+    const delLbl = document.getElementById('bill-delivery-label');
+    const delStatusLbl = document.getElementById('bill-delivery-status-label');
+    const delStatusSel = document.getElementById('bill-delivery-status');
+    const modalHeading = document.querySelector('#create-bill-modal h3');
+    const datalist = document.getElementById('service-catalog-datalist');
+
+    if (srvBox) srvBox.classList.toggle('hidden', !isSrv);
+    if (delLbl) delLbl.innerText = isSrv ? 'Visit Fee (₹)' : 'Delivery (₹)';
+    if (delStatusLbl) delStatusLbl.innerText = isSrv ? 'Service Status' : 'Delivery Status';
+    if (modalHeading) {
+        modalHeading.innerHTML = isSrv
+            ? '<i class="fas fa-tools text-purple-600 mr-2"></i> New Service Bill'
+            : '<i class="fas fa-file-invoice text-[#16A34A] mr-2"></i> New Invoice';
+    }
+    if (delStatusSel && isSrv) {
+        const optProc = delStatusSel.querySelector('option[value="Processing"]');
+        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
+        if (optProc) optProc.text = 'In Progress';
+        if (optDel) optDel.text = 'Completed';
+    } else if (delStatusSel && !isSrv) {
+        const optProc = delStatusSel.querySelector('option[value="Processing"]');
+        const optDel = delStatusSel.querySelector('option[value="Delivered"]');
+        if (optProc) optProc.text = 'Processing';
+        if (optDel) optDel.text = 'Delivered';
+    }
+    if (datalist && Array.isArray(storeProducts)) {
+        datalist.innerHTML = storeProducts.map(p => `<option value="${String(p.name || '').replace(/"/g, '&quot;')}"></option>`).join('');
+    }
+}
+
+function addServiceItemToDraftBill() {
+    const titleEl = document.getElementById('srv-bill-title');
+    const chargeEl = document.getElementById('srv-bill-charge');
+    const qtyEl = document.getElementById('srv-bill-qty');
+    const noteEl = document.getElementById('srv-bill-note');
+
+    const title = titleEl ? titleEl.value.trim() : '';
+    const charge = chargeEl ? parseFloat(chargeEl.value) : NaN;
+    const qty = qtyEl ? (parseFloat(qtyEl.value) || 1) : 1;
+    const note = noteEl ? noteEl.value.trim() : '';
+
+    if (!title) {
+        alert('Please enter the service / work title.');
+        if (titleEl) titleEl.focus();
+        return;
+    }
+    if (isNaN(charge) || charge <= 0) {
+        alert('Please enter a valid service charge.');
+        if (chargeEl) chargeEl.focus();
+        return;
+    }
+
+    const lineTotal = Math.round((charge * qty) * 100) / 100;
+    draftBillItems.push({
+        id: 'srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: title,
+        price: charge,
+        qty: qty,
+        unit: 'service',
+        isService: true,
+        serviceNote: note,
+        total: lineTotal
+    });
+
+    if (titleEl) titleEl.value = '';
+    if (chargeEl) chargeEl.value = '';
+    if (qtyEl) qtyEl.value = '1';
+    if (noteEl) noteEl.value = '';
+
+    renderDraftBill();
+    updateCartBar();
+}
+</script>
+</body>
 
     </html>
     `;

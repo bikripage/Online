@@ -808,20 +808,22 @@
                                     <!-- ✨ NAYA: Product Description Box ✨ -->
 <textarea id="prod-desc" placeholder="Product Description (Optional - e.g. 100% Original, 1 Year Warranty)" rows="2" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-4 py-3 text-sm font-semibold outline-none focus:border-[#A855F7] transition resize-none"></textarea>
 
-                                    <div class="flex flex-col gap-3">
-                                        <div id="prod-qty-unit-row" class="flex gap-2.5 w-full">
-                                            <input type="number" step="any" id="prod-qty" placeholder="Qty" required class="w-1/2 bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
-                                            <div id="prod-unit-wrap" class="w-1/2 relative">
+                                    <div class="flex flex-col sm:flex-row gap-3">
+                                        <div class="flex gap-2 sm:w-48 shrink-0">
+                                            <input type="number" step="any" id="prod-qty" placeholder="Qty" required class="w-1/2 bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 text-sm font-semibold outline-none focus:border-[#A855F7] transition">
+                                                                                                                                    <div class="w-1/2 relative">
                                                 <input type="hidden" id="prod-unit" value="pcs">
-                                                <button type="button" onclick="openUnitPicker('prod-unit')" id="prod-unit-display" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-3.5 h-11 text-sm font-semibold outline-none flex justify-between items-center focus:border-[#A855F7] transition active:scale-95 text-[#111827]">
-                                                    <span>pcs</span> <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
+                                                <button type="button" onclick="openUnitPicker('prod-unit')" id="prod-unit-display" class="w-full bg-white border border-[#E5E7EB] rounded-[12px] px-3 h-11 text-sm font-semibold outline-none flex justify-between items-center focus:border-[#A855F7] transition active:scale-95 text-[#111827]">
+                                                    pcs <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
                                                 </button>
                                             </div>
+
+
                                         </div>
-                                        <!-- ✨ NAYA: 3 Image Premium Uploader (ADD PRODUCT / SERVICE) ✨ -->
-                                        <div class="flex flex-col gap-2 w-full">
-                                            <label class="text-[10px] text-[#6B7280] font-bold uppercase tracking-wider block">Upload Images (Max 3)</label>
-                                            <div class="grid grid-cols-3 gap-2.5 w-full">
+                                                                                             <!-- ✨ NAYA: 3 Image Premium Uploader (ADD PRODUCT) ✨ -->
+                                        <div class="flex flex-col gap-2 flex-1 mt-2">
+                                            <label class="text-[10px] text-[#6B7280] font-bold uppercase tracking-wider mb-1 block">Upload Images (Max 3)</label>
+                                            <div class="flex gap-2 w-full">
                                                 <!-- BOX 1 (Main Image) -->
                                                 <div class="flex-1 bg-white border border-[#E5E7EB] rounded-[16px] h-20 flex flex-col items-center justify-center overflow-hidden shadow-sm relative">
                                                     <input type="file" id="prod-image" accept="image/*" class="hidden" onchange="previewImg(this, 'add-prev-1', 'add-def-1', 'add-show-1')">
@@ -859,7 +861,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <button type="submit" id="add-inventory-submit-btn" class="w-full bg-[#111827] text-white font-bold px-5 h-12 rounded-[14px] mt-1 active:scale-95 transition flex justify-center items-center gap-2 shrink-0 text-[14px] shadow-lg hover:shadow-xl"><span id="add-inventory-btn-label">Add Product</span> <i class="fas fa-plus text-[12px]"></i></button>
+                                            <button type="submit" class="w-full bg-[#111827] text-white font-bold px-5 h-12 rounded-[14px] mt-1 active:scale-95 transition flex justify-center items-center gap-2 shrink-0 text-[14px] shadow-lg hover:shadow-xl">Add Product <i class="fas fa-plus text-[12px]"></i></button>
                                         </div>
 
                                     </div>
@@ -1553,6 +1555,19 @@
             </div>
             
             <div class="px-4 sm:px-6 py-5 overflow-y-auto flex-1 custom-scrollbar space-y-6">
+                <!-- ✨ BILLING MODE SWITCH: Catalog / Product Mode vs Direct Name & Number Mode ✨ -->
+                <div id="billing-mode-switcher" class="flex flex-wrap items-center justify-between gap-2 bg-[#F7F7F9] border border-[#E5E7EB] rounded-[14px] p-2">
+                    <span class="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider pl-2">Billing Flow</span>
+                    <div class="inline-flex rounded-[10px] bg-white p-1 border border-[#E5E7EB] shadow-2xs">
+                        <button type="button" id="mode-btn-catalog" onclick="setBillingFlowMode('catalog')" class="px-3.5 py-1.5 rounded-[8px] text-xs font-bold bg-[#111827] text-white transition">
+                            Items / Catalog
+                        </button>
+                        <button type="button" id="mode-btn-direct" onclick="setBillingFlowMode('direct')" class="px-3.5 py-1.5 rounded-[8px] text-xs font-bold text-[#6B7280] hover:text-[#111827] transition">
+                            Direct (Name &amp; No.)
+                        </button>
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2 relative" id="bill-customer-fields">
                     <div>
                         <label class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">Customer Name </label>
@@ -1570,39 +1585,70 @@
                     <div id="customer-suggestion-box" class="absolute top-[70px] left-0 w-full bg-white border border-[#E5E7EB] rounded-[12px] shadow-xl z-50 hidden max-h-40 overflow-y-auto custom-scrollbar divide-y divide-[#F7F7F9]"></div>
                 </div>
 
-                <!-- ✨ SERVICE PROVIDER BILLING ENTRY (Shown automatically when businessType === 'Service Provider') ✨ -->
-                <div id="service-billing-box" class="hidden bg-purple-50/70 border border-purple-200 rounded-[16px] p-4 space-y-3">
+                <!-- ✨ DIRECT BILLING AMOUNT BOX (Shown in Direct Name & Number mode when no line items are used) ✨ -->
+                <div id="direct-bill-amount-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-[16px] p-4 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-black text-purple-800 uppercase tracking-wider flex items-center gap-1.5">
-                            <i class="fas fa-tools"></i> Service Charge / Work Entry
+                        <span class="text-[11px] font-black text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-bolt"></i> Direct Bill Entry (No Product Selection)
                         </span>
-                        <span class="text-[10px] font-bold text-purple-600 bg-white px-2.5 py-0.5 rounded-full border border-purple-100">Service Mode</span>
+                        <span class="text-[10px] font-bold text-emerald-700 bg-white px-2.5 py-0.5 rounded-full border border-emerald-200">Quick Bill</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                        <div class="sm:col-span-5">
-                            <input type="text" id="srv-bill-title" list="service-catalog-datalist" placeholder="Service / Work Title (e.g. AC Servicing)" class="w-full bg-white border border-purple-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-purple-500 outline-none">
-                            <datalist id="service-catalog-datalist"></datalist>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] text-emerald-900 font-bold uppercase tracking-wider mb-1 block">Bill Description / Remark (Optional)</label>
+                            <input type="text" id="direct-bill-desc" placeholder="e.g. Quick Bill / General Payment" class="w-full bg-white border border-emerald-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-emerald-500 outline-none">
                         </div>
-                        <div class="sm:col-span-3 flex items-center bg-white border border-purple-200 rounded-[12px] px-3 h-11 focus-within:border-purple-500">
-                            <span class="text-purple-700 font-bold mr-1.5">₹</span>
-                            <input type="number" id="srv-bill-charge" min="0" step="any" placeholder="Service Fee" class="w-full bg-transparent text-sm font-bold text-[#111827] outline-none">
+                        <div>
+                            <label class="text-[10px] text-emerald-900 font-bold uppercase tracking-wider mb-1 block">Amount (₹)</label>
+                            <div class="flex items-center bg-white border border-emerald-200 rounded-[12px] px-3.5 h-11 focus-within:border-emerald-500">
+                                <span class="text-emerald-700 font-bold mr-2">₹</span>
+                                <input type="number" id="direct-bill-amount" min="0" step="any" placeholder="0.00" oninput="renderDraftBill()" class="w-full bg-transparent text-sm font-black text-[#111827] outline-none">
+                            </div>
                         </div>
-                        <div class="sm:col-span-2 flex items-center bg-white border border-purple-200 rounded-[12px] px-2.5 h-11 focus-within:border-purple-500">
-                            <input type="number" id="srv-bill-qty" min="0.1" step="any" value="1" placeholder="Units" class="w-full bg-transparent text-sm font-bold text-[#111827] text-center outline-none">
-                        </div>
-                        <div class="sm:col-span-2">
-                            <button type="button" onclick="addServiceItemToDraftBill()" class="w-full h-11 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-[12px] active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
-                                <i class="fas fa-plus"></i> Add Service
-                            </button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input type="text" id="srv-bill-note" placeholder="Work / Visit Note (Optional — e.g. Gas refill & filter wash)" class="w-full bg-white border border-purple-100 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-700 focus:border-purple-400 outline-none">
-                        <input type="text" id="srv-bill-warranty" placeholder="Service Warranty / Validity (Optional — e.g. 30 Days)" class="w-full bg-white border border-purple-100 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-700 focus:border-purple-400 outline-none">
                     </div>
                 </div>
 
-                <div class="mb-6 bg-white border border-[#E5E7EB] rounded-[16px] overflow-x-auto">
+                <!-- ✨ SERVICE PROVIDER BILLING ENTRY (Total Price + Included Scope + Optional Excluded Cross ×) ✨ -->
+                <div id="service-billing-box" class="hidden bg-purple-50/70 border border-purple-200 rounded-[16px] p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-black text-purple-800 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fas fa-tools"></i> Service Package / Work Scope
+                        </span>
+                        <span class="text-[10px] font-bold text-purple-600 bg-white px-2.5 py-0.5 rounded-full border border-purple-100">Total Service Price</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                        <div class="sm:col-span-8">
+                            <label class="text-[10px] font-bold text-purple-900 uppercase tracking-wider mb-1 block">Service / Work Title</label>
+                            <input type="text" id="srv-bill-title" list="service-catalog-datalist" placeholder="e.g. Complete AC Servicing Package" class="w-full bg-white border border-purple-200 rounded-[12px] px-3.5 h-11 text-sm font-semibold text-[#111827] focus:border-purple-500 outline-none">
+                            <datalist id="service-catalog-datalist"></datalist>
+                        </div>
+                        <div class="sm:col-span-4">
+                            <label class="text-[10px] font-bold text-purple-900 uppercase tracking-wider mb-1 block">Total Service Price (₹)</label>
+                            <div class="flex items-center bg-white border border-purple-200 rounded-[12px] px-3.5 h-11 focus-within:border-purple-500">
+                                <span class="text-purple-700 font-bold mr-1.5">₹</span>
+                                <input type="number" id="srv-bill-charge" min="0" step="any" placeholder="Total Price" oninput="renderDraftBill()" class="w-full bg-transparent text-sm font-black text-[#111827] outline-none">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1 block">Included Work (Kya kaam kar ke dega)</label>
+                            <input type="text" id="srv-bill-included" oninput="renderDraftBill()" placeholder="e.g. Jet pump wash, coil clean, gas check" class="w-full bg-white border border-emerald-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-800 focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-rose-700 uppercase tracking-wider mb-1 block">Not Included — Optional (Kya nhi dega ×)</label>
+                            <input type="text" id="srv-bill-excluded" oninput="renderDraftBill()" placeholder="e.g. Spare parts, gas refill, wiring (comma separated)" class="w-full bg-white border border-rose-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-800 focus:border-rose-500 outline-none">
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1">
+                        <input type="text" id="srv-bill-warranty" placeholder="Service Warranty / Note (Optional — e.g. 30 Days Service Warranty)" class="flex-1 bg-white border border-purple-100 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-gray-700 focus:border-purple-400 outline-none">
+                        <button type="button" onclick="addServiceItemToDraftBill()" class="h-10 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-[12px] active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm shrink-0">
+                            <i class="fas fa-plus"></i> Add Service to List
+                        </button>
+                    </div>
+                </div>
+
+                <div id="draft-bill-items-wrap" class="mb-6 bg-white border border-[#E5E7EB] rounded-[16px] overflow-x-auto">
                     <table class="w-full min-w-[520px] text-left text-sm">
                         <thead class="bg-[#F7F7F9] text-[#6B7280] text-[10px] uppercase font-bold tracking-wider border-b border-[#E5E7EB]">
                             <tr><th class="py-3 pl-4">Item</th><th class="py-3 text-center">Qty</th><th class="py-3 text-right">Price</th><th class="py-3 text-right pr-4">Total</th><th></th></tr>
@@ -2382,17 +2428,13 @@ function applyProLocks(shopData) {
                     const unitSelect = document.getElementById('prod-unit');
                     const btnDisplay = document.getElementById('prod-unit-display');
 
-                    const addInvBtnLabel = document.getElementById('add-inventory-btn-label');
-                    if (addInvBtnLabel) {
-                        addInvBtnLabel.innerText = isService ? 'Add Service' : 'Add Product';
-                    }
                     if (isService) {
-                        if (qtyInput) { qtyInput.classList.add('hidden'); qtyInput.style.display = 'none'; qtyInput.value = '1'; }
+                        if (qtyInput) { qtyInput.style.display = 'none'; qtyInput.value = '1'; }
                         if (unitWrapper) { unitWrapper.classList.remove('w-1/2'); unitWrapper.classList.add('w-full'); }
                         if (unitSelect) unitSelect.value = 'fixed';
-                        if (btnDisplay) btnDisplay.innerHTML = '<span>fixed fee</span> <i class="fas fa-chevron-down text-[10px] sm:text-[12px] text-gray-400"></i>';
+                        if (btnDisplay) btnDisplay.innerHTML = 'fixed fee <i class="fas fa-chevron-down text-[10px] sm:text-[12px] text-gray-400"></i>';
                     } else {
-                        if (qtyInput) { qtyInput.classList.remove('hidden'); qtyInput.style.display = 'block'; }
+                        if (qtyInput) { qtyInput.style.display = 'block'; }
                         if (unitWrapper) { unitWrapper.classList.add('w-1/2'); unitWrapper.classList.remove('w-full'); }
                     }
 
@@ -3337,16 +3379,21 @@ else if(o.status === 'accepted') {
             document.getElementById('bill-cust-name').value='';
             const custAddrInp = document.getElementById('bill-cust-address');
             if (custAddrInp) custAddrInp.value = '';
+            const directDescInp = document.getElementById('direct-bill-desc');
+            if (directDescInp) directDescInp.value = '';
+            const directAmtInp = document.getElementById('direct-bill-amount');
+            if (directAmtInp) directAmtInp.value = '';
             const srvTitleInp = document.getElementById('srv-bill-title');
             if (srvTitleInp) srvTitleInp.value = '';
             const srvChargeInp = document.getElementById('srv-bill-charge');
             if (srvChargeInp) srvChargeInp.value = '';
-            const srvQtyInp = document.getElementById('srv-bill-qty');
-            if (srvQtyInp) srvQtyInp.value = '1';
-            const srvNoteInp = document.getElementById('srv-bill-note');
-            if (srvNoteInp) srvNoteInp.value = '';
+            const srvIncInp = document.getElementById('srv-bill-included');
+            if (srvIncInp) srvIncInp.value = '';
+            const srvExcInp = document.getElementById('srv-bill-excluded');
+            if (srvExcInp) srvExcInp.value = '';
             const srvWarInp = document.getElementById('srv-bill-warranty');
             if (srvWarInp) srvWarInp.value = '';
+            setBillingFlowMode('catalog');
             applyServiceBillingModeUI();
 
             document.getElementById('bill-delivery-status').value='Processing';
@@ -3515,24 +3562,71 @@ function toggleNewBillDateField() {
               function renderDraftBill() {
             const tb = document.getElementById('draft-bill-items-list'); const em = document.getElementById('draft-bill-empty'); const tot = document.getElementById('draft-bill-total');
             const gstAmtEl = document.getElementById('draft-bill-gst-amount');
+            const isSrvMode = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+            const isDirectFlow = (window.currentBillingFlowMode === 'direct');
             let itemTot = 0;
-            if(draftBillItems.length === 0) { tb.innerHTML = ''; em.style.display='block'; tot.innerText='₹0'; if(gstAmtEl) gstAmtEl.innerText='₹0.00'; return; }
-            em.style.display='none';
-            
-            tb.innerHTML = draftBillItems.map(i => { 
-                itemTot += i.total; 
-                let qtyDisplay = i.unit ? `${i.qty} ${i.unit}` : i.qty; 
-                // ✨ यहीं पर असली रेट (₹70/Kg) UI में दिखेगा
-                let priceDisplay = i.rateUnit ? `₹${parseFloat(i.price).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(i.price).toFixed(2)}`;
-                
-                return `<tr>
-                    <td class="py-3 pl-4 text-[#111827] font-semibold">${i.name}</td>
-                    <td class="py-3 text-center text-[#111827] font-bold">${qtyDisplay}</td>
-                    <td class="py-3 text-right text-[#6B7280]">${priceDisplay}</td>
-                    <td class="py-3 text-right pr-4 text-[#16A34A] font-bold">₹${i.total}</td>
-                    <td class="py-3 text-center"><i class="fas fa-times text-[#DC2626] cursor-pointer" onclick="removeDraftItem('${i.id}')"></i></td>
-                </tr>`; 
-            }).join('');
+
+            if (draftBillItems.length > 0) {
+                if(em) em.style.display='none';
+                tb.innerHTML = draftBillItems.map(i => { 
+                    itemTot += i.total; 
+                    let qtyDisplay = i.isService ? 'Total' : (i.unit ? `${i.qty} ${i.unit}` : i.qty); 
+                    let priceDisplay = i.rateUnit ? `₹${parseFloat(i.price).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(i.price).toFixed(2)}`;
+                    let subInfo = '';
+                    if (i.serviceIncluded) subInfo += `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${i.serviceIncluded}</div>`;
+                    if (i.serviceExcluded) {
+                        const exItems = String(i.serviceExcluded).split(',').map(s => s.trim()).filter(Boolean);
+                        if (exItems.length) subInfo += `<div class="text-[11px] text-rose-600 font-bold mt-0.5">${exItems.map(x => `<span class="mr-2">✕ ${x}</span>`).join('')}</div>`;
+                    }
+                    return `<tr>
+                        <td class="py-3 pl-4 text-[#111827] font-semibold">${i.name}${subInfo}</td>
+                        <td class="py-3 text-center text-[#111827] font-bold">${qtyDisplay}</td>
+                        <td class="py-3 text-right text-[#6B7280]">${priceDisplay}</td>
+                        <td class="py-3 text-right pr-4 text-[#16A34A] font-bold">₹${i.total}</td>
+                        <td class="py-3 text-center"><i class="fas fa-times text-[#DC2626] cursor-pointer" onclick="removeDraftItem('${i.id}')"></i></td>
+                    </tr>`; 
+                }).join('');
+            } else {
+                tb.innerHTML = '';
+                if (isSrvMode && !isDirectFlow) {
+                    const liveSrvCharge = parseFloat(document.getElementById('srv-bill-charge')?.value) || 0;
+                    const liveSrvTitle = (document.getElementById('srv-bill-title')?.value || '').trim() || 'Service Package';
+                    const liveSrvInc = (document.getElementById('srv-bill-included')?.value || '').trim();
+                    const liveSrvExc = (document.getElementById('srv-bill-excluded')?.value || '').trim();
+                    if (liveSrvCharge > 0 || liveSrvInc || liveSrvExc) {
+                        if(em) em.style.display='none';
+                        itemTot = liveSrvCharge;
+                        let subInfo = '';
+                        if (liveSrvInc) subInfo += `<div class="text-[11px] text-emerald-700 font-semibold mt-0.5">✓ ${liveSrvInc}</div>`;
+                        if (liveSrvExc) {
+                            const exItems = liveSrvExc.split(',').map(s => s.trim()).filter(Boolean);
+                            if (exItems.length) subInfo += `<div class="text-[11px] text-rose-600 font-bold mt-0.5">${exItems.map(x => `<span class="mr-2">✕ ${x}</span>`).join('')}</div>`;
+                        }
+                        tb.innerHTML = `<tr>
+                            <td class="py-3 pl-4 text-[#111827] font-semibold">${liveSrvTitle}${subInfo}</td>
+                            <td class="py-3 text-center text-[#111827] font-bold">Total</td>
+                            <td class="py-3 text-right text-[#6B7280]">₹${liveSrvCharge.toFixed(2)}</td>
+                            <td class="py-3 text-right pr-4 text-[#16A34A] font-bold">₹${liveSrvCharge}</td>
+                            <td></td>
+                        </tr>`;
+                    } else if(em) {
+                        em.style.display='block';
+                    }
+                } else if (isDirectFlow) {
+                    const directAmt = parseFloat(document.getElementById('direct-bill-amount')?.value) || 0;
+                    itemTot = directAmt;
+                    if(em) em.style.display='none';
+                    tb.innerHTML = `<tr>
+                        <td class="py-3 pl-4 text-[#111827] font-semibold">${(document.getElementById('direct-bill-desc')?.value || '').trim() || 'Direct Bill'}</td>
+                        <td class="py-3 text-center text-[#111827] font-bold">1</td>
+                        <td class="py-3 text-right text-[#6B7280]">₹${directAmt.toFixed(2)}</td>
+                        <td class="py-3 text-right pr-4 text-[#16A34A] font-bold">₹${directAmt}</td>
+                        <td></td>
+                    </tr>`;
+                } else if(em) {
+                    em.style.display='block';
+                }
+            }
             
             let disc = parseFloat(document.getElementById('bill-discount').value)||0; 
             let del = parseFloat(document.getElementById('bill-delivery').value)||0;
@@ -3555,28 +3649,48 @@ function toggleNewBillDateField() {
             
             const p = document.getElementById('bill-cust-phone').value.trim();
             const custAddrVal = document.getElementById('bill-cust-address') ? document.getElementById('bill-cust-address').value.trim() : "";
-            const srvTitleVal = document.getElementById('srv-bill-title') ? document.getElementById('srv-bill-title').value.trim() : "";
-            const srvChargeVal = document.getElementById('srv-bill-charge') ? parseFloat(document.getElementById('srv-bill-charge').value) : 0;
-            const srvQtyVal = document.getElementById('srv-bill-qty') ? (parseFloat(document.getElementById('srv-bill-qty').value) || 1) : 1;
-            const srvNoteVal = document.getElementById('srv-bill-note') ? document.getElementById('srv-bill-note').value.trim() : "";
-            const srvWarVal = document.getElementById('srv-bill-warranty') ? document.getElementById('srv-bill-warranty').value.trim() : "";
             const isSrvMode = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+            const isDirectFlow = (window.currentBillingFlowMode === 'direct');
+            const directDescVal = document.getElementById('direct-bill-desc') ? document.getElementById('direct-bill-desc').value.trim() : "";
+            const directAmtVal = document.getElementById('direct-bill-amount') ? parseFloat(document.getElementById('direct-bill-amount').value) : NaN;
+            const srvTitleVal = document.getElementById('srv-bill-title') ? document.getElementById('srv-bill-title').value.trim() : "";
+            const srvChargeVal = document.getElementById('srv-bill-charge') ? parseFloat(document.getElementById('srv-bill-charge').value) : NaN;
+            const srvIncVal = document.getElementById('srv-bill-included') ? document.getElementById('srv-bill-included').value.trim() : "";
+            const srvExcVal = document.getElementById('srv-bill-excluded') ? document.getElementById('srv-bill-excluded').value.trim() : "";
+            const srvWarVal = document.getElementById('srv-bill-warranty') ? document.getElementById('srv-bill-warranty').value.trim() : "";
 
-            if (draftBillItems.length === 0 && isSrvMode && srvTitleVal && !isNaN(srvChargeVal) && srvChargeVal > 0) {
+            if (draftBillItems.length === 0 && isDirectFlow) {
+                if (isNaN(directAmtVal) || directAmtVal <= 0) {
+                    return alert("Please enter a valid bill amount!");
+                }
+                draftBillItems.push({
+                    id: 'dir_' + Date.now(),
+                    name: directDescVal || 'Direct Bill',
+                    price: directAmtVal,
+                    qty: 1,
+                    unit: 'bill',
+                    total: Math.round(directAmtVal * 100) / 100
+                });
+                renderDraftBill();
+            } else if (draftBillItems.length === 0 && isSrvMode) {
+                if (isNaN(srvChargeVal) || srvChargeVal <= 0) {
+                    return alert("Please enter the total service price!");
+                }
                 draftBillItems.push({
                     id: 'srv_' + Date.now(),
-                    name: srvTitleVal,
+                    name: srvTitleVal || 'Service Package',
                     price: srvChargeVal,
-                    qty: srvQtyVal,
-                    unit: 'service',
+                    qty: 1,
+                    unit: 'package',
                     isService: true,
-                    serviceNote: srvNoteVal,
-                    total: Math.round((srvChargeVal * srvQtyVal) * 100) / 100
+                    serviceIncluded: srvIncVal,
+                    serviceExcluded: srvExcVal,
+                    total: Math.round(srvChargeVal * 100) / 100
                 });
                 renderDraftBill();
             }
 
-            if(draftBillItems.length === 0) return alert(isSrvMode ? "Please add a service or item first!" : "Add items!");
+            if(draftBillItems.length === 0) return alert("Add items!");
             if(isSend && !p) { if(!confirm("No phone provided. Cannot WhatsApp. Save anyway?")) return; isSend = false; }
             
             const btn = event.currentTarget; const orig = btn.innerHTML; btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i>`; btn.disabled = true;
@@ -3605,6 +3719,7 @@ function toggleNewBillDateField() {
                 customerPhone: p||"N/A",
                 address: custAddrVal,
                 customerAddress: custAddrVal,
+                billingFlowMode: isDirectFlow ? 'direct' : 'catalog',
                 isServiceBill: isSrvMode || draftBillItems.some(it => it && it.isService),
                 serviceWarranty: srvWarVal,
                 items: [...draftBillItems], 
@@ -4556,7 +4671,7 @@ async function deleteProduct(id) {
         const srvMetaEl = document.getElementById('receipt-service-meta');
         if (srvMetaEl) {
             const metaParts = [];
-            if (b.serviceWarranty) metaParts.push(`Warranty: ${b.serviceWarranty}`);
+            if (b.serviceWarranty) metaParts.push(`Note / Warranty: ${b.serviceWarranty}`);
             if (b.deliveryStatus && isServiceBill) metaParts.push(`Status: ${b.deliveryStatus}`);
             if (metaParts.length > 0) {
                 srvMetaEl.innerText = metaParts.join(' • ');
@@ -4592,16 +4707,25 @@ async function deleteProduct(id) {
                         tA += t;
                         
                         let cleanName = (i.name || (isServiceBill ? "Service" : "Item")).replace(/\s*\([^)]*\)$/, '').trim();
+                        if (i.serviceIncluded) {
+                            cleanName += `<div style="font-size:10.5px;color:#065F46;font-weight:700;margin-top:3px;">✓ Included: ${i.serviceIncluded}</div>`;
+                        }
                         if (i.serviceNote) {
                             cleanName += `<div style="font-size:10.5px;color:#6B7280;font-weight:600;margin-top:2px;">${i.serviceNote}</div>`;
                         }
+                        if (i.serviceExcluded) {
+                            const exList = String(i.serviceExcluded).split(',').map(s => s.trim()).filter(Boolean);
+                            if (exList.length > 0) {
+                                cleanName += `<div style="font-size:10.5px;color:#DC2626;font-weight:700;margin-top:3px;">Not Included: ${exList.map(x => `<span style="display:inline-block;margin-right:8px;">✕ ${x}</span>`).join('')}</div>`;
+                            }
+                        }
                         let qtyDisplay = isServiceBill
-                            ? (i.unit && i.unit !== 'fixed' ? `${i.qty} ${i.unit}` : `${i.qty} ${parseFloat(i.qty) === 1 ? 'Service' : 'Services'}`)
+                            ? 'Total Package'
                             : (i.unit ? `${i.qty} ${i.unit}` : i.qty);
                         
                         let displayPriceNum = i.originalRate ? i.originalRate : i.price;
                         let displayRate = isServiceBill
-                            ? `₹${parseFloat(displayPriceNum).toFixed(2)}`
+                            ? `₹${parseFloat(t).toFixed(2)}`
                             : (i.rateUnit ? `₹${parseFloat(displayPriceNum).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(displayPriceNum).toFixed(2)}`);
 
                         // ✨ FIX: 4th कॉलम (Rate) को text-center से text-right कर दिया है
@@ -12755,8 +12879,37 @@ setTimeout(loadAppSecurityDetails, 2500);
        
 
 <script>
+window.currentBillingFlowMode = 'catalog';
+
 function isServiceProviderBusiness() {
     return !!(typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
+}
+
+function setBillingFlowMode(mode) {
+    window.currentBillingFlowMode = (mode === 'direct') ? 'direct' : 'catalog';
+    const btnCat = document.getElementById('mode-btn-catalog');
+    const btnDir = document.getElementById('mode-btn-direct');
+    const dirBox = document.getElementById('direct-bill-amount-box');
+    const srvBox = document.getElementById('service-billing-box');
+    const itemsWrap = document.getElementById('draft-bill-items-wrap');
+    const isSrv = isServiceProviderBusiness();
+
+    if (btnCat && btnDir) {
+        if (window.currentBillingFlowMode === 'direct') {
+            btnDir.className = 'px-3.5 py-1.5 rounded-[8px] text-xs font-bold bg-[#111827] text-white transition';
+            btnCat.className = 'px-3.5 py-1.5 rounded-[8px] text-xs font-bold text-[#6B7280] hover:text-[#111827] transition';
+        } else {
+            btnCat.className = 'px-3.5 py-1.5 rounded-[8px] text-xs font-bold bg-[#111827] text-white transition';
+            btnDir.className = 'px-3.5 py-1.5 rounded-[8px] text-xs font-bold text-[#6B7280] hover:text-[#111827] transition';
+        }
+    }
+
+    if (dirBox) dirBox.classList.toggle('hidden', window.currentBillingFlowMode !== 'direct');
+    if (srvBox) srvBox.classList.toggle('hidden', window.currentBillingFlowMode === 'direct' || !isSrv);
+    if (itemsWrap) {
+        itemsWrap.classList.toggle('hidden', window.currentBillingFlowMode === 'direct' && draftBillItems.length === 0);
+    }
+    renderDraftBill();
 }
 
 function applyServiceBillingModeUI() {
@@ -12768,8 +12921,8 @@ function applyServiceBillingModeUI() {
     const modalHeading = document.querySelector('#create-bill-modal h3');
     const datalist = document.getElementById('service-catalog-datalist');
 
-    if (srvBox) srvBox.classList.toggle('hidden', !isSrv);
-    if (delLbl) delLbl.innerText = isSrv ? 'Visit Fee (₹)' : 'Delivery (₹)';
+    if (srvBox) srvBox.classList.toggle('hidden', window.currentBillingFlowMode === 'direct' || !isSrv);
+    if (delLbl) delLbl.innerText = isSrv ? 'Extra / Visit Fee (₹)' : 'Delivery (₹)';
     if (delStatusLbl) delStatusLbl.innerText = isSrv ? 'Service Status' : 'Delivery Status';
     if (modalHeading) {
         modalHeading.innerHTML = isSrv
@@ -12795,41 +12948,37 @@ function applyServiceBillingModeUI() {
 function addServiceItemToDraftBill() {
     const titleEl = document.getElementById('srv-bill-title');
     const chargeEl = document.getElementById('srv-bill-charge');
-    const qtyEl = document.getElementById('srv-bill-qty');
-    const noteEl = document.getElementById('srv-bill-note');
+    const incEl = document.getElementById('srv-bill-included');
+    const excEl = document.getElementById('srv-bill-excluded');
 
     const title = titleEl ? titleEl.value.trim() : '';
     const charge = chargeEl ? parseFloat(chargeEl.value) : NaN;
-    const qty = qtyEl ? (parseFloat(qtyEl.value) || 1) : 1;
-    const note = noteEl ? noteEl.value.trim() : '';
+    const inc = incEl ? incEl.value.trim() : '';
+    const exc = excEl ? excEl.value.trim() : '';
 
-    if (!title) {
-        alert('Please enter the service / work title.');
-        if (titleEl) titleEl.focus();
-        return;
-    }
     if (isNaN(charge) || charge <= 0) {
-        alert('Please enter a valid service charge.');
+        alert('Please enter the total service price.');
         if (chargeEl) chargeEl.focus();
         return;
     }
 
-    const lineTotal = Math.round((charge * qty) * 100) / 100;
+    const lineTotal = Math.round(charge * 100) / 100;
     draftBillItems.push({
         id: 'srv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        name: title,
-        price: charge,
-        qty: qty,
-        unit: 'service',
+        name: title || 'Service Package',
+        price: lineTotal,
+        qty: 1,
+        unit: 'package',
         isService: true,
-        serviceNote: note,
+        serviceIncluded: inc,
+        serviceExcluded: exc,
         total: lineTotal
     });
 
     if (titleEl) titleEl.value = '';
     if (chargeEl) chargeEl.value = '';
-    if (qtyEl) qtyEl.value = '1';
-    if (noteEl) noteEl.value = '';
+    if (incEl) incEl.value = '';
+    if (excEl) excEl.value = '';
 
     renderDraftBill();
     updateCartBar();

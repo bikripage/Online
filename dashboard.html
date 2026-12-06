@@ -1612,7 +1612,7 @@
                             <input type="text" id="direct-srv-included" oninput="renderDraftBill()" placeholder="e.g. Photo shoot, drone, album editing" class="w-full bg-white border border-gray-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-[#1D1D1F] focus:border-gray-400 outline-none">
                         </div>
                         <div>
-                            <label class="text-[10px] font-bold text-[#6E6E73] uppercase tracking-wider mb-1 block">Not Included — Optional (Strike-through)</label>
+                            <label class="text-[10px] font-bold text-[#6E6E73] uppercase tracking-wider mb-1 block">Not Included — Optional (Jo nhi karenge ✕)</label>
                             <input type="text" id="direct-srv-excluded" oninput="renderDraftBill()" placeholder="e.g. Raw footage, travel, extra prints" class="w-full bg-white border border-gray-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-[#6E6E73] focus:border-gray-400 outline-none">
                         </div>
                     </div>
@@ -1646,7 +1646,7 @@
                             <input type="text" id="srv-bill-included" oninput="renderDraftBill()" placeholder="e.g. Jet pump wash, coil clean, gas check" class="w-full bg-white border border-gray-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-[#1D1D1F] focus:border-gray-400 outline-none">
                         </div>
                         <div>
-                            <label class="text-[10px] font-bold text-[#6E6E73] uppercase tracking-wider mb-1 block">Not Included — Optional (Strike-through)</label>
+                            <label class="text-[10px] font-bold text-[#6E6E73] uppercase tracking-wider mb-1 block">Not Included — Optional (Jo nhi karenge ✕)</label>
                             <input type="text" id="srv-bill-excluded" oninput="renderDraftBill()" placeholder="e.g. Spare parts, gas refill, wiring" class="w-full bg-white border border-gray-200 rounded-[12px] px-3.5 h-10 text-xs font-semibold text-[#6E6E73] focus:border-gray-400 outline-none">
                         </div>
                     </div>
@@ -3600,10 +3600,10 @@ function toggleNewBillDateField() {
                     let qtyDisplay = i.isService ? 'Total' : (i.unit ? `${i.qty} ${i.unit}` : i.qty); 
                     let priceDisplay = i.rateUnit ? `₹${parseFloat(i.price).toFixed(2)}${i.rateUnit}` : `₹${parseFloat(i.price).toFixed(2)}`;
                     let subInfo = '';
-                    if (i.serviceIncluded) subInfo += `<div class="text-[11px] text-[#374151] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Included:</span> ${i.serviceIncluded}</div>`;
+                    if (i.serviceIncluded) subInfo += `<div class="text-[11px] text-[#374151] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Included:</span> ${String(i.serviceIncluded).split(',').map(s=>s.trim()).filter(Boolean).map(x=>`<span class="mr-2"><span class="text-emerald-600 font-bold">✓</span> ${x}</span>`).join('')}</div>`;
                     if (i.serviceExcluded) {
                         const exItems = String(i.serviceExcluded).split(',').map(s => s.trim()).filter(Boolean);
-                        if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="line-through mr-2">${x}</span>`).join('')}</div>`;
+                        if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="mr-2"><span class="text-rose-600 font-bold">✕</span> ${x}</span>`).join('')}</div>`;
                     }
                     return `<tr>
                         <td class="py-3 pl-4 text-[#111827] font-semibold">${i.name}${subInfo}</td>
@@ -3627,7 +3627,7 @@ function toggleNewBillDateField() {
                         if (liveSrvInc) subInfo += `<div class="text-[11px] text-[#374151] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Included:</span> ${liveSrvInc}</div>`;
                         if (liveSrvExc) {
                             const exItems = liveSrvExc.split(',').map(s => s.trim()).filter(Boolean);
-                            if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="line-through mr-2">${x}</span>`).join('')}</div>`;
+                            if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="mr-2"><span class="text-rose-600 font-bold">✕</span> ${x}</span>`).join('')}</div>`;
                         }
                         tb.innerHTML = `<tr>
                             <td class="py-3 pl-4 text-[#111827] font-semibold">${liveSrvTitle}${subInfo}</td>
@@ -3649,7 +3649,7 @@ function toggleNewBillDateField() {
                     if (dirInc) subInfo += `<div class="text-[11px] text-[#374151] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Included:</span> ${dirInc}</div>`;
                     if (dirExc) {
                         const exItems = dirExc.split(',').map(s => s.trim()).filter(Boolean);
-                        if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="line-through mr-2">${x}</span>`).join('')}</div>`;
+                        if (exItems.length) subInfo += `<div class="text-[11px] text-[#8E8E93] font-medium mt-0.5"><span class="text-[#6B7280] font-bold">Not Included:</span> ${exItems.map(x => `<span class="mr-2"><span class="text-rose-600 font-bold">✕</span> ${x}</span>`).join('')}</div>`;
                     }
                     tb.innerHTML = `<tr>
                         <td class="py-3 pl-4 text-[#111827] font-semibold">${(document.getElementById('direct-bill-desc')?.value || '').trim() || (isSrvMode ? 'Service Bill' : 'Direct Bill')}${subInfo}</td>
@@ -4772,7 +4772,8 @@ async function deleteProduct(id) {
                         const excVal = i.serviceExcluded || b.serviceExcluded || '';
                         let scopeLinesHtml = '';
                         if (incVal) {
-                            scopeLinesHtml += `<div style="margin-top:6px;font-size:11.5px;line-height:1.45;color:#374151;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;">Included:</span> ${incVal}</div>`;
+                            const incList = String(incVal).split(',').map(s => s.trim()).filter(Boolean);
+                            scopeLinesHtml += `<div style="margin-top:6px;font-size:11.5px;line-height:1.45;color:#374151;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;margin-right:4px;">Included:</span> ${incList.map(x => `<span style="display:inline-block;margin-right:10px;color:#1D1D1F;font-weight:600;"><span style="color:#16A34A;font-weight:800;margin-right:3px;">✓</span>${x}</span>`).join('')}</div>`;
                         }
                         if (i.serviceNote) {
                             scopeLinesHtml += `<div style="font-size:11px;color:#6B7280;font-weight:500;margin-top:3px;">${i.serviceNote}</div>`;
@@ -4780,7 +4781,7 @@ async function deleteProduct(id) {
                         if (excVal) {
                             const exList = String(excVal).split(',').map(s => s.trim()).filter(Boolean);
                             if (exList.length > 0) {
-                                scopeLinesHtml += `<div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:#8E8E93;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;">Not Included:</span> ${exList.map(x => `<span style="position:relative;display:inline-block;margin-right:8px;color:#8E8E93;">${x}<span style="position:absolute;left:-1px;right:-1px;top:9.5px;height:1.4px;background:#8E8E93;pointer-events:none;"></span></span>`).join('')}</div>`;
+                                scopeLinesHtml += `<div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:#6E6E73;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;margin-right:4px;">Not Included:</span> ${exList.map(x => `<span style="display:inline-block;margin-right:10px;color:#6E6E73;font-weight:600;"><span style="color:#DC2626;font-weight:800;margin-right:3px;">✕</span>${x}</span>`).join('')}</div>`;
                             }
                         }
                         let qtyDisplay = i.unit ? `${i.qty} ${i.unit}` : i.qty;

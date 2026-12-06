@@ -4780,7 +4780,7 @@ async function deleteProduct(id) {
                         if (excVal) {
                             const exList = String(excVal).split(',').map(s => s.trim()).filter(Boolean);
                             if (exList.length > 0) {
-                                scopeLinesHtml += `<div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:#8E8E93;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;">Not Included:</span> ${exList.map(x => `<span style="position:relative;display:inline-block;margin-right:8px;color:#8E8E93;">${x}<span style="position:absolute;left:0;right:0;top:52%;height:1.25px;background:#8E8E93;pointer-events:none;"></span></span>`).join('')}</div>`;
+                                scopeLinesHtml += `<div style="margin-top:4px;font-size:11.5px;line-height:1.45;color:#8E8E93;font-weight:500;"><span style="color:#6B7280;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;text-decoration:none;">Not Included:</span> ${exList.map(x => `<span style="position:relative;display:inline-block;margin-right:8px;color:#8E8E93;">${x}<span style="position:absolute;left:-1px;right:-1px;top:9.5px;height:1.4px;background:#8E8E93;pointer-events:none;"></span></span>`).join('')}</div>`;
                             }
                         }
                         let qtyDisplay = i.unit ? `${i.qty} ${i.unit}` : i.qty;

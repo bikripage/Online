@@ -1555,19 +1555,6 @@
             </div>
             
             <div class="px-4 sm:px-6 py-5 overflow-y-auto flex-1 custom-scrollbar space-y-6">
-                <!-- ✨ BILLING FLOW SWITCH: Catalog Mode vs Default Direct Mode ✨ -->
-                <div id="billing-mode-switcher" class="flex flex-wrap items-center justify-between gap-2 bg-[#F7F7F9] border border-[#E5E7EB] rounded-[14px] p-2">
-                    <span class="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider pl-2">Billing Flow</span>
-                    <div class="inline-flex rounded-[10px] bg-white p-1 border border-[#E5E7EB] shadow-2xs">
-                        <button type="button" id="mode-btn-catalog" onclick="setBillingFlowMode('catalog')" class="px-3.5 py-1.5 rounded-[8px] text-xs font-bold bg-[#111827] text-white transition">
-                            Items / Catalog
-                        </button>
-                        <button type="button" id="mode-btn-direct" onclick="setBillingFlowMode('direct')" class="px-3.5 py-1.5 rounded-[8px] text-xs font-bold text-[#6B7280] hover:text-[#111827] transition">
-                            Default (Name &amp; No.)
-                        </button>
-                    </div>
-                </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-2 relative" id="bill-customer-fields">
                     <div>
                         <label class="text-[11px] text-[#6B7280] font-bold uppercase tracking-wider mb-1.5 block">Customer Name </label>
@@ -1665,7 +1652,16 @@
                         </thead>
                         <tbody id="draft-bill-items-list" class="divide-y divide-[#E5E7EB]"></tbody>
                     </table>
-                    <div id="draft-bill-empty" class="text-center py-6 text-sm text-[#9CA3AF] italic bg-white">No items added yet.</div>
+                    <div id="draft-bill-empty" class="text-center py-6 px-4 bg-white">
+                        <button type="button" onclick="openListedProductsFromInvoice()" class="inline-flex items-center justify-center gap-2 bg-[#111827] hover:bg-black text-white font-bold text-xs px-5 h-10 rounded-full shadow-sm active:scale-95 transition">
+                            <i class="fas fa-plus text-[11px]"></i> Add Products
+                        </button>
+                    </div>
+                    <div id="draft-bill-add-more-bar" class="hidden border-t border-[#E5E7EB] bg-[#FAFAFB] px-4 py-2.5 flex justify-end">
+                        <button type="button" onclick="openListedProductsFromInvoice()" class="inline-flex items-center gap-1.5 text-[#007AFF] hover:text-[#005BB5] font-bold text-xs active:scale-95 transition">
+                            <i class="fas fa-plus-circle"></i> Add More Products
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
@@ -3366,9 +3362,13 @@ else if(o.status === 'accepted') {
             select.innerHTML = html;
         }
 
-        function openListedProductsPage() {
-            // Start a fresh listed-products bill; the selected items remain in draftBillItems for invoice details.
-            draftBillItems = [];
+        window.returningToInvoiceModal = false;
+
+        function openListedProductsPage(preserveDraft = false) {
+            if (!preserveDraft) {
+                draftBillItems = [];
+                window.returningToInvoiceModal = false;
+            }
             const search = document.getElementById('full-catalog-search');
             if (search) search.value = '';
             const page = document.getElementById('listed-products-page');
@@ -3381,10 +3381,21 @@ else if(o.status === 'accepted') {
             updateCartBar();
         }
 
+        function openListedProductsFromInvoice() {
+            window.returningToInvoiceModal = true;
+            openListedProductsPage(true);
+        }
+
         function closeListedProductsPage() {
             const page = document.getElementById('listed-products-page');
             if (page) page.classList.add('hidden');
-            document.body.style.overflow = '';
+            if (window.returningToInvoiceModal) {
+                window.returningToInvoiceModal = false;
+                renderDraftBill();
+                updateCartBar();
+            } else {
+                document.body.style.overflow = '';
+            }
         }
 
         function proceedFromListedProducts() {
@@ -3392,9 +3403,16 @@ else if(o.status === 'accepted') {
                 alert('Please add at least one product first.');
                 return;
             }
-            closeListedProductsPage();
-            // Opens the separate invoice details screen; selected products are retained.
-            openCreateBillModal();
+            const wasInInvoice = window.returningToInvoiceModal;
+            window.returningToInvoiceModal = false;
+            const page = document.getElementById('listed-products-page');
+            if (page) page.classList.add('hidden');
+            if (wasInInvoice) {
+                renderDraftBill();
+                updateCartBar();
+            } else {
+                openCreateBillModal('catalog');
+            }
         }
 
                      function openCreateBillModal(initialFlowMode = 'catalog') {
@@ -3587,7 +3605,7 @@ function toggleNewBillDateField() {
         function removeDraftItem(id) { draftBillItems = draftBillItems.filter(i => i.id !== id); renderDraftBill(); }
 
               function renderDraftBill() {
-            const tb = document.getElementById('draft-bill-items-list'); const em = document.getElementById('draft-bill-empty'); const tot = document.getElementById('draft-bill-total');
+            const tb = document.getElementById('draft-bill-items-list'); const em = document.getElementById('draft-bill-empty'); const addMoreBar = document.getElementById('draft-bill-add-more-bar'); const tot = document.getElementById('draft-bill-total');
             const gstAmtEl = document.getElementById('draft-bill-gst-amount');
             const isSrvMode = (typeof globalShopData !== 'undefined' && globalShopData && globalShopData.businessType === 'Service Provider');
             const isDirectFlow = (window.currentBillingFlowMode === 'direct');
@@ -3595,6 +3613,7 @@ function toggleNewBillDateField() {
 
             if (draftBillItems.length > 0) {
                 if(em) em.style.display='none';
+                if(addMoreBar) addMoreBar.classList.remove('hidden');
                 tb.innerHTML = draftBillItems.map(i => { 
                     itemTot += i.total; 
                     let qtyDisplay = i.isService ? 'Total' : (i.unit ? `${i.qty} ${i.unit}` : i.qty); 
@@ -3615,6 +3634,7 @@ function toggleNewBillDateField() {
                 }).join('');
             } else {
                 tb.innerHTML = '';
+                if(addMoreBar) addMoreBar.classList.add('hidden');
                 if (isSrvMode && !isDirectFlow) {
                     const liveSrvCharge = parseFloat(document.getElementById('srv-bill-charge')?.value) || 0;
                     const liveSrvTitle = (document.getElementById('srv-bill-title')?.value || '').trim() || 'Service Package';
@@ -12975,8 +12995,8 @@ function updateBillQrOptionVisibility() {
 
 function setBillingFlowMode(mode) {
     window.currentBillingFlowMode = (mode === 'direct') ? 'direct' : 'catalog';
-    const btnCat = document.getElementById('mode-btn-catalog');
-    const btnDir = document.getElementById('mode-btn-direct');
+    const btnCat = null;
+    const btnDir = null;
     const dirBox = document.getElementById('direct-bill-amount-box');
     const srvBox = document.getElementById('service-billing-box');
     const itemsWrap = document.getElementById('draft-bill-items-wrap');
@@ -13085,4 +13105,4 @@ function addServiceItemToDraftBill() {
 }
 </script>
 </body>
-</html>
+</htm

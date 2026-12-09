@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shipment Details | BikriPage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Firebase v8 SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <style>
+        :root { --ios-spring: cubic-bezier(0.25, 1, 0.5, 1); }
+        body {
+            background-color: #F2F2F7;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            color: #111827;
+        }
+        .ios-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+        /* iOS Segmented Control */
+        .seg-pill {
+            transition: transform 0.35s var(--ios-spring);
+        }
+        .panel-fade {
+            animation: panelIn 0.35s var(--ios-spring) forwards;
+        }
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 pb-16">
+
+    <!-- Top Brand Pill -->
+    <div class="w-full max-w-md flex items-center justify-between mb-5 pt-1">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gray-900 text-white flex items-center justify-center font-black text-base shadow-sm">B</div>
+            <div>
+                <h1 class="text-sm font-black tracking-tight text-gray-900 leading-none">BikriPage</h1>
+                <p class="text-[10px] font-semibold text-gray-400 mt-0.5">Verified Shipment</p>
+            </div>
+        </div>
+        <span id="top-order-id" class="text-[11px] font-mono font-extrabold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gray-700 shadow-sm">#LOADING</span>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="loader-box" class="w-full max-w-md ios-card p-10 text-center">
+        <i class="fas fa-circle-notch fa-spin text-2xl text-gray-900 mb-3"></i>
+        <p class="text-sm font-bold text-gray-600">Fetching shipment details...</p>
+    </div>
+
+    <!-- Error Box -->
+    <div id="error-box" class="hidden w-full max-w-md ios-card p-8 text-center">
+        <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-3 text-xl">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <h2 class="text-base font-black text-gray-900">Shipment Not Found</h2>
+        <p class="text-xs text-gray-500 mt-1">Invalid QR code or order has been removed.</p>
+    </div>
+
+    <!-- Main Content -->
+    <div id="main-content" class="hidden w-full max-w-md space-y-4">
+
+        <!-- iOS Segmented Switcher (2 Options) -->
+        <div class="bg-[#E5E5EA] p-1 rounded-[16px] grid grid-cols-2 relative shadow-inner">
+            <div id="seg-indicator" class="seg-pill absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-white rounded-[12px] shadow-sm"></div>
+            <button type="button" onclick="switchTrackTab('customer')" id="btn-tab-customer" class="relative z-10 py-2.5 text-xs font-extrabold text-gray-900 transition-colors">
+                Customer &amp; Order
+            </button>
+            <button type="button" onclick="switchTrackTab('seller')" id="btn-tab-seller" class="relative z-10 py-2.5 text-xs font-bold text-gray-500 transition-colors">
+                Return &amp; Seller
+            </button>
+        </div>
+
+        <!-- ==========================================
+             OPTION 1: CUSTOMER & ORDER DETAILS
+        =========================================== -->
+        <div id="panel-customer" class="panel-fade space-y-4">
+
+            <!-- Status & Booking Date Card -->
+            <div class="ios-card p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Booking Date</p>
+                    <p id="booking-date" class="text-sm font-extrabold text-gray-900 mt-0.5">-</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Status</p>
+                    <span id="order-status-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-purple-50 text-purple-700 border border-purple-100">
+                        <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span> Preparing
+                    </span>
+                </div>
+            </div>
+
+            <!-- Customer Name, Number, Address & Live Location -->
+            <div class="ios-card p-5 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="min-w-0 pr-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Deliver To</p>
+                        <h2 id="cust-name" class="text-lg font-black text-gray-900 truncate mt-0.5">-</h2>
+                        <p id="cust-phone" class="text-xs font-bold text-gray-500 mt-0.5">-</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <a id="cust-call-btn" href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center active:scale-90 transition">
+                            <i class="fas fa-phone-alt text-xs"></i>
+                        </a>
+                        <a id="cust-wa-btn" href="#" target="_blank" class="w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center active:scale-90 transition">
+                            <i class="fab fa-whatsapp text-base"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="h-px bg-gray-100"></div>
+
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Delivery Address</p>
+                    <p id="cust-address" class="text-xs font-semibold text-gray-700 leading-relaxed">-</p>
+                </div>
+
+                <a id="cust-map-btn" href="#" target="_blank" class="w-full bg-gray-900 hover:bg-black text-white font-bold text-xs h-11 rounded-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-sm">
+                    <i class="fas fa-location-arrow text-blue-400"></i> Open Customer Live Location
+                </a>
+            </div>
+
+            <!-- Product Summary & COD Amount -->
+            <div class="ios-card p-5 space-y-3">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Package Contents</p>
+                <div id="order-items-list" class="space-y-2"></div>
+
+                <div class="h-px bg-gray-100 my-2"></div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Amount to Collect (COD)</p>
+                        <p id="payment-tag" class="text-[11px] font-bold text-amber-600 mt-0.5">Cash on Delivery</p>
+                    </div>
+                    <p id="cod-amount" class="text-2xl font-black text-gray-900">₹0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             OPTION 2: SHOP RETURN ADDRESS & SELLER INFO
+        =========================================== -->
+        <div id="panel-seller" class="hidden panel-fade space-y-4">
+
+            <div class="ios-card p-5 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center text-lg shrink-0">
+                        <i class="fas fa-undo-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-amber-600">If Undelivered / Return To</p>
+                        <h2 id="shop-name" class="text-lg font-black text-gray-900 leading-tight mt-0.5">-</h2>
+                    </div>
+                </div>
+
+                <div class="bg-[#F9FAFB] rounded-2xl p-4 border border-gray-100 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Shop Return Address</p>
+                    <p id="shop-address" class="text-xs font-semibold text-gray-700 leading-relaxed">-</p>
+                </div>
+
+                <a id="shop-map-btn" href="#" target="_blank" class="w-full bg-gray-900 hover:bg-black text-white font-bold text-xs h-11 rounded-[14px] flex items-center justify-center gap-2 active:scale-[0.98] transition shadow-sm">
+                    <i class="fas fa-map-marker-alt text-rose-400"></i> Open Shop Live Location
+                </a>
+            </div>
+
+            <!-- Seller Contact Card -->
+            <div class="ios-card p-5 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Seller Name &amp; Contact</p>
+                    <p id="seller-name" class="text-base font-black text-gray-900 mt-0.5">-</p>
+                    <p id="seller-phone" class="text-xs font-bold text-gray-500 mt-0.5">-</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a id="seller-call-btn" href="#" class="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center active:scale-90 transition">
+                        <i class="fas fa-phone-alt text-xs"></i>
+                    </a>
+                    <a id="seller-wa-btn" href="#" target="_blank" class="w-10 h-10 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center active:scale-90 transition">
+                        <i class="fab fa-whatsapp text-base"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCWquftO39vqj83ZtYqtF_sDfkHVNpjd3k",
+            authDomain: "bikripage-3aba6.firebaseapp.com",
+            projectId: "bikripage-3aba6",
+            storageBucket: "bikripage-3aba6.firebasestorage.app",
+            messagingSenderId: "900882116436",
+            appId: "1:900882116436:web:8a521d0308347ddcccdc92",
+            measurementId: "G-ZP8L3S5R66"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        function switchTrackTab(tab) {
+            const indicator = document.getElementById('seg-indicator');
+            const btnCust = document.getElementById('btn-tab-customer');
+            const btnSell = document.getElementById('btn-tab-seller');
+            const panelCust = document.getElementById('panel-customer');
+            const panelSell = document.getElementById('panel-seller');
+
+            if (tab === 'customer') {
+                indicator.style.transform = 'translateX(0%)';
+                btnCust.classList.replace('text-gray-500', 'text-gray-900');
+                btnCust.classList.replace('font-bold', 'font-extrabold');
+                btnSell.classList.replace('text-gray-900', 'text-gray-500');
+                btnSell.classList.replace('font-extrabold', 'font-bold');
+                panelCust.classList.remove('hidden');
+                panelSell.classList.add('hidden');
+            } else {
+                indicator.style.transform = 'translateX(100%)';
+                btnSell.classList.replace('text-gray-500', 'text-gray-900');
+                btnSell.classList.replace('font-bold', 'font-extrabold');
+                btnCust.classList.replace('text-gray-900', 'text-gray-500');
+                btnCust.classList.replace('font-extrabold', 'font-bold');
+                panelSell.classList.remove('hidden');
+                panelCust.classList.add('hidden');
+            }
+        }
+
+        async function initTrackPage() {
+            const params = new URLSearchParams(window.location.search);
+            const orderId = params.get('order');
+            const shopId = params.get('shop');
+
+            if (!orderId) {
+                document.getElementById('loader-box').classList.add('hidden');
+                document.getElementById('error-box').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('top-order-id').innerText = `#${orderId.substring(0, 8).toUpperCase()}`;
+
+            try {
+                const orderSnap = await db.collection('orders').doc(orderId).get();
+                if (!orderSnap.exists) throw new Error("Order missing");
+                const o = orderSnap.data();
+
+                // Booking Date
+                let bDate = "Just now";
+                if (o.createdAt && o.createdAt.toDate) {
+                    const dt = o.createdAt.toDate();
+                    bDate = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + " • " + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                }
+                document.getElementById('booking-date').innerText = bDate;
+
+                // Status Pill
+                const statusMap = {
+                    pending: { text: "Pending", cls: "bg-blue-50 text-blue-700 border-blue-100", dot: "bg-blue-600" },
+                    accepted: { text: "Out / Preparing", cls: "bg-purple-50 text-purple-700 border-purple-100", dot: "bg-purple-600" },
+                    delivered: { text: "Delivered", cls: "bg-emerald-50 text-emerald-700 border-emerald-100", dot: "bg-emerald-600" },
+                    cancelled: { text: "Cancelled", cls: "bg-red-50 text-red-700 border-red-100", dot: "bg-red-600" }
+                };
+                const st = statusMap[o.status] || statusMap.accepted;
+                const pill = document.getElementById('order-status-pill');
+                pill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${st.cls}`;
+                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span> ${st.text}`;
+
+                // Customer Details
+                const cPhone = (o.customerPhone || '').replace(/\D/g, '').slice(-10);
+                document.getElementById('cust-name').innerText = o.customerName || "Customer";
+                document.getElementById('cust-phone').innerText = cPhone ? `+91 ${cPhone}` : "Phone not provided";
+                document.getElementById('cust-address').innerText = o.customerAddress || "No address provided";
+                document.getElementById('cust-call-btn').href = cPhone ? `tel:+91${cPhone}` : "#";
+                document.getElementById('cust-wa-btn').href = cPhone ? `https://wa.me/91${cPhone}` : "#";
+
+                const custMap = (o.lat && o.lng)
+                    ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.customerAddress || '')}`;
+                document.getElementById('cust-map-btn').href = custMap;
+
+                // Items & COD
+                const itemsContainer = document.getElementById('order-items-list');
+                if (o.items && o.items.length > 0) {
+                    itemsContainer.innerHTML = o.items.map(i => {
+                        const cleanName = (i.name || "Item").replace(/\s*\([^)]*\)$/, '').trim();
+                        const qtyStr = i.unit ? `${i.qty} ${i.unit}` : `${i.qty}x`;
+                        return `
+                        <div class="flex justify-between items-center text-xs bg-[#F9FAFB] px-3 py-2.5 rounded-xl border border-gray-100">
+                            <span class="font-bold text-gray-800"><strong class="text-gray-900">${qtyStr}</strong> × ${cleanName}</span>
+                            <span class="font-extrabold text-gray-900">₹${(i.price || 0) * (i.qty || 1)}</span>
+                        </div>`;
+                    }).join('');
+                } else {
+                    itemsContainer.innerHTML = `<p class="text-xs text-gray-500">Package details unavailable</p>`;
+                }
+
+                const isPaid = o.payStatus && o.payStatus.toLowerCase() === 'paid';
+                document.getElementById('cod-amount').innerText = isPaid ? "₹0" : `₹${o.totalAmount || 0}`;
+                document.getElementById('payment-tag').innerText = isPaid ? "Prepaid (Already Paid)" : "Cash on Delivery (Collect Cash)";
+                if (isPaid) document.getElementById('payment-tag').className = "text-[11px] font-bold text-emerald-600 mt-0.5";
+
+                // Seller & Return Address Details
+                const targetShopId = shopId || o.shopId;
+                if (targetShopId) {
+                    const shopSnap = await db.collection('shops').doc(targetShopId).get();
+                    if (shopSnap.exists) {
+                        const s = shopSnap.data();
+                        const sPhone = (s.phone || '').replace(/\D/g, '').slice(-10);
+                        const landmarkStr = s.landmark ? `, Near ${s.landmark}` : "";
+                        const fullShopAddr = `${s.address || 'Address not set'}${landmarkStr}`;
+
+                        document.getElementById('shop-name').innerText = s.shopName || "Seller Store";
+                        document.getElementById('shop-address').innerText = fullShopAddr;
+                        document.getElementById('seller-name').innerText = s.ownerName || s.shopName || "Store Owner";
+                        document.getElementById('seller-phone').innerText = sPhone ? `+91 ${sPhone}` : "Not available";
+
+                        document.getElementById('seller-call-btn').href = sPhone ? `tel:+91${sPhone}` : "#";
+                        document.getElementById('seller-wa-btn').href = sPhone ? `https://wa.me/91${sPhone}` : "#";
+
+                        let shopMapUrl = s.googleMapLink;
+                        if (!shopMapUrl) {
+                            shopMapUrl = (s.latitude && s.longitude)
+                                ? `https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}`
+                                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullShopAddr)}`;
+                        }
+                        document.getElementById('shop-map-btn').href = shopMapUrl;
+                    }
+                }
+
+                document.getElementById('loader-box').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loader-box').classList.add('hidden');
+                document.getElementById('error-box').classList.remove('hidden');
+            }
+        }
+
+        initTrackPage();
+    </script>
+</body>
+</html>

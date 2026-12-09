@@ -11911,20 +11911,46 @@ function bpBuildItems(order) {
     return visibleHTML + moreHTML;
 }
 
-// Build one shipping label
-function bpLabelHTML(order, shopName, shopPhone) {
+// Build Track URL for Smart QR (points to track.html with order & shop IDs)
+function bpTrackURL(order) {
+    let baseUrl = window.location.href.split("?")[0];
+    baseUrl = baseUrl.replace(/dashboard[^/]*\.html/i, "track.html");
+    if (baseUrl.startsWith("file://")) {
+        baseUrl = "https://bikripage.github.io/Online/track.html";
+    }
+    const orderId = String(order.id ?? "");
+    const shopId = (typeof currentShopId !== "undefined" && currentShopId) ? currentShopId : (order.shopId || "");
+    if (!orderId) return bpMapURL(order);
+    return `${baseUrl}?order=${encodeURIComponent(orderId)}&shop=${encodeURIComponent(shopId)}`;
+}
+
+// Build one shipping label (with Return Address & Smart Tracking QR)
+function bpLabelHTML(order, shopInfo) {
     const id = String(order.id ?? "");
     const shortId = id.substring(0, 8).toUpperCase();
 
-    const amount = Number(order.totalAmount);
+    const shopName = shopInfo.shopName || "BikriPage Store";
+    const ownerName = shopInfo.ownerName || "";
+    const shopPhone = shopInfo.shopPhone || "—";
+    const returnAddress = shopInfo.returnAddress || "Return address not updated";
 
+    const amount = Number(order.totalAmount);
     const amountText = Number.isFinite(amount)
         ? amount.toLocaleString("en-IN", {
             maximumFractionDigits: 2
         })
         : String(order.totalAmount ?? "0");
 
-    const mapURL = bpMapURL(order);
+    const isPaid = order.payStatus && String(order.payStatus).toLowerCase() === "paid";
+    const codTitle = isPaid ? "PREPAID ORDER" : "COLLECT AMOUNT (COD)";
+    const codDisplay = isPaid ? "₹0 (PAID)" : `₹${amountText}`;
+
+    let bookingDate = new Date().toLocaleDateString("en-IN");
+    if (order.createdAt && typeof order.createdAt.toDate === "function") {
+        bookingDate = order.createdAt.toDate().toLocaleDateString("en-IN");
+    }
+
+    const trackURL = bpTrackURL(order);
     const itemsHTML = bpBuildItems(order);
 
     return `
@@ -11939,23 +11965,35 @@ function bpLabelHTML(order, shopName, shopPhone) {
             <div class="content">
 
                 <div class="customer">
-                    <div class="caption">DELIVER TO</div>
+                    <div class="deliver-block">
+                        <div class="caption">DELIVER TO</div>
 
-                    <div class="name">
-                        ${bpEscape(order.customerName || "CUSTOMER")}
+                        <div class="name">
+                            ${bpEscape(order.customerName || "CUSTOMER")}
+                        </div>
+
+                        <div class="address">
+                            ${bpEscape(
+                                order.customerAddress || "Address not provided"
+                            )}
+                        </div>
+
+                        <div class="phone">
+                            <span class="caption">PHONE:</span>
+                            <span>${bpEscape(
+                                order.customerPhone || "Not provided"
+                            )}</span>
+                        </div>
                     </div>
 
-                    <div class="address">
-                        ${bpEscape(
-                            order.customerAddress || "Address not provided"
-                        )}
-                    </div>
-
-                    <div class="phone">
-                        <span class="caption">PHONE</span>
-                        <span>${bpEscape(
-                            order.customerPhone || "Not provided"
-                        )}</span>
+                    <div class="return-block">
+                        <div class="return-caption">↩ IF UNDELIVERED, RETURN TO</div>
+                        <div class="return-text">
+                            <b>${bpEscape(shopName)}${ownerName ? " (" + bpEscape(ownerName) + ")" : ""}</b> — ${bpEscape(returnAddress)}
+                        </div>
+                        <div class="return-phone">
+                            Return Ph: ${bpEscape(shopPhone)}
+                        </div>
                     </div>
                 </div>
 
@@ -11964,23 +12002,21 @@ function bpLabelHTML(order, shopName, shopPhone) {
                     <div class="qr-panel">
                         <div
                             class="qr"
-                            data-url="${bpEscape(mapURL)}"
+                            data-url="${bpEscape(trackURL)}"
                         ></div>
 
                         <div class="qr-caption">
-                            ${mapURL
-                                ? "SCAN FOR DIRECTIONS"
-                                : "ADDRESS UNAVAILABLE"}
+                            SCAN FOR TRACK &amp; RETURN
                         </div>
                     </div>
 
                     <div class="cod">
                         <div class="cod-title">
-                            COLLECT AMOUNT (COD)
+                            ${codTitle}
                         </div>
 
                         <div class="amount">
-                            ₹${bpEscape(amountText)}
+                            ${bpEscape(codDisplay)}
                         </div>
                     </div>
 
@@ -11995,8 +12031,8 @@ function bpLabelHTML(order, shopName, shopPhone) {
             <footer class="footer">
                 <span>Order: #${bpEscape(shortId)}</span>
                 <span>Sold by: ${bpEscape(shopName)}</span>
-                <span>Phone: ${bpEscape(shopPhone || "—")}</span>
-                <span>Date: ${new Date().toLocaleDateString("en-IN")}</span>
+                <span>Seller Ph: ${bpEscape(shopPhone)}</span>
+                <span>Date: ${bpEscape(bookingDate)}</span>
             </footer>
 
         </section>
@@ -12021,7 +12057,7 @@ function bpPrintCSS() {
             margin: 0;
             padding: 0;
             width: 100%;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
             color: #000;
             background: #fff;
         }
@@ -12053,8 +12089,8 @@ function bpPrintCSS() {
             overflow: hidden;
 
             border: 1.2pt solid #111;
-            border-radius: 2mm;
-            padding: 2.5mm 4mm;
+            border-radius: 2.5mm;
+            padding: 2mm 3.5mm;
 
             display: flex;
             flex-direction: column;
@@ -12066,7 +12102,7 @@ function bpPrintCSS() {
 
         /* Header */
         .header {
-            flex: 0 0 7mm;
+            flex: 0 0 6mm;
 
             display: grid;
             grid-template-columns: 1fr 2fr 1fr;
@@ -12074,37 +12110,39 @@ function bpPrintCSS() {
             gap: 2mm;
 
             border-bottom: 1pt solid #111;
-            padding-bottom: 1.5mm;
+            padding-bottom: 1mm;
         }
 
         .brand {
-            font-size: 10pt;
+            font-size: 9.5pt;
             font-weight: 900;
+            letter-spacing: .3pt;
         }
 
         .heading {
             text-align: center;
-            font-size: 14pt;
+            font-size: 12.5pt;
             font-weight: 900;
-            letter-spacing: .4pt;
+            letter-spacing: .5pt;
         }
 
         .order-id {
             text-align: right;
-            font-size: 9pt;
+            font-size: 8.5pt;
             font-weight: 800;
+            font-family: monospace;
             overflow-wrap: anywhere;
         }
 
-        /* Customer and QR area */
+        /* Customer + Return and QR area */
         .content {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 39mm;
+            grid-template-columns: minmax(0, 1fr) 38mm;
             gap: 3mm;
 
             flex: 1 1 auto;
             min-height: 0;
-            padding: 2mm 0;
+            padding: 1.5mm 0;
         }
 
         .customer {
@@ -12112,45 +12150,91 @@ function bpPrintCSS() {
 
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 1.5mm;
 
             padding-right: 3mm;
-            border-right: 1pt dashed #555;
+            border-right: 1pt dashed #666;
             overflow: hidden;
         }
 
+        .deliver-block {
+            min-width: 0;
+        }
+
         .caption {
-            font-size: 8pt;
+            font-size: 7pt;
             font-weight: 900;
-            letter-spacing: .3pt;
+            letter-spacing: .4pt;
+            color: #444;
         }
 
         .name {
-            font-size: 17pt;
+            font-size: 14.5pt;
             line-height: 1.1;
             font-weight: 900;
             overflow-wrap: anywhere;
-            margin: 1mm 0;
+            margin: .5mm 0;
         }
 
         .address {
-            font-size: 10pt;
-            line-height: 1.25;
+            font-size: 8.5pt;
+            line-height: 1.2;
             font-weight: 600;
+            color: #222;
             overflow-wrap: anywhere;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .phone {
             display: flex;
             align-items: baseline;
             flex-wrap: wrap;
-            gap: 2mm;
+            gap: 1.5mm;
 
-            margin-top: 2mm;
-            font-size: 11pt;
-            line-height: 1.15;
+            margin-top: 1mm;
+            font-size: 9.5pt;
+            line-height: 1.1;
             font-weight: 900;
             overflow-wrap: anywhere;
+        }
+
+        /* Minimalist Return Address Block */
+        .return-block {
+            border: .8pt dashed #666;
+            border-radius: 1.5mm;
+            padding: 1.2mm 2mm;
+            background: #f9f9f9;
+            overflow: hidden;
+        }
+
+        .return-caption {
+            font-size: 6.5pt;
+            font-weight: 900;
+            letter-spacing: .35pt;
+            color: #111;
+            margin-bottom: .4mm;
+        }
+
+        .return-text {
+            font-size: 7.5pt;
+            line-height: 1.2;
+            font-weight: 500;
+            color: #222;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .return-phone {
+            font-size: 7pt;
+            font-weight: 800;
+            color: #111;
+            margin-top: .4mm;
         }
 
         /* QR and COD stay in their own column */
@@ -12159,29 +12243,30 @@ function bpPrintCSS() {
 
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            gap: 1.5mm;
+            justify-content: space-between;
+            gap: 1.2mm;
         }
 
         .qr-panel {
-            height: 36mm;
-            flex: 0 0 36mm;
+            height: 32.5mm;
+            flex: 0 0 32.5mm;
 
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: .5mm;
+            gap: .6mm;
 
             border: 1pt solid #222;
-            border-radius: 1.5mm;
+            border-radius: 1.8mm;
             background: #fff;
+            padding: 1mm;
         }
 
         .qr {
-            width: 28mm;
-            height: 28mm;
-            flex: 0 0 28mm;
+            width: 25mm;
+            height: 25mm;
+            flex: 0 0 25mm;
 
             display: flex;
             align-items: center;
@@ -12192,23 +12277,24 @@ function bpPrintCSS() {
         .qr canvas,
         .qr img {
             display: block !important;
-            width: 28mm !important;
-            height: 28mm !important;
+            width: 25mm !important;
+            height: 25mm !important;
             max-width: none !important;
             max-height: none !important;
         }
 
         .qr-caption {
-            font-size: 6.5pt;
+            font-size: 5.8pt;
             line-height: 1;
             font-weight: 900;
             text-align: center;
+            letter-spacing: .2pt;
         }
 
         .cod {
             flex: 0 0 auto;
             border: 1.3pt solid #111;
-            border-radius: 1.5mm;
+            border-radius: 1.8mm;
 
             text-align: center;
             padding: 1mm;
@@ -12216,13 +12302,13 @@ function bpPrintCSS() {
         }
 
         .cod-title {
-            font-size: 7pt;
-            line-height: 1.15;
+            font-size: 6.5pt;
+            line-height: 1.1;
             font-weight: 900;
         }
 
         .amount {
-            font-size: 17pt;
+            font-size: 14.5pt;
             line-height: 1.1;
             font-weight: 900;
             overflow-wrap: anywhere;
@@ -12230,10 +12316,10 @@ function bpPrintCSS() {
 
         /* Fixed-height PACK row prevents all overlap */
         .products {
-            flex: 0 0 10mm;
-            height: 10mm;
-            min-height: 10mm;
-            max-height: 10mm;
+            flex: 0 0 8mm;
+            height: 8mm;
+            min-height: 8mm;
+            max-height: 8mm;
 
             display: flex;
             align-items: center;
@@ -12241,13 +12327,13 @@ function bpPrintCSS() {
 
             overflow: hidden;
             border: none;
-            padding: 1mm 0;
+            padding: .5mm 0;
             margin: 0;
         }
 
         .pack-title {
             flex: 0 0 auto;
-            font-size: 8pt;
+            font-size: 7.5pt;
             font-weight: 900;
             white-space: nowrap;
         }
@@ -12275,12 +12361,12 @@ function bpPrintCSS() {
             text-overflow: ellipsis;
             white-space: nowrap;
 
-            padding: 1mm 1.5mm;
+            padding: .7mm 1.5mm;
             border: .7pt solid #555;
             border-radius: 1mm;
 
-            font-size: 7.5pt;
-            line-height: 1.15;
+            font-size: 7pt;
+            line-height: 1.1;
             font-weight: 600;
         }
 
@@ -12301,8 +12387,8 @@ function bpPrintCSS() {
             gap: 1mm 2mm;
 
             border-top: .6pt solid #aaa;
-            margin-top: 1mm;
-            padding-top: 1mm;
+            margin-top: .5mm;
+            padding-top: .8mm;
 
             font-size: 6.5pt;
             line-height: 1.1;
@@ -12375,7 +12461,7 @@ function bpRunPrint(frame, html) {
 
             if (!url) {
                 el.innerHTML =
-                    '<div class="qr-error">Address unavailable</div>';
+                    '<div class="qr-error">QR unavailable</div>';
                 return;
             }
 
@@ -12386,7 +12472,7 @@ function bpRunPrint(frame, html) {
                     height: BP_LABEL.qrPixels,
                     colorDark: "#000000",
                     colorLight: "#ffffff",
-                    correctLevel: win.QRCode.CorrectLevel.H
+                    correctLevel: win.QRCode.CorrectLevel.M
                 });
             } catch (error) {
                 el.innerHTML =
@@ -12412,11 +12498,13 @@ function bpPrintOrders(orders) {
         return;
     }
 
-    const shopName =
-        globalShopData?.shopName || "BikriPage Store";
-
-    const shopPhone =
-        globalShopData?.phone || "";
+    const landmark = globalShopData?.landmark ? `, Near ${globalShopData.landmark}` : "";
+    const shopInfo = {
+        shopName: globalShopData?.shopName || "BikriPage Store",
+        ownerName: globalShopData?.ownerName || "",
+        shopPhone: globalShopData?.phone || "—",
+        returnAddress: (globalShopData?.address || "Return address not set") + landmark
+    };
 
     const sheets = [];
 
@@ -12424,7 +12512,7 @@ function bpPrintOrders(orders) {
         const labels = orders
             .slice(i, i + 4)
             .map(order =>
-                bpLabelHTML(order, shopName, shopPhone)
+                bpLabelHTML(order, shopInfo)
             )
             .join("");
 

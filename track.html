@@ -585,6 +585,8 @@
 
                 const updatePayload = {
                     status: 'delivered',
+                    deliveredViaQr: true,
+                    waDeliveredSent: false,
                     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                 };
                 if (billIdToSave) updatePayload.billId = billIdToSave;

@@ -25,7 +25,6 @@
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
             border: 1px solid rgba(229, 231, 235, 0.8);
         }
-        /* iOS Segmented Control */
         .seg-pill {
             transition: transform 0.35s var(--ios-spring);
         }
@@ -35,6 +34,48 @@
         @keyframes panelIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes iosShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: iosShake 0.36s ease-in-out;
+        }
+        .pin-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 9999px;
+            border: 2px solid #D1D5DB;
+            transition: all 0.2s var(--ios-spring);
+        }
+        .pin-dot.filled {
+            background-color: #111827;
+            border-color: #111827;
+            transform: scale(1.1);
+        }
+        .pin-dot.error {
+            background-color: #EF4444;
+            border-color: #EF4444;
+        }
+        .keypad-btn {
+            height: 58px;
+            border-radius: 18px;
+            background: #F9FAFB;
+            border: 1px solid #E5E7EB;
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+            user-select: none;
+        }
+        .keypad-btn:active {
+            transform: scale(0.92);
+            background: #E5E7EB;
         }
     </style>
 </head>
@@ -49,7 +90,12 @@
                 <p class="text-[10px] font-semibold text-gray-400 mt-0.5">Verified Shipment</p>
             </div>
         </div>
-        <span id="top-order-id" class="text-[11px] font-mono font-extrabold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gray-700 shadow-sm">#LOADING</span>
+        <div class="flex items-center gap-2">
+            <button id="relock-btn" onclick="lockShipment()" class="hidden w-8 h-8 rounded-full bg-white border border-gray-200 text-gray-600 hover:text-gray-900 flex items-center justify-center shadow-sm active:scale-90 transition" title="Lock Details">
+                <i class="fas fa-lock text-[11px]"></i>
+            </button>
+            <span id="top-order-id" class="text-[11px] font-mono font-extrabold bg-white border border-gray-200 px-3 py-1.5 rounded-full text-gray-700 shadow-sm">#LOADING</span>
+        </div>
     </div>
 
     <!-- Loading Skeleton -->
@@ -67,7 +113,60 @@
         <p class="text-xs text-gray-500 mt-1">Invalid QR code or order has been removed.</p>
     </div>
 
-    <!-- Main Content -->
+    <!-- ==========================================
+         iOS SECRET SHOP PIN LOCK SCREEN
+    =========================================== -->
+    <div id="pin-lock-screen" class="hidden w-full max-w-md panel-fade">
+        <div class="ios-card p-6 sm:p-7 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-gray-900 text-white flex items-center justify-center mx-auto mb-4 shadow-md">
+                <i class="fas fa-shield-alt text-xl"></i>
+            </div>
+
+            <h2 class="text-lg font-black text-gray-900 tracking-tight">Protected Shipment</h2>
+            <p id="lock-shop-name" class="text-xs font-semibold text-gray-500 mt-1">Enter Shop PIN to view delivery &amp; return details</p>
+
+            <!-- PIN Dots (Shown for numeric PINs) -->
+            <div id="pin-dots-wrap" class="flex items-center justify-center gap-3 my-6"></div>
+
+            <!-- Fallback Input (Shown if shop password has letters) -->
+            <div id="alpha-pin-wrap" class="hidden my-5 space-y-3">
+                <input type="password" id="alpha-pin-input" placeholder="Enter Shop Password" autocomplete="off"
+                    class="w-full h-12 px-4 rounded-2xl bg-[#F7F7F9] border border-gray-200 text-center text-sm font-bold text-gray-900 outline-none focus:border-gray-900 focus:bg-white transition">
+                <button type="button" onclick="verifyAlphaPin()" class="w-full h-12 rounded-2xl bg-gray-900 hover:bg-black text-white text-xs font-extrabold active:scale-[0.98] transition shadow-sm">
+                    Unlock Shipment
+                </button>
+            </div>
+
+            <!-- Error Hint -->
+            <p id="pin-error-msg" class="text-xs font-bold text-red-500 h-4 mb-3 opacity-0 transition-opacity">Incorrect PIN. Try again.</p>
+
+            <!-- Minimalist iOS Numeric Keypad -->
+            <div id="numeric-keypad" class="grid grid-cols-3 gap-2.5 max-w-[270px] mx-auto">
+                <button type="button" class="keypad-btn" onclick="pressDigit('1')">1</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('2')">2</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('3')">3</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('4')">4</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('5')">5</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('6')">6</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('7')">7</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('8')">8</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('9')">9</button>
+                <button type="button" class="keypad-btn text-xs font-extrabold text-gray-400" onclick="clearPin()">CLR</button>
+                <button type="button" class="keypad-btn" onclick="pressDigit('0')">0</button>
+                <button type="button" class="keypad-btn text-gray-600" onclick="deleteDigit()">
+                    <i class="fas fa-backspace text-base"></i>
+                </button>
+            </div>
+
+            <p class="text-[10px] font-semibold text-gray-400 mt-5">
+                Use your Dashboard <span class="text-gray-600 font-bold">App Password</span> to unlock
+            </p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         UNLOCKED SHIPMENT CONTENT
+    =========================================== -->
     <div id="main-content" class="hidden w-full max-w-md space-y-4">
 
         <!-- iOS Segmented Switcher (2 Options) -->
@@ -81,9 +180,7 @@
             </button>
         </div>
 
-        <!-- ==========================================
-             OPTION 1: CUSTOMER & ORDER DETAILS
-        =========================================== -->
+        <!-- OPTION 1: CUSTOMER & ORDER DETAILS -->
         <div id="panel-customer" class="panel-fade space-y-4">
 
             <!-- Status & Booking Date Card -->
@@ -147,9 +244,7 @@
             </div>
         </div>
 
-        <!-- ==========================================
-             OPTION 2: SHOP RETURN ADDRESS & SELLER INFO
-        =========================================== -->
+        <!-- OPTION 2: SHOP RETURN ADDRESS & SELLER INFO -->
         <div id="panel-seller" class="hidden panel-fade space-y-4">
 
             <div class="ios-card p-5 space-y-4">
@@ -205,6 +300,12 @@
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
+        let expectedPin = "";
+        let enteredPin = "";
+        let activeShopId = "";
+        let cachedOrder = null;
+        let cachedShop = null;
+
         function switchTrackTab(tab) {
             const indicator = document.getElementById('seg-indicator');
             const btnCust = document.getElementById('btn-tab-customer');
@@ -231,6 +332,196 @@
             }
         }
 
+        function renderPinDots(isError = false) {
+            const wrap = document.getElementById('pin-dots-wrap');
+            const len = expectedPin.length || 4;
+            let html = '';
+            for (let i = 0; i < len; i++) {
+                const filledClass = i < enteredPin.length ? (isError ? 'error' : 'filled') : '';
+                html += `<span class="pin-dot ${filledClass}"></span>`;
+            }
+            wrap.innerHTML = html;
+        }
+
+        function pressDigit(d) {
+            if (!expectedPin || enteredPin.length >= expectedPin.length) return;
+            enteredPin += d;
+            document.getElementById('pin-error-msg').classList.add('opacity-0');
+            renderPinDots(false);
+            if (navigator.vibrate) navigator.vibrate(15);
+
+            if (enteredPin.length === expectedPin.length) {
+                if (enteredPin === expectedPin) {
+                    unlockShipment();
+                } else {
+                    triggerPinError();
+                }
+            }
+        }
+
+        function deleteDigit() {
+            if (!enteredPin.length) return;
+            enteredPin = enteredPin.slice(0, -1);
+            renderPinDots(false);
+        }
+
+        function clearPin() {
+            enteredPin = "";
+            document.getElementById('pin-error-msg').classList.add('opacity-0');
+            renderPinDots(false);
+        }
+
+        function verifyAlphaPin() {
+            const val = document.getElementById('alpha-pin-input').value.trim();
+            if (val === expectedPin) {
+                unlockShipment();
+            } else {
+                const inp = document.getElementById('alpha-pin-input');
+                inp.classList.add('shake', 'border-red-500');
+                document.getElementById('pin-error-msg').classList.remove('opacity-0');
+                setTimeout(() => {
+                    inp.classList.remove('shake', 'border-red-500');
+                    inp.value = "";
+                }, 420);
+            }
+        }
+
+        function triggerPinError() {
+            const wrap = document.getElementById('pin-dots-wrap');
+            const err = document.getElementById('pin-error-msg');
+            renderPinDots(true);
+            wrap.classList.add('shake');
+            err.classList.remove('opacity-0');
+            if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+
+            setTimeout(() => {
+                wrap.classList.remove('shake');
+                enteredPin = "";
+                renderPinDots(false);
+            }, 450);
+        }
+
+        function unlockShipment() {
+            if (activeShopId && expectedPin) {
+                sessionStorage.setItem(`bp_track_pin_${activeShopId}`, expectedPin);
+            }
+            populateUnlockedUI();
+            document.getElementById('pin-lock-screen').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('hidden');
+            if (expectedPin) {
+                document.getElementById('relock-btn').classList.remove('hidden');
+            }
+        }
+
+        function lockShipment() {
+            if (activeShopId) {
+                sessionStorage.removeItem(`bp_track_pin_${activeShopId}`);
+            }
+            enteredPin = "";
+            document.getElementById('alpha-pin-input').value = "";
+            document.getElementById('main-content').classList.add('hidden');
+            document.getElementById('relock-btn').classList.add('hidden');
+            document.getElementById('pin-lock-screen').classList.remove('hidden');
+            renderPinDots(false);
+        }
+
+        function populateUnlockedUI() {
+            const o = cachedOrder;
+            const s = cachedShop;
+            if (!o) return;
+
+            // Booking Date
+            let bDate = "Just now";
+            if (o.createdAt && o.createdAt.toDate) {
+                const dt = o.createdAt.toDate();
+                bDate = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + " • " + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+            }
+            document.getElementById('booking-date').innerText = bDate;
+
+            // Status Pill
+            const statusMap = {
+                pending: { text: "Pending", cls: "bg-blue-50 text-blue-700 border-blue-100", dot: "bg-blue-600" },
+                accepted: { text: "Out / Preparing", cls: "bg-purple-50 text-purple-700 border-purple-100", dot: "bg-purple-600" },
+                delivered: { text: "Delivered", cls: "bg-emerald-50 text-emerald-700 border-emerald-100", dot: "bg-emerald-600" },
+                cancelled: { text: "Cancelled", cls: "bg-red-50 text-red-700 border-red-100", dot: "bg-red-600" }
+            };
+            const st = statusMap[o.status] || statusMap.accepted;
+            const pill = document.getElementById('order-status-pill');
+            pill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${st.cls}`;
+            pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span> ${st.text}`;
+
+            // Customer Details
+            const cPhone = (o.customerPhone || '').replace(/\D/g, '').slice(-10);
+            document.getElementById('cust-name').innerText = o.customerName || "Customer";
+            document.getElementById('cust-phone').innerText = cPhone ? `+91 ${cPhone}` : "Phone not provided";
+            document.getElementById('cust-address').innerText = o.customerAddress || "No address provided";
+            document.getElementById('cust-call-btn').href = cPhone ? `tel:+91${cPhone}` : "#";
+            document.getElementById('cust-wa-btn').href = cPhone ? `https://wa.me/91${cPhone}` : "#";
+
+            const custMap = (o.lat && o.lng)
+                ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.customerAddress || '')}`;
+            document.getElementById('cust-map-btn').href = custMap;
+
+            // Items & COD
+            const itemsContainer = document.getElementById('order-items-list');
+            if (o.items && o.items.length > 0) {
+                itemsContainer.innerHTML = o.items.map(i => {
+                    const cleanName = (i.name || "Item").replace(/\s*\([^)]*\)$/, '').trim();
+                    const qtyStr = i.unit ? `${i.qty} ${i.unit}` : `${i.qty}x`;
+                    return `
+                    <div class="flex justify-between items-center text-xs bg-[#F9FAFB] px-3 py-2.5 rounded-xl border border-gray-100">
+                        <span class="font-bold text-gray-800"><strong class="text-gray-900">${qtyStr}</strong> × ${cleanName}</span>
+                        <span class="font-extrabold text-gray-900">₹${(i.price || 0) * (i.qty || 1)}</span>
+                    </div>`;
+                }).join('');
+            } else {
+                itemsContainer.innerHTML = `<p class="text-xs text-gray-500">Package details unavailable</p>`;
+            }
+
+            const isPaid = o.payStatus && o.payStatus.toLowerCase() === 'paid';
+            document.getElementById('cod-amount').innerText = isPaid ? "₹0" : `₹${o.totalAmount || 0}`;
+            document.getElementById('payment-tag').innerText = isPaid ? "Prepaid (Already Paid)" : "Cash on Delivery (Collect Cash)";
+            if (isPaid) document.getElementById('payment-tag').className = "text-[11px] font-bold text-emerald-600 mt-0.5";
+
+            // Seller & Return Details
+            if (s) {
+                const sPhone = (s.phone || '').replace(/\D/g, '').slice(-10);
+                const landmarkStr = s.landmark ? `, Near ${s.landmark}` : "";
+                const fullShopAddr = `${s.address || 'Address not set'}${landmarkStr}`;
+
+                document.getElementById('shop-name').innerText = s.shopName || "Seller Store";
+                document.getElementById('shop-address').innerText = fullShopAddr;
+                document.getElementById('seller-name').innerText = s.ownerName || s.shopName || "Store Owner";
+                document.getElementById('seller-phone').innerText = sPhone ? `+91 ${sPhone}` : "Not available";
+
+                document.getElementById('seller-call-btn').href = sPhone ? `tel:+91${sPhone}` : "#";
+                document.getElementById('seller-wa-btn').href = sPhone ? `https://wa.me/91${sPhone}` : "#";
+
+                let shopMapUrl = s.googleMapLink;
+                if (!shopMapUrl) {
+                    shopMapUrl = (s.latitude && s.longitude)
+                        ? `https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullShopAddr)}`;
+                }
+                document.getElementById('shop-map-btn').href = shopMapUrl;
+            }
+        }
+
+        // Physical keyboard support on desktop
+        document.addEventListener('keydown', (e) => {
+            const lockEl = document.getElementById('pin-lock-screen');
+            if (lockEl.classList.contains('hidden')) return;
+            const keypadVisible = !document.getElementById('numeric-keypad').classList.contains('hidden');
+            if (!keypadVisible) {
+                if (e.key === 'Enter') verifyAlphaPin();
+                return;
+            }
+            if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
+            else if (e.key === 'Backspace') deleteDigit();
+            else if (e.key === 'Escape') clearPin();
+        });
+
         async function initTrackPage() {
             const params = new URLSearchParams(window.location.search);
             const orderId = params.get('order');
@@ -247,92 +538,50 @@
             try {
                 const orderSnap = await db.collection('orders').doc(orderId).get();
                 if (!orderSnap.exists) throw new Error("Order missing");
-                const o = orderSnap.data();
+                cachedOrder = orderSnap.data();
 
-                // Booking Date
-                let bDate = "Just now";
-                if (o.createdAt && o.createdAt.toDate) {
-                    const dt = o.createdAt.toDate();
-                    bDate = dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + " • " + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-                }
-                document.getElementById('booking-date').innerText = bDate;
-
-                // Status Pill
-                const statusMap = {
-                    pending: { text: "Pending", cls: "bg-blue-50 text-blue-700 border-blue-100", dot: "bg-blue-600" },
-                    accepted: { text: "Out / Preparing", cls: "bg-purple-50 text-purple-700 border-purple-100", dot: "bg-purple-600" },
-                    delivered: { text: "Delivered", cls: "bg-emerald-50 text-emerald-700 border-emerald-100", dot: "bg-emerald-600" },
-                    cancelled: { text: "Cancelled", cls: "bg-red-50 text-red-700 border-red-100", dot: "bg-red-600" }
-                };
-                const st = statusMap[o.status] || statusMap.accepted;
-                const pill = document.getElementById('order-status-pill');
-                pill.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${st.cls}`;
-                pill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span> ${st.text}`;
-
-                // Customer Details
-                const cPhone = (o.customerPhone || '').replace(/\D/g, '').slice(-10);
-                document.getElementById('cust-name').innerText = o.customerName || "Customer";
-                document.getElementById('cust-phone').innerText = cPhone ? `+91 ${cPhone}` : "Phone not provided";
-                document.getElementById('cust-address').innerText = o.customerAddress || "No address provided";
-                document.getElementById('cust-call-btn').href = cPhone ? `tel:+91${cPhone}` : "#";
-                document.getElementById('cust-wa-btn').href = cPhone ? `https://wa.me/91${cPhone}` : "#";
-
-                const custMap = (o.lat && o.lng)
-                    ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}`
-                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.customerAddress || '')}`;
-                document.getElementById('cust-map-btn').href = custMap;
-
-                // Items & COD
-                const itemsContainer = document.getElementById('order-items-list');
-                if (o.items && o.items.length > 0) {
-                    itemsContainer.innerHTML = o.items.map(i => {
-                        const cleanName = (i.name || "Item").replace(/\s*\([^)]*\)$/, '').trim();
-                        const qtyStr = i.unit ? `${i.qty} ${i.unit}` : `${i.qty}x`;
-                        return `
-                        <div class="flex justify-between items-center text-xs bg-[#F9FAFB] px-3 py-2.5 rounded-xl border border-gray-100">
-                            <span class="font-bold text-gray-800"><strong class="text-gray-900">${qtyStr}</strong> × ${cleanName}</span>
-                            <span class="font-extrabold text-gray-900">₹${(i.price || 0) * (i.qty || 1)}</span>
-                        </div>`;
-                    }).join('');
-                } else {
-                    itemsContainer.innerHTML = `<p class="text-xs text-gray-500">Package details unavailable</p>`;
-                }
-
-                const isPaid = o.payStatus && o.payStatus.toLowerCase() === 'paid';
-                document.getElementById('cod-amount').innerText = isPaid ? "₹0" : `₹${o.totalAmount || 0}`;
-                document.getElementById('payment-tag').innerText = isPaid ? "Prepaid (Already Paid)" : "Cash on Delivery (Collect Cash)";
-                if (isPaid) document.getElementById('payment-tag').className = "text-[11px] font-bold text-emerald-600 mt-0.5";
-
-                // Seller & Return Address Details
-                const targetShopId = shopId || o.shopId;
-                if (targetShopId) {
-                    const shopSnap = await db.collection('shops').doc(targetShopId).get();
+                activeShopId = shopId || cachedOrder.shopId || "";
+                if (activeShopId) {
+                    const shopSnap = await db.collection('shops').doc(activeShopId).get();
                     if (shopSnap.exists) {
-                        const s = shopSnap.data();
-                        const sPhone = (s.phone || '').replace(/\D/g, '').slice(-10);
-                        const landmarkStr = s.landmark ? `, Near ${s.landmark}` : "";
-                        const fullShopAddr = `${s.address || 'Address not set'}${landmarkStr}`;
-
-                        document.getElementById('shop-name').innerText = s.shopName || "Seller Store";
-                        document.getElementById('shop-address').innerText = fullShopAddr;
-                        document.getElementById('seller-name').innerText = s.ownerName || s.shopName || "Store Owner";
-                        document.getElementById('seller-phone').innerText = sPhone ? `+91 ${sPhone}` : "Not available";
-
-                        document.getElementById('seller-call-btn').href = sPhone ? `tel:+91${sPhone}` : "#";
-                        document.getElementById('seller-wa-btn').href = sPhone ? `https://wa.me/91${sPhone}` : "#";
-
-                        let shopMapUrl = s.googleMapLink;
-                        if (!shopMapUrl) {
-                            shopMapUrl = (s.latitude && s.longitude)
-                                ? `https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}`
-                                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullShopAddr)}`;
-                        }
-                        document.getElementById('shop-map-btn').href = shopMapUrl;
+                        cachedShop = shopSnap.data();
                     }
                 }
 
+                // Read Shop's Secret App Password from Firestore (shops/{shopId}.password)
+                expectedPin = cachedShop && cachedShop.password ? String(cachedShop.password).trim() : "";
+
                 document.getElementById('loader-box').classList.add('hidden');
-                document.getElementById('main-content').classList.remove('hidden');
+
+                // If shop has a password set, require PIN unless already unlocked in this session
+                if (expectedPin) {
+                    const savedSessionPin = sessionStorage.getItem(`bp_track_pin_${activeShopId}`);
+                    if (savedSessionPin && savedSessionPin === expectedPin) {
+                        unlockShipment();
+                        return;
+                    }
+
+                    if (cachedShop && cachedShop.shopName) {
+                        document.getElementById('lock-shop-name').innerText = `${cachedShop.shopName} • Enter Shop PIN to unlock`;
+                    }
+
+                    const isNumericOnly = /^\d+$/.test(expectedPin) && expectedPin.length <= 8;
+                    if (isNumericOnly) {
+                        document.getElementById('pin-dots-wrap').classList.remove('hidden');
+                        document.getElementById('numeric-keypad').classList.remove('hidden');
+                        document.getElementById('alpha-pin-wrap').classList.add('hidden');
+                        renderPinDots(false);
+                    } else {
+                        document.getElementById('pin-dots-wrap').classList.add('hidden');
+                        document.getElementById('numeric-keypad').classList.add('hidden');
+                        document.getElementById('alpha-pin-wrap').classList.remove('hidden');
+                    }
+
+                    document.getElementById('pin-lock-screen').classList.remove('hidden');
+                } else {
+                    // Fallback if no password is set in dashboard yet
+                    unlockShipment();
+                }
             } catch (err) {
                 console.error(err);
                 document.getElementById('loader-box').classList.add('hidden');

@@ -39,7 +39,10 @@
       [
         "expo-notifications",
         {
-          "sounds": ["./voice_alert.wav"]
+          "sounds": [
+            "./voice_alert.wav",
+            "./confirm.mp3"
+          ]
         }
       ]
     ]

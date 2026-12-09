@@ -18,12 +18,12 @@
             color: #111827;
         }
         .ios-card {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border-radius: 24px;
             box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(229, 231, 235, 0.8);
+            border: 1px solid rgba(229, 231, 235, 0.85);
         }
         .seg-pill {
             transition: transform 0.35s var(--ios-spring);
@@ -242,6 +242,66 @@
                     <p id="cod-amount" class="text-2xl font-black text-gray-900">₹0</p>
                 </div>
             </div>
+
+            <!-- ==========================================
+                 CUSTOMER DELIVERY PIN VERIFICATION CARD
+                 (Syncs live with Dashboard & My Orders)
+            =========================================== -->
+            <div id="delivery-verify-card" class="ios-card p-5 space-y-3.5">
+                <!-- State A: Pending / Accepted -> Enter 4-Digit Delivery PIN -->
+                <div id="delivery-pin-form" class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400">Delivery Confirmation</p>
+                            <p class="text-xs font-bold text-gray-700 mt-0.5">Ask customer for 4-digit Delivery PIN</p>
+                        </div>
+                        <span class="text-[10px] font-extrabold text-blue-600 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full">
+                            My Orders PIN
+                        </span>
+                    </div>
+
+                    <div id="delivery-pin-box" class="flex items-center gap-2.5 bg-[#F7F7F9] px-4 h-12 rounded-[16px] border border-gray-200 focus-within:border-gray-900 focus-within:bg-white transition-all">
+                        <i id="delivery-pin-icon" class="fas fa-key text-gray-400 text-xs transition-colors"></i>
+                        <input type="text" id="customer-delivery-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4"
+                            placeholder="Enter 4-Digit Delivery PIN"
+                            oninput="onCustomerDeliveryPinInput(this)"
+                            class="w-full bg-transparent outline-none text-base font-black text-gray-900 tracking-[0.28em] placeholder:tracking-normal placeholder:font-semibold placeholder:text-xs placeholder:text-gray-400">
+                        <span id="delivery-pin-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0"></span>
+                    </div>
+
+                    <button type="button" id="confirm-delivered-btn" disabled onclick="markOrderDeliveredByPin()"
+                        class="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-extrabold text-xs h-12 rounded-[16px] flex items-center justify-center gap-2 transition-all shadow-sm opacity-40 cursor-not-allowed active:scale-[0.98]">
+                        <i class="fas fa-check-circle text-sm"></i> Verify &amp; Mark Delivered
+                    </button>
+                </div>
+
+                <!-- State B: Already Delivered -->
+                <div id="delivery-completed-box" class="hidden flex items-center justify-between bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center text-base shadow-sm shrink-0">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-black text-emerald-900">Order Delivered</p>
+                            <p id="delivered-time-text" class="text-[11px] font-semibold text-emerald-700 mt-0.5">Synced with Dashboard &amp; Customer</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-wider text-emerald-700 bg-white px-2.5 py-1 rounded-full border border-emerald-200">
+                        Verified
+                    </span>
+                </div>
+
+                <!-- State C: Cancelled -->
+                <div id="delivery-cancelled-box" class="hidden flex items-center gap-3 bg-red-50 border border-red-200 rounded-2xl p-4">
+                    <div class="w-10 h-10 rounded-full bg-red-500 text-white flex items-center justify-center text-base shrink-0">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black text-red-900">Order Cancelled</p>
+                        <p class="text-[11px] font-semibold text-red-700 mt-0.5">This order was cancelled and cannot be delivered.</p>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- OPTION 2: SHOP RETURN ADDRESS & SELLER INFO -->
@@ -302,9 +362,12 @@
 
         let expectedPin = "";
         let enteredPin = "";
+        let activeOrderId = "";
         let activeShopId = "";
         let cachedOrder = null;
         let cachedShop = null;
+        let isUnlocked = false;
+        let orderUnsubscribe = null;
 
         function switchTrackTab(tab) {
             const indicator = document.getElementById('seg-indicator');
@@ -402,6 +465,7 @@
         }
 
         function unlockShipment() {
+            isUnlocked = true;
             if (activeShopId && expectedPin) {
                 sessionStorage.setItem(`bp_track_pin_${activeShopId}`, expectedPin);
             }
@@ -414,6 +478,7 @@
         }
 
         function lockShipment() {
+            isUnlocked = false;
             if (activeShopId) {
                 sessionStorage.removeItem(`bp_track_pin_${activeShopId}`);
             }
@@ -423,6 +488,153 @@
             document.getElementById('relock-btn').classList.add('hidden');
             document.getElementById('pin-lock-screen').classList.remove('hidden');
             renderPinDots(false);
+        }
+
+        // ==========================================
+        // CUSTOMER 4-DIGIT DELIVERY PIN LOGIC
+        // ==========================================
+        function onCustomerDeliveryPinInput(input) {
+            input.value = input.value.replace(/\D/g, '').slice(0, 4);
+            const val = input.value.trim();
+            const expectedDeliveryOtp = cachedOrder && cachedOrder.deliveryOtp ? String(cachedOrder.deliveryOtp).trim() : "";
+
+            const box = document.getElementById('delivery-pin-box');
+            const icon = document.getElementById('delivery-pin-icon');
+            const badge = document.getElementById('delivery-pin-badge');
+            const btn = document.getElementById('confirm-delivered-btn');
+
+            if (!expectedDeliveryOtp) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-40', 'cursor-not-allowed');
+                return;
+            }
+
+            if (val.length === 4) {
+                if (val === expectedDeliveryOtp) {
+                    box.className = "flex items-center gap-2.5 bg-emerald-50/70 px-4 h-12 rounded-[16px] border-2 border-[#16A34A] transition-all";
+                    icon.className = "fas fa-check-circle text-[#16A34A] text-sm";
+                    badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0";
+                    badge.innerText = "Matched";
+                    badge.classList.remove('hidden');
+
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-40', 'cursor-not-allowed');
+                    if (navigator.vibrate) navigator.vibrate(25);
+                } else {
+                    box.className = "flex items-center gap-2.5 bg-red-50/70 px-4 h-12 rounded-[16px] border-2 border-red-400 shake transition-all";
+                    icon.className = "fas fa-times-circle text-red-500 text-sm";
+                    badge.className = "text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-red-100 text-red-600 shrink-0";
+                    badge.innerText = "Wrong PIN";
+                    badge.classList.remove('hidden');
+
+                    btn.disabled = true;
+                    btn.classList.add('opacity-40', 'cursor-not-allowed');
+                    if (navigator.vibrate) navigator.vibrate([40, 40, 40]);
+                    setTimeout(() => box.classList.remove('shake'), 400);
+                }
+            } else {
+                box.className = "flex items-center gap-2.5 bg-[#F7F7F9] px-4 h-12 rounded-[16px] border border-gray-200 focus-within:border-gray-900 focus-within:bg-white transition-all";
+                icon.className = "fas fa-key text-gray-400 text-xs";
+                badge.classList.add('hidden');
+                btn.disabled = true;
+                btn.classList.add('opacity-40', 'cursor-not-allowed');
+            }
+        }
+
+        async function markOrderDeliveredByPin() {
+            if (!activeOrderId || !cachedOrder) return;
+
+            const expectedDeliveryOtp = cachedOrder.deliveryOtp ? String(cachedOrder.deliveryOtp).trim() : "";
+            const typedPin = (document.getElementById('customer-delivery-pin')?.value || "").trim();
+
+            if (expectedDeliveryOtp && typedPin !== expectedDeliveryOtp) {
+                onCustomerDeliveryPinInput(document.getElementById('customer-delivery-pin'));
+                return;
+            }
+
+            const btn = document.getElementById('confirm-delivered-btn');
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fas fa-circle-notch fa-spin"></i> Updating Status...`;
+
+            try {
+                let billIdToSave = cachedOrder.billId || null;
+
+                // Create Bill entry in shop's bills collection if not already generated (keeps Dashboard Billing & Insights synced)
+                if (!billIdToSave && activeShopId) {
+                    const dateStr = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+                    const grandTot = Number(cachedOrder.totalAmount) || 0;
+                    const newBill = {
+                        date: dateStr,
+                        customerName: cachedOrder.customerName || "Customer",
+                        customerPhone: cachedOrder.customerPhone || "N/A",
+                        address: cachedOrder.customerAddress || "",
+                        items: cachedOrder.items || [],
+                        discount: 0,
+                        delivery: 0,
+                        grandTotal: grandTot,
+                        payStatus: 'Paid',
+                        payMode: cachedOrder.payMode || 'Cash (Offline)',
+                        deliveryStatus: 'Delivered',
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        appOrderId: activeOrderId
+                    };
+                    const addedBill = await db.collection('shops').doc(activeShopId).collection('bills').add(newBill);
+                    billIdToSave = addedBill.id;
+                }
+
+                const updatePayload = {
+                    status: 'delivered',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                if (billIdToSave) updatePayload.billId = billIdToSave;
+
+                await db.collection('orders').doc(activeOrderId).update(updatePayload);
+                if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
+            } catch (err) {
+                console.error("Failed to mark delivered:", err);
+                alert("Error updating status: " + err.message);
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        }
+
+        function syncDeliveryVerificationState(o) {
+            const formBox = document.getElementById('delivery-pin-form');
+            const doneBox = document.getElementById('delivery-completed-box');
+            const cancBox = document.getElementById('delivery-cancelled-box');
+
+            if (o.status === 'delivered') {
+                formBox.classList.add('hidden');
+                cancBox.classList.add('hidden');
+                doneBox.classList.remove('hidden');
+
+                if (o.updatedAt && o.updatedAt.toDate) {
+                    const dt = o.updatedAt.toDate();
+                    document.getElementById('delivered-time-text').innerText =
+                        "Delivered on " + dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + " at " + dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                }
+            } else if (o.status === 'cancelled') {
+                formBox.classList.add('hidden');
+                doneBox.classList.add('hidden');
+                cancBox.classList.remove('hidden');
+            } else {
+                doneBox.classList.add('hidden');
+                cancBox.classList.add('hidden');
+                formBox.classList.remove('hidden');
+
+                const pinInput = document.getElementById('customer-delivery-pin');
+                const btn = document.getElementById('confirm-delivered-btn');
+                if (!o.deliveryOtp) {
+                    // Fallback if order has no deliveryOtp
+                    pinInput.parentElement.classList.add('hidden');
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-40', 'cursor-not-allowed');
+                } else {
+                    pinInput.parentElement.classList.remove('hidden');
+                    onCustomerDeliveryPinInput(pinInput);
+                }
+            }
         }
 
         function populateUnlockedUI() {
@@ -438,7 +650,7 @@
             }
             document.getElementById('booking-date').innerText = bDate;
 
-            // Status Pill
+            // Status Pill (Syncs live!)
             const statusMap = {
                 pending: { text: "Pending", cls: "bg-blue-50 text-blue-700 border-blue-100", dot: "bg-blue-600" },
                 accepted: { text: "Out / Preparing", cls: "bg-purple-50 text-purple-700 border-purple-100", dot: "bg-purple-600" },
@@ -479,10 +691,15 @@
                 itemsContainer.innerHTML = `<p class="text-xs text-gray-500">Package details unavailable</p>`;
             }
 
-            const isPaid = o.payStatus && o.payStatus.toLowerCase() === 'paid';
+            const isPaid = (o.payStatus && o.payStatus.toLowerCase() === 'paid') || o.status === 'delivered';
             document.getElementById('cod-amount').innerText = isPaid ? "₹0" : `₹${o.totalAmount || 0}`;
-            document.getElementById('payment-tag').innerText = isPaid ? "Prepaid (Already Paid)" : "Cash on Delivery (Collect Cash)";
-            if (isPaid) document.getElementById('payment-tag').className = "text-[11px] font-bold text-emerald-600 mt-0.5";
+            document.getElementById('payment-tag').innerText = isPaid ? "Paid / Settled" : "Cash on Delivery (Collect Cash)";
+            document.getElementById('payment-tag').className = isPaid
+                ? "text-[11px] font-bold text-emerald-600 mt-0.5"
+                : "text-[11px] font-bold text-amber-600 mt-0.5";
+
+            // Sync Delivery PIN card state
+            syncDeliveryVerificationState(o);
 
             // Seller & Return Details
             if (s) {
@@ -508,7 +725,7 @@
             }
         }
 
-        // Physical keyboard support on desktop
+        // Physical keyboard support on desktop for Shop Lock Screen
         document.addEventListener('keydown', (e) => {
             const lockEl = document.getElementById('pin-lock-screen');
             if (lockEl.classList.contains('hidden')) return;
@@ -533,60 +750,70 @@
                 return;
             }
 
+            activeOrderId = orderId;
             document.getElementById('top-order-id').innerText = `#${orderId.substring(0, 8).toUpperCase()}`;
 
-            try {
-                const orderSnap = await db.collection('orders').doc(orderId).get();
-                if (!orderSnap.exists) throw new Error("Order missing");
+            let initialLoaded = false;
+
+            // Real-time listener on order document so status updates sync immediately
+            orderUnsubscribe = db.collection('orders').doc(orderId).onSnapshot(async (orderSnap) => {
+                if (!orderSnap.exists) {
+                    document.getElementById('loader-box').classList.add('hidden');
+                    document.getElementById('error-box').classList.remove('hidden');
+                    return;
+                }
+
                 cachedOrder = orderSnap.data();
 
-                activeShopId = shopId || cachedOrder.shopId || "";
-                if (activeShopId) {
-                    const shopSnap = await db.collection('shops').doc(activeShopId).get();
-                    if (shopSnap.exists) {
-                        cachedShop = shopSnap.data();
-                    }
-                }
-
-                // Read Shop's Secret App Password from Firestore (shops/{shopId}.password)
-                expectedPin = cachedShop && cachedShop.password ? String(cachedShop.password).trim() : "";
-
-                document.getElementById('loader-box').classList.add('hidden');
-
-                // If shop has a password set, require PIN unless already unlocked in this session
-                if (expectedPin) {
-                    const savedSessionPin = sessionStorage.getItem(`bp_track_pin_${activeShopId}`);
-                    if (savedSessionPin && savedSessionPin === expectedPin) {
-                        unlockShipment();
-                        return;
+                if (!initialLoaded) {
+                    initialLoaded = true;
+                    activeShopId = shopId || cachedOrder.shopId || "";
+                    if (activeShopId) {
+                        try {
+                            const shopSnap = await db.collection('shops').doc(activeShopId).get();
+                            if (shopSnap.exists) cachedShop = shopSnap.data();
+                        } catch (e) { console.error(e); }
                     }
 
-                    if (cachedShop && cachedShop.shopName) {
-                        document.getElementById('lock-shop-name').innerText = `${cachedShop.shopName} • Enter Shop PIN to unlock`;
-                    }
+                    expectedPin = cachedShop && cachedShop.password ? String(cachedShop.password).trim() : "";
+                    document.getElementById('loader-box').classList.add('hidden');
 
-                    const isNumericOnly = /^\d+$/.test(expectedPin) && expectedPin.length <= 8;
-                    if (isNumericOnly) {
-                        document.getElementById('pin-dots-wrap').classList.remove('hidden');
-                        document.getElementById('numeric-keypad').classList.remove('hidden');
-                        document.getElementById('alpha-pin-wrap').classList.add('hidden');
-                        renderPinDots(false);
+                    if (expectedPin) {
+                        const savedSessionPin = sessionStorage.getItem(`bp_track_pin_${activeShopId}`);
+                        if (savedSessionPin && savedSessionPin === expectedPin) {
+                            unlockShipment();
+                            return;
+                        }
+
+                        if (cachedShop && cachedShop.shopName) {
+                            document.getElementById('lock-shop-name').innerText = `${cachedShop.shopName} • Enter Shop PIN to unlock`;
+                        }
+
+                        const isNumericOnly = /^\d+$/.test(expectedPin) && expectedPin.length <= 8;
+                        if (isNumericOnly) {
+                            document.getElementById('pin-dots-wrap').classList.remove('hidden');
+                            document.getElementById('numeric-keypad').classList.remove('hidden');
+                            document.getElementById('alpha-pin-wrap').classList.add('hidden');
+                            renderPinDots(false);
+                        } else {
+                            document.getElementById('pin-dots-wrap').classList.add('hidden');
+                            document.getElementById('numeric-keypad').classList.add('hidden');
+                            document.getElementById('alpha-pin-wrap').classList.remove('hidden');
+                        }
+
+                        document.getElementById('pin-lock-screen').classList.remove('hidden');
                     } else {
-                        document.getElementById('pin-dots-wrap').classList.add('hidden');
-                        document.getElementById('numeric-keypad').classList.add('hidden');
-                        document.getElementById('alpha-pin-wrap').classList.remove('hidden');
+                        unlockShipment();
                     }
-
-                    document.getElementById('pin-lock-screen').classList.remove('hidden');
-                } else {
-                    // Fallback if no password is set in dashboard yet
-                    unlockShipment();
+                } else if (isUnlocked) {
+                    // Live sync UI when order status changes in Firestore
+                    populateUnlockedUI();
                 }
-            } catch (err) {
+            }, (err) => {
                 console.error(err);
                 document.getElementById('loader-box').classList.add('hidden');
                 document.getElementById('error-box').classList.remove('hidden');
-            }
+            });
         }
 
         initTrackPage();

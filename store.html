@@ -445,18 +445,22 @@
                 </div>
 
                 <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-widest">Delivery Address</label>
+                    <div class="flex justify-between items-center mb-1.5">
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openMapPicker('cart-address', 'cart-lat', 'cart-lng')" class="text-[10px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-purple-100 shadow-sm">
-                                <i class="fas fa-map-marked-alt"></i> Map
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-widest">Delivery Address</label>
+                            <span id="cart-gps-accuracy" class="hidden text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openMapPicker('cart-address', 'cart-lat', 'cart-lng')" class="text-[10px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-purple-100 shadow-sm">
+                                <i class="fas fa-map-marked-alt"></i> Pin on Map
                             </button>
-                            <button type="button" onclick="fetchCustomerGPS('cart-address', 'cart-gps-btn-cart')" id="cart-gps-btn-cart" class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-blue-100 shadow-sm">
+                            <button type="button" onclick="fetchCustomerGPS('cart-address', 'cart-gps-btn-cart')" id="cart-gps-btn-cart" class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-blue-100 shadow-sm">
                                 <i class="fas fa-location-crosshairs"></i> Auto
                             </button>
                         </div>
                     </div>
-                               <textarea id="cart-address" readonly placeholder="Use Map or Auto button to fetch address..." rows="2" class="w-full px-4 py-3 mb-3 rounded-xl border border-gray-300 outline-none bg-gray-200 text-gray-600 text-sm font-semibold transition resize-none shadow-sm cursor-not-allowed"></textarea>
+                    <input type="text" id="cart-house-detail" placeholder="House / Flat / Floor / Landmark (e.g. H.No 12, Near Mandir)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-white text-gray-900 text-xs font-semibold transition shadow-sm">
+                    <textarea id="cart-address" readonly onclick="openMapPicker('cart-address', 'cart-lat', 'cart-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for exact GPS location..." rows="2" class="w-full px-3.5 py-2.5 mb-3 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-700 text-xs font-semibold transition resize-none shadow-sm cursor-pointer"></textarea>
 
                     <input type="hidden" id="cart-lat">
                     <input type="hidden" id="cart-lng">
@@ -518,18 +522,22 @@
                 </div>
 
                 <div>
-                    <div class="flex justify-between items-center mb-1">
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-widest">Delivery Address</label>
+                    <div class="flex justify-between items-center mb-1.5">
                         <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="openMapPicker('order-address', 'order-lat', 'order-lng')" class="text-[10px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 px-2 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-purple-100 shadow-sm">
-                                <i class="fas fa-map-marked-alt"></i> Map
+                            <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-widest">Delivery Address</label>
+                            <span id="order-gps-accuracy" class="hidden text-[9px] font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="openMapPicker('order-address', 'order-lat', 'order-lng')" class="text-[10px] font-bold text-purple-600 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-purple-100 shadow-sm">
+                                <i class="fas fa-map-marked-alt"></i> Pin on Map
                             </button>
-                            <button type="button" onclick="fetchCustomerGPS('order-address', 'order-gps-btn')" id="order-gps-btn" class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-blue-100 shadow-sm">
+                            <button type="button" onclick="fetchCustomerGPS('order-address', 'order-gps-btn')" id="order-gps-btn" class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-md flex items-center gap-1 active:scale-95 transition border border-blue-100 shadow-sm">
                                 <i class="fas fa-location-crosshairs"></i> Auto
                             </button>
                         </div>
                     </div>
-                                  <textarea id="order-address" readonly placeholder="Use Map or Auto button to fetch address..." required rows="2" class="w-full px-4 py-3 rounded-xl border border-gray-300 outline-none bg-gray-200 text-gray-600 text-sm font-semibold transition resize-none cursor-not-allowed"></textarea>
+                    <input type="text" id="order-house-detail" placeholder="House / Flat / Floor / Landmark (e.g. H.No 12, Near Mandir)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-[#F7F7F9] focus:bg-white text-gray-900 text-xs font-semibold transition">
+                    <textarea id="order-address" readonly onclick="openMapPicker('order-address', 'order-lat', 'order-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for exact GPS location..." required rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-700 text-xs font-semibold transition resize-none cursor-pointer"></textarea>
 
                     <input type="hidden" id="order-lat">
                     <input type="hidden" id="order-lng">
@@ -572,25 +580,94 @@
         </div>
     </div>
 
-    <!-- ✨ MAP PICKER MODAL ✨ -->
-    <div id="map-picker-modal" class="fixed inset-0 bg-gray-900/90 backdrop-blur-sm z-[200] hidden flex flex-col transition-all duration-300 opacity-0">
-        <div class="bg-white flex items-center justify-between p-4 shadow-sm z-10 shrink-0 rounded-b-2xl">
-            <h3 class="font-black text-gray-900 text-lg flex items-center gap-2"><i class="fas fa-map-marker-alt text-purple-500"></i> Pin Location</h3>
-            <button onclick="closeMapPicker()" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-gray-600 active:scale-90 transition"><i class="fas fa-times"></i></button>
-        </div>
-        <div class="relative flex-1 w-full bg-gray-100 overflow-hidden">
-            <div id="map-container" class="absolute inset-0 w-full h-full z-0"></div>
-            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[400] pointer-events-none pb-8 animate-bounce">
-                <i class="fas fa-map-marker-alt text-4xl text-red-500 drop-shadow-md"></i>
+    <!-- ✨ BLINKIT / GOOGLE MAPS STYLE PRECISION MAP PICKER MODAL ✨ -->
+    <div id="map-picker-modal" class="fixed inset-0 bg-gray-900/95 z-[200] hidden flex flex-col transition-all duration-300 opacity-0">
+        <!-- Top Header + Live Place Search -->
+        <div class="bg-white px-4 pt-3.5 pb-3 shadow-md z-20 shrink-0 rounded-b-2xl space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="closeMapPicker()" class="w-9 h-9 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center text-gray-800 active:scale-90 transition">
+                        <i class="fas fa-arrow-left text-sm"></i>
+                    </button>
+                    <div>
+                        <h3 class="font-black text-gray-900 text-base leading-none">Select Delivery Location</h3>
+                        <p class="text-[10px] font-semibold text-gray-400 mt-0.5">Move map to place pin on your exact building</p>
+                    </div>
+                </div>
+                <!-- Map / Satellite Switcher -->
+                <div class="flex items-center bg-gray-100 p-0.5 rounded-xl border border-gray-200 text-[10px] font-extrabold">
+                    <button type="button" id="map-style-road" onclick="setMapLayer('road')" class="px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition">Map</button>
+                    <button type="button" id="map-style-sat" onclick="setMapLayer('satellite')" class="px-2.5 py-1 rounded-lg text-gray-500 transition">Satellite</button>
+                </div>
             </div>
-            <button onclick="goToLiveLocation()" id="live-gps-btn" class="absolute bottom-6 right-4 z-[400] w-12 h-12 bg-white rounded-full shadow-[0_5px_15px_rgba(0,0,0,0.2)] flex items-center justify-center text-blue-600 hover:bg-gray-50 active:scale-95 transition border border-gray-100">
-                <i class="fas fa-crosshairs text-xl"></i>
+
+            <!-- Blinkit-style Search Box -->
+            <div class="relative">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <input type="text" id="map-search-input" oninput="onMapSearchInput(this.value)" autocomplete="off"
+                    placeholder="Search colony, gali, sector, landmark..."
+                    class="w-full h-10 pl-9 pr-8 bg-[#F7F7F9] focus:bg-white border border-gray-200 focus:border-gray-900 rounded-xl text-xs font-semibold text-gray-900 outline-none transition">
+                <button type="button" id="map-search-clear" onclick="clearMapSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 w-5 h-5 flex items-center justify-center">
+                    <i class="fas fa-times text-xs"></i>
+                </button>
+                <div id="map-search-results" class="hidden absolute left-0 right-0 top-11 bg-white border border-gray-200 rounded-2xl shadow-2xl max-h-56 overflow-y-auto divide-y divide-gray-100 z-50"></div>
+            </div>
+        </div>
+
+        <!-- Interactive Map Area -->
+        <div class="relative flex-1 w-full bg-gray-200 overflow-hidden">
+            <div id="map-container" class="absolute inset-0 w-full h-full z-0"></div>
+
+            <!-- Blinkit-Style Precision Center Pin (Tip touches exact center point) -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-[400] pointer-events-none flex flex-col items-center">
+                <div id="pin-tooltip-bubble" class="mb-1.5 bg-gray-900 text-white px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-extrabold whitespace-nowrap tracking-wide border border-white/15">
+                    Order will be delivered here
+                </div>
+                <div id="pin-marker-head" class="transition-transform duration-150 flex flex-col items-center">
+                    <div class="w-10 h-10 rounded-full bg-gray-900 border-[3px] border-white shadow-[0_6px_18px_rgba(0,0,0,0.35)] flex items-center justify-center text-emerald-400">
+                        <i class="fas fa-home text-sm"></i>
+                    </div>
+                    <div class="w-0.5 h-3.5 bg-gray-900"></div>
+                </div>
+            </div>
+            <!-- Exact Center Anchor Dot -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[399] pointer-events-none">
+                <span class="block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/25"></span>
+            </div>
+
+            <!-- Use Current Location Floating Pill -->
+            <button type="button" onclick="goToLiveLocation()" id="live-gps-btn"
+                class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[400] bg-white hover:bg-gray-50 text-gray-900 px-4 h-10 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.18)] flex items-center justify-center gap-2 active:scale-95 transition border border-gray-200 text-xs font-extrabold whitespace-nowrap">
+                <i class="fas fa-location-crosshairs text-blue-600 text-sm"></i>
+                <span id="live-gps-btn-text">Use Current Location</span>
             </button>
         </div>
-        <div class="bg-white p-5 shadow-[0_-10px_20px_rgba(0,0,0,0.1)] z-10 shrink-0 rounded-t-3xl">
-            <p id="map-address-preview" class="text-xs text-gray-600 font-semibold mb-3 line-clamp-2 leading-relaxed"><i class="fas fa-spinner fa-spin mr-1"></i> Finding your location...</p>
-            <button onclick="confirmMapLocation()" id="map-confirm-btn" class="w-full bg-gray-900 hover:bg-black text-white font-bold py-4 rounded-xl active:scale-95 transition shadow-lg flex items-center justify-center gap-2">
-                Confirm Location <i class="fas fa-check-circle text-green-400"></i>
+
+        <!-- Bottom Sheet: Pinned Address + House/Landmark + Confirm -->
+        <div class="bg-white p-4 sm:p-5 shadow-[0_-10px_25px_rgba(0,0,0,0.12)] z-20 shrink-0 rounded-t-3xl space-y-3">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fas fa-map-pin text-sm"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <h4 id="map-area-title" class="font-black text-gray-900 text-sm truncate">Locating pin...</h4>
+                            <span id="map-accuracy-badge" class="hidden shrink-0 text-[9px] font-extrabold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full"></span>
+                        </div>
+                        <p id="map-address-preview" class="text-[11px] text-gray-500 font-semibold mt-0.5 line-clamp-2 leading-snug">Fetching exact street &amp; landmark...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- House / Floor / Landmark Input right inside Map Sheet -->
+            <div>
+                <input type="text" id="map-house-input" placeholder="House / Flat / Floor / Landmark (Optional)"
+                    class="w-full h-10 px-3.5 rounded-xl bg-[#F7F7F9] focus:bg-white border border-gray-200 focus:border-gray-900 text-xs font-semibold text-gray-900 outline-none transition">
+            </div>
+
+            <button type="button" onclick="confirmMapLocation()" id="map-confirm-btn" class="w-full bg-gray-900 hover:bg-black text-white font-extrabold text-sm h-12 rounded-2xl active:scale-[0.98] transition shadow-lg flex items-center justify-center gap-2">
+                Confirm Location <i class="fas fa-check-circle text-emerald-400"></i>
             </button>
         </div>
     </div>
@@ -1958,6 +2035,7 @@ async function submitStoreReview() {
                 
                 if(document.getElementById('cart-lat')) document.getElementById('cart-lat').value = savedLat;
                 if(document.getElementById('cart-lng')) document.getElementById('cart-lng').value = savedLng;
+                if(document.getElementById('cart-house-detail')) document.getElementById('cart-house-detail').value = localStorage.getItem('BikriPage_saved_house') || '';
 
 
                 modal.classList.remove('hidden');
@@ -2129,18 +2207,24 @@ async function checkoutCartInApp() {
     let cart = getMergedCart();
     if(cart.length === 0) { alert("Cart is empty!"); return; }
     
-    let address = document.getElementById('cart-address').value.trim();
+    let rawPinnedAddr = document.getElementById('cart-address').value.trim();
+    let houseDetail = document.getElementById('cart-house-detail') ? document.getElementById('cart-house-detail').value.trim() : '';
     let custName = document.getElementById('cart-cust-name').value.trim();
     let rawWhatsApp = document.getElementById('cart-cust-phone').value.trim();
     let custWhatsApp = normalizeCustomerPhone(rawWhatsApp);
     
     if(!custName || !custWhatsApp || custWhatsApp.length < 10) { alert("Please enter your name and valid 10-digit WhatsApp number!"); return; }
-    if(!address) { alert("Please enter delivery address!"); return; }
+    if(!rawPinnedAddr) { alert("Please pin or auto-fetch your delivery location first!"); return; }
+
+    let address = (houseDetail && !rawPinnedAddr.toLowerCase().startsWith(houseDetail.toLowerCase()))
+        ? `${houseDetail}, ${rawPinnedAddr}`
+        : rawPinnedAddr;
 
     // ✨ Save & sync phone across store.html and my-orders.html
     const oldCartKey = getCartKey();
     syncCustomerSession(custName, custWhatsApp);
-    localStorage.setItem('BikriPage_saved_address', address);
+    localStorage.setItem('BikriPage_saved_address', rawPinnedAddr);
+    localStorage.setItem('BikriPage_saved_house', houseDetail);
     localStorage.setItem('BikriPage_saved_lat', document.getElementById('cart-lat').value || '');
     localStorage.setItem('BikriPage_saved_lng', document.getElementById('cart-lng').value || '');
 
@@ -2300,6 +2384,7 @@ async function checkoutCartInApp() {
     
     if (document.getElementById('order-lat')) document.getElementById('order-lat').value = savedLat;
     if (document.getElementById('order-lng')) document.getElementById('order-lng').value = savedLng;
+    if (document.getElementById('order-house-detail')) document.getElementById('order-house-detail').value = localStorage.getItem('BikriPage_saved_house') || '';
 
     if (document.getElementById('order-shop-phone')) {
         document.getElementById('order-shop-phone').value = shopPhone || '';
@@ -2334,12 +2419,17 @@ async function submitOrder(e) {
     const custName = document.getElementById('order-cust-name').value.trim();
     const rawWhatsApp = document.getElementById('order-cust-phone').value.trim();
     const custWhatsApp = normalizeCustomerPhone(rawWhatsApp); 
-    const address = document.getElementById('order-address').value.trim();
+    const rawPinnedAddr = document.getElementById('order-address').value.trim();
+    const houseDetail = document.getElementById('order-house-detail') ? document.getElementById('order-house-detail').value.trim() : '';
     
-    if(!custName || !custWhatsApp || custWhatsApp.length < 10 || !address) {
-        alert("Please fill all details with a valid 10-digit WhatsApp number!");
+    if(!custName || !custWhatsApp || custWhatsApp.length < 10 || !rawPinnedAddr) {
+        alert("Please fill all details and pin/auto-fetch your delivery location!");
         return;
     }
+
+    const address = (houseDetail && !rawPinnedAddr.toLowerCase().startsWith(houseDetail.toLowerCase()))
+        ? `${houseDetail}, ${rawPinnedAddr}`
+        : rawPinnedAddr;
 
     const total = parseInt(currentOrder.itemPrice) * parseInt(qty);
     const phone = currentOrder.shopPhone || globalShopPhone || '9876543210';
@@ -2351,7 +2441,8 @@ async function submitOrder(e) {
 
     // ✨ Save & sync phone across store.html and my-orders.html
     syncCustomerSession(custName, custWhatsApp);
-    localStorage.setItem('BikriPage_saved_address', address);
+    localStorage.setItem('BikriPage_saved_address', rawPinnedAddr);
+    localStorage.setItem('BikriPage_saved_house', houseDetail);
     localStorage.setItem('BikriPage_saved_lat', document.getElementById('order-lat').value || '');
     localStorage.setItem('BikriPage_saved_lng', document.getElementById('order-lng').value || '');
 
@@ -2430,33 +2521,156 @@ async function submitOrder(e) {
             }
         }
 
-        function fetchCustomerGPS(inputId, btnId) {
-            const btn = document.getElementById(btnId); const addrInput = document.getElementById(inputId);
-            if (!navigator.geolocation) { alert("GPS is not supported by your browser."); return; }
-            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Locating...`; btn.disabled = true;
+        // ==========================================
+        // 🎯 MULTI-SAMPLE HIGH-ACCURACY GPS LOCK (BLINKIT / GOOGLE MAPS STYLE)
+        // ==========================================
+        function getBestAccuratePosition(maxWaitMs = 2600, targetAccuracyMeters = 14) {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error("GPS not supported"));
+                    return;
+                }
+                let bestPos = null;
+                let settled = false;
+                let watchId = null;
 
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    const lat = pos.coords.latitude; const lng = pos.coords.longitude;
-                    
-                    let prefix = inputId.split('-')[0]; 
-                    if(document.getElementById(prefix + '-lat')) document.getElementById(prefix + '-lat').value = lat;
-                    if(document.getElementById(prefix + '-lng')) document.getElementById(prefix + '-lng').value = lng;
-                    
-                    try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
-                        const data = await res.json();
-                        if (data && data.display_name) {
-                            addrInput.value = data.display_name;
-                            btn.innerHTML = `<i class="fas fa-check"></i> Found`;
-                            btn.classList.replace('text-blue-600', 'text-green-600'); btn.classList.replace('bg-blue-50', 'bg-green-50');
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                    if (bestPos) resolve(bestPos);
+                    else reject(new Error("Unable to lock GPS position"));
+                };
+
+                const timer = setTimeout(finish, maxWaitMs);
+
+                watchId = navigator.geolocation.watchPosition(
+                    (pos) => {
+                        if (!bestPos || (pos.coords && pos.coords.accuracy < bestPos.coords.accuracy)) {
+                            bestPos = pos;
                         }
-                    } catch(e) { addrInput.value = `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)}`; btn.innerHTML = `<i class="fas fa-check"></i> Done`; }
-                    setTimeout(() => { btn.innerHTML = `<i class="fas fa-location-crosshairs"></i> Locate Me`; btn.classList.replace('text-green-600', 'text-blue-600'); btn.classList.replace('bg-green-50', 'bg-blue-50'); btn.disabled = false; }, 3000);
-                },
-                (error) => { alert("⚠️ Please allow location access in your browser to use Auto-Fetch."); btn.innerHTML = `<i class="fas fa-location-crosshairs"></i> Locate Me`; btn.disabled = false; },
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
+                        if (pos.coords && pos.coords.accuracy <= targetAccuracyMeters) {
+                            clearTimeout(timer);
+                            finish();
+                        }
+                    },
+                    (err) => {
+                        if (!bestPos) {
+                            clearTimeout(timer);
+                            settled = true;
+                            if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                            reject(err);
+                        }
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        maximumAge: 0,
+                        timeout: maxWaitMs + 3000
+                    }
+                );
+            });
+        }
+
+        // Clean Indian Street-Level Reverse Geocoding (Nominatim Zoom 18 + Photon Fallback)
+        async function reverseGeocodePrecise(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+                    headers: { 'Accept-Language': 'en-IN,en' }
+                });
+                const data = await res.json();
+                if (data && data.address) {
+                    const a = data.address;
+                    const primary = data.name || a.amenity || a.building || a.shop || a.house_number || a.road || a.pedestrian || a.neighbourhood || a.suburb || '';
+                    const road = a.road || a.pedestrian || a.residential || '';
+                    const locality = a.neighbourhood || a.suburb || a.quarter || a.village || a.town || a.city_district || '';
+                    const city = a.city || a.state_district || a.county || '';
+                    const state = a.state || '';
+                    const postcode = a.postcode || '';
+
+                    const parts = [];
+                    if (primary) parts.push(primary);
+                    if (road && !parts.some(p => p.toLowerCase() === road.toLowerCase())) parts.push(road);
+                    if (locality && !parts.some(p => p.toLowerCase() === locality.toLowerCase())) parts.push(locality);
+                    if (city && !parts.some(p => p.toLowerCase() === city.toLowerCase())) parts.push(city);
+                    if (state && !parts.some(p => p.toLowerCase() === state.toLowerCase())) parts.push(state);
+                    if (postcode) parts.push(postcode);
+
+                    const formatted = parts.join(', ');
+                    const title = primary || locality || city || 'Pinned Location';
+                    if (formatted.length > 6) {
+                        return { title, fullAddress: formatted };
+                    }
+                }
+                if (data && data.display_name) {
+                    const shortTitle = data.display_name.split(',')[0].trim();
+                    return { title: shortTitle || 'Pinned Location', fullAddress: data.display_name };
+                }
+            } catch (e) {}
+
+            // Fallback to Photon (Komoot) geocoder
+            try {
+                const pRes = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`);
+                const pData = await pRes.json();
+                if (pData && pData.features && pData.features.length > 0) {
+                    const props = pData.features[0].properties || {};
+                    const parts = [props.name, props.street, props.district, props.city, props.state, props.postcode].filter(Boolean);
+                    const uniqueParts = [...new Set(parts)];
+                    if (uniqueParts.length > 0) {
+                        return {
+                            title: uniqueParts[0],
+                            fullAddress: uniqueParts.join(', ')
+                        };
+                    }
+                }
+            } catch (e2) {}
+
+            return {
+                title: 'Pinned GPS Coordinates',
+                fullAddress: `GPS Pin (${lat.toFixed(6)}, ${lng.toFixed(6)})`
+            };
+        }
+
+        async function fetchCustomerGPS(inputId, btnId) {
+            const btn = document.getElementById(btnId);
+            const addrInput = document.getElementById(inputId);
+            if (!navigator.geolocation) { alert("GPS is not supported by your browser."); return; }
+
+            const origBtnHtml = `<i class="fas fa-location-crosshairs"></i> Auto`;
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Locking GPS...`;
+            btn.disabled = true;
+
+            try {
+                const pos = await getBestAccuratePosition(2800, 14);
+                const lat = Number(pos.coords.latitude.toFixed(7));
+                const lng = Number(pos.coords.longitude.toFixed(7));
+                const acc = Math.round(pos.coords.accuracy || 0);
+
+                const prefix = inputId.split('-')[0];
+                if (document.getElementById(prefix + '-lat')) document.getElementById(prefix + '-lat').value = lat;
+                if (document.getElementById(prefix + '-lng')) document.getElementById(prefix + '-lng').value = lng;
+
+                const accBadge = document.getElementById(prefix + '-gps-accuracy');
+                if (accBadge && acc > 0) {
+                    accBadge.innerText = `Exact GPS • ±${acc}m`;
+                    accBadge.classList.remove('hidden');
+                }
+
+                const geo = await reverseGeocodePrecise(lat, lng);
+                addrInput.value = geo.fullAddress;
+
+                btn.innerHTML = `<i class="fas fa-check"></i> Exact (±${acc}m)`;
+                btn.classList.replace('text-blue-600', 'text-green-600');
+                btn.classList.replace('bg-blue-50', 'bg-green-50');
+            } catch (error) {
+                alert("⚠️ Please enable High-Accuracy Location / GPS in your phone settings.");
+            } finally {
+                setTimeout(() => {
+                    btn.innerHTML = origBtnHtml;
+                    btn.classList.replace('text-green-600', 'text-blue-600');
+                    btn.classList.replace('bg-green-50', 'bg-blue-50');
+                    btn.disabled = false;
+                }, 2500);
+            }
         }
 
      // ✨ NAYA: Store Logo Upload (Without Firebase Storage, Using Base64) ✨
@@ -2531,105 +2745,267 @@ async function uploadStoreLogo(event) {
         }
 
         let mapInstance = null;
+        let currentTileLayer = null;
+        let currentMapStyle = 'road';
+        let userLiveDotMarker = null;
+        let userAccuracyCircle = null;
         let currentTargetAddressId = '';
         let currentTargetLatId = '';
         let currentTargetLngId = '';
-        let selectedLat = 28.7041; 
+        let selectedLat = 28.7041;
         let selectedLng = 77.1025;
+        let lastGpsAccuracy = null;
+        let isGeocodingPin = false;
+        let mapSearchTimer = null;
 
-        function openMapPicker(addressId, latId, lngId) {
+        function setMapLayer(style) {
+            currentMapStyle = style;
+            const roadBtn = document.getElementById('map-style-road');
+            const satBtn = document.getElementById('map-style-sat');
+            if (roadBtn && satBtn) {
+                if (style === 'road') {
+                    roadBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition';
+                    satBtn.className = 'px-2.5 py-1 rounded-lg text-gray-500 transition';
+                } else {
+                    satBtn.className = 'px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition';
+                    roadBtn.className = 'px-2.5 py-1 rounded-lg text-gray-500 transition';
+                }
+            }
+            if (mapInstance) {
+                if (currentTileLayer) mapInstance.removeLayer(currentTileLayer);
+                const layerCode = style === 'satellite' ? 'y' : 'm';
+                currentTileLayer = L.tileLayer(`https://mt1.google.com/vt/lyrs=${layerCode}&x={x}&y={y}&z={z}`, {
+                    maxZoom: 21,
+                    attribution: '© Google Maps'
+                }).addTo(mapInstance);
+            }
+        }
+
+        function updateLiveGpsOverlay(lat, lng, accuracyMeters) {
+            if (!mapInstance) return;
+            if (userLiveDotMarker) mapInstance.removeLayer(userLiveDotMarker);
+            if (userAccuracyCircle) mapInstance.removeLayer(userAccuracyCircle);
+
+            if (accuracyMeters && accuracyMeters > 0) {
+                userAccuracyCircle = L.circle([lat, lng], {
+                    radius: Math.min(accuracyMeters, 150),
+                    color: '#2563EB',
+                    fillColor: '#3B82F6',
+                    fillOpacity: 0.14,
+                    weight: 1.5
+                }).addTo(mapInstance);
+            }
+
+            userLiveDotMarker = L.circleMarker([lat, lng], {
+                radius: 7,
+                color: '#FFFFFF',
+                weight: 2.5,
+                fillColor: '#2563EB',
+                fillOpacity: 1
+            }).addTo(mapInstance);
+        }
+
+        async function openMapPicker(addressId, latId, lngId) {
             currentTargetAddressId = addressId;
             currentTargetLatId = latId;
             currentTargetLngId = lngId;
 
+            const prefix = addressId.split('-')[0];
+            const houseInp = document.getElementById(prefix + '-house-detail');
+            const mapHouseInp = document.getElementById('map-house-input');
+            if (mapHouseInp) mapHouseInp.value = houseInp ? houseInp.value : '';
+
+            clearMapSearch();
+
             const modal = document.getElementById('map-picker-modal');
             modal.classList.remove('hidden');
             setTimeout(() => modal.classList.remove('opacity-0'), 10);
-            
+
+            const areaTitle = document.getElementById('map-area-title');
             const preview = document.getElementById('map-address-preview');
-            preview.innerHTML = `<i class="fas fa-circle-notch fa-spin text-purple-500 mr-1"></i> Getting your live location...`;
+            if (areaTitle) areaTitle.innerText = 'Locking exact GPS...';
+            if (preview) preview.innerText = 'Finding your street & building...';
 
             const existingLat = document.getElementById(latId) ? parseFloat(document.getElementById(latId).value) : null;
             const existingLng = document.getElementById(lngId) ? parseFloat(document.getElementById(lngId).value) : null;
 
-            if (existingLat && existingLng && !isNaN(existingLat)) {
+            if (existingLat && existingLng && !isNaN(existingLat) && !isNaN(existingLng)) {
                 selectedLat = existingLat;
                 selectedLng = existingLng;
                 initOrUpdateMap();
             } else {
-                if (navigator.geolocation) {
-                    navigator.geolocation.getCurrentPosition(
-                        (pos) => {
-                            selectedLat = pos.coords.latitude;
-                            selectedLng = pos.coords.longitude;
-                            initOrUpdateMap();
-                        },
-                        (err) => { initOrUpdateMap(); }, 
-                        { enableHighAccuracy: true, timeout: 5000 }
-                    );
-                } else {
-                    initOrUpdateMap();
+                initOrUpdateMap();
+                try {
+                    const pos = await getBestAccuratePosition(2600, 14);
+                    selectedLat = Number(pos.coords.latitude.toFixed(7));
+                    selectedLng = Number(pos.coords.longitude.toFixed(7));
+                    lastGpsAccuracy = Math.round(pos.coords.accuracy || 0);
+                    if (mapInstance) {
+                        mapInstance.setView([selectedLat, selectedLng], 19);
+                        updateLiveGpsOverlay(selectedLat, selectedLng, lastGpsAccuracy);
+                        updateMapAccuracyBadge(lastGpsAccuracy);
+                    }
+                } catch (err) {
+                    // Keep default map center if GPS permission denied
                 }
+            }
+        }
+
+        function updateMapAccuracyBadge(acc) {
+            const badge = document.getElementById('map-accuracy-badge');
+            if (!badge) return;
+            if (acc && acc > 0) {
+                badge.innerText = `GPS ±${acc}m`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
             }
         }
 
         function initOrUpdateMap() {
             if (!mapInstance) {
-                mapInstance = L.map('map-container', { zoomControl: false }).setView([selectedLat, selectedLng], 18);
-                
-                L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { 
-                    maxZoom: 20,
-                    attribution: '© Google Maps'
-                }).addTo(mapInstance);
-                
+                mapInstance = L.map('map-container', {
+                    zoomControl: false,
+                    attributionControl: false
+                }).setView([selectedLat, selectedLng], 19);
+
+                setMapLayer(currentMapStyle);
+
+                mapInstance.on('movestart', function() {
+                    const tip = document.getElementById('pin-tooltip-bubble');
+                    const head = document.getElementById('pin-marker-head');
+                    if (tip) tip.innerText = 'Move map to adjust pin';
+                    if (head) head.style.transform = 'translateY(-6px) scale(1.06)';
+                });
+
                 mapInstance.on('moveend', async function() {
+                    const tip = document.getElementById('pin-tooltip-bubble');
+                    const head = document.getElementById('pin-marker-head');
+                    if (tip) tip.innerText = 'Order will be delivered here';
+                    if (head) head.style.transform = 'translateY(0) scale(1)';
+
                     const center = mapInstance.getCenter();
-                    selectedLat = center.lat;
-                    selectedLng = center.lng;
-                    
+                    selectedLat = Number(center.lat.toFixed(7));
+                    selectedLng = Number(center.lng.toFixed(7));
+
+                    const areaTitle = document.getElementById('map-area-title');
                     const preview = document.getElementById('map-address-preview');
-                    preview.innerHTML = `<i class="fas fa-circle-notch fa-spin text-purple-500 mr-1"></i> Fetching exact address...`;
-                    
-                    try {
-                        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${selectedLat}&lon=${selectedLng}`);
-                        const data = await res.json();
-                        if (data && data.display_name) {
-                            preview.innerHTML = `<i class="fas fa-location-dot text-purple-500 mr-1"></i> ${data.display_name}`;
-                        } else {
-                            preview.innerHTML = `<i class="fas fa-check text-green-500 mr-1"></i> Location Selected`;
-                        }
-                    } catch(e) {
-                        preview.innerHTML = `<i class="fas fa-check text-green-500 mr-1"></i> Location Pinned`;
-                    }
+                    if (areaTitle) areaTitle.innerText = 'Fetching address...';
+                    if (preview) preview.innerText = 'Getting exact street & building details...';
+
+                    isGeocodingPin = true;
+                    const geo = await reverseGeocodePrecise(selectedLat, selectedLng);
+                    isGeocodingPin = false;
+
+                    if (areaTitle) areaTitle.innerText = geo.title;
+                    if (preview) preview.innerText = geo.fullAddress;
                 });
             } else {
-                mapInstance.setView([selectedLat, selectedLng], 18);
+                mapInstance.setView([selectedLat, selectedLng], 19);
             }
-            
-            setTimeout(() => { mapInstance.invalidateSize(); mapInstance.fire('moveend'); }, 300);
+
+            setTimeout(() => {
+                mapInstance.invalidateSize();
+                mapInstance.fire('moveend');
+            }, 250);
         }
 
-        function goToLiveLocation() {
+        async function goToLiveLocation() {
             const btn = document.getElementById('live-gps-btn');
-            btn.innerHTML = `<i class="fas fa-circle-notch fa-spin text-xl"></i>`;
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        selectedLat = pos.coords.latitude;
-                        selectedLng = pos.coords.longitude;
-                        if(mapInstance) {
-                            mapInstance.setView([selectedLat, selectedLng], 18);
-                            mapInstance.fire('moveend'); 
-                        }
-                        btn.innerHTML = `<i class="fas fa-crosshairs text-xl"></i>`;
-                    },
-                    (err) => {
-                        alert("⚠️ Please turn on your GPS Location.");
-                        btn.innerHTML = `<i class="fas fa-crosshairs text-xl"></i>`;
-                    },
-                    { enableHighAccuracy: true, timeout: 5000 }
-                );
+            const btnTxt = document.getElementById('live-gps-btn-text');
+            if (btn) btn.disabled = true;
+            if (btnTxt) btnTxt.innerText = 'Locking GPS...';
+
+            try {
+                const pos = await getBestAccuratePosition(2800, 14);
+                selectedLat = Number(pos.coords.latitude.toFixed(7));
+                selectedLng = Number(pos.coords.longitude.toFixed(7));
+                lastGpsAccuracy = Math.round(pos.coords.accuracy || 0);
+
+                if (mapInstance) {
+                    mapInstance.flyTo([selectedLat, selectedLng], 19, { duration: 0.6 });
+                    updateLiveGpsOverlay(selectedLat, selectedLng, lastGpsAccuracy);
+                    updateMapAccuracyBadge(lastGpsAccuracy);
+                }
+            } catch (err) {
+                alert("⚠️ Please turn on High-Accuracy GPS Location in your device.");
+            } finally {
+                if (btn) btn.disabled = false;
+                if (btnTxt) btnTxt.innerText = 'Use Current Location';
             }
+        }
+
+        // Debounced India-biased Place Search inside Map Modal
+        function onMapSearchInput(query) {
+            const clearBtn = document.getElementById('map-search-clear');
+            const resultsBox = document.getElementById('map-search-results');
+            const q = query.trim();
+
+            if (clearBtn) clearBtn.classList.toggle('hidden', q.length === 0);
+            if (mapSearchTimer) clearTimeout(mapSearchTimer);
+
+            if (q.length < 3) {
+                if (resultsBox) resultsBox.classList.add('hidden');
+                return;
+            }
+
+            mapSearchTimer = setTimeout(async () => {
+                if (!resultsBox) return;
+                resultsBox.innerHTML = `<div class="p-3 text-xs text-gray-500 font-semibold"><i class="fas fa-circle-notch fa-spin mr-1.5"></i> Searching places...</div>`;
+                resultsBox.classList.remove('hidden');
+
+                try {
+                    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=in&limit=5&addressdetails=1`;
+                    const res = await fetch(url, { headers: { 'Accept-Language': 'en-IN,en' } });
+                    const items = await res.json();
+
+                    if (!Array.isArray(items) || items.length === 0) {
+                        resultsBox.innerHTML = `<div class="p-3 text-xs text-gray-400 font-semibold">No matching street or landmark found</div>`;
+                        return;
+                    }
+
+                    resultsBox.innerHTML = items.map((item) => {
+                        const title = (item.name || item.display_name.split(',')[0] || '').replace(/'/g, "\'");
+                        const full = (item.display_name || '').replace(/'/g, "\'");
+                        return `
+                        <button type="button" onclick="selectSearchedPlace(${item.lat}, ${item.lon}, '${title}', '${full}')"
+                            class="w-full text-left px-3.5 py-2.5 hover:bg-gray-50 active:bg-gray-100 flex items-start gap-2.5 transition">
+                            <i class="fas fa-map-marker-alt text-purple-600 mt-1 text-xs shrink-0"></i>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-gray-900 truncate">${item.name || item.display_name.split(',')[0]}</p>
+                                <p class="text-[10px] font-medium text-gray-500 line-clamp-1">${item.display_name}</p>
+                            </div>
+                        </button>`;
+                    }).join('');
+                } catch (e) {
+                    resultsBox.classList.add('hidden');
+                }
+            }, 350);
+        }
+
+        function selectSearchedPlace(lat, lng, title, fullAddr) {
+            selectedLat = Number(parseFloat(lat).toFixed(7));
+            selectedLng = Number(parseFloat(lng).toFixed(7));
+            lastGpsAccuracy = null;
+            updateMapAccuracyBadge(null);
+
+            const resultsBox = document.getElementById('map-search-results');
+            const input = document.getElementById('map-search-input');
+            if (resultsBox) resultsBox.classList.add('hidden');
+            if (input) input.value = title;
+
+            if (mapInstance) {
+                mapInstance.flyTo([selectedLat, selectedLng], 19, { duration: 0.6 });
+            }
+        }
+
+        function clearMapSearch() {
+            const input = document.getElementById('map-search-input');
+            const clearBtn = document.getElementById('map-search-clear');
+            const resultsBox = document.getElementById('map-search-results');
+            if (input) input.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (resultsBox) resultsBox.classList.add('hidden');
         }
 
         function closeMapPicker() {
@@ -2638,20 +3014,48 @@ async function uploadStoreLogo(event) {
             setTimeout(() => modal.classList.add('hidden'), 300);
         }
 
-        function confirmMapLocation() {
-            const previewText = document.getElementById('map-address-preview').innerText;
-            
-            if (document.getElementById(currentTargetAddressId)) {
-                if(!previewText.includes('Fetching') && !previewText.includes('Getting')) {
-                    document.getElementById(currentTargetAddressId).value = previewText.replace('📍 ', '').trim(); 
-                } else {
-                    document.getElementById(currentTargetAddressId).value = `Lat: ${selectedLat.toFixed(4)}, Lng: ${selectedLng.toFixed(4)}`;
+        async function confirmMapLocation() {
+            const confirmBtn = document.getElementById('map-confirm-btn');
+            if (isGeocodingPin) {
+                if (confirmBtn) {
+                    confirmBtn.disabled = true;
+                    confirmBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Finalizing Pin...`;
+                }
+                const geo = await reverseGeocodePrecise(selectedLat, selectedLng);
+                document.getElementById('map-area-title').innerText = geo.title;
+                document.getElementById('map-address-preview').innerText = geo.fullAddress;
+                if (confirmBtn) {
+                    confirmBtn.disabled = false;
+                    confirmBtn.innerHTML = `Confirm Location <i class="fas fa-check-circle text-emerald-400"></i>`;
                 }
             }
-            
+
+            const previewText = document.getElementById('map-address-preview').innerText.trim();
+            const mapHouseVal = document.getElementById('map-house-input') ? document.getElementById('map-house-input').value.trim() : '';
+
+            if (document.getElementById(currentTargetAddressId)) {
+                if (previewText && !previewText.includes('Fetching') && !previewText.includes('Getting')) {
+                    document.getElementById(currentTargetAddressId).value = previewText;
+                } else {
+                    document.getElementById(currentTargetAddressId).value = `GPS Pin (${selectedLat.toFixed(6)}, ${selectedLng.toFixed(6)})`;
+                }
+            }
+
+            const prefix = currentTargetAddressId.split('-')[0];
+            const targetHouseInp = document.getElementById(prefix + '-house-detail');
+            if (targetHouseInp && mapHouseVal) {
+                targetHouseInp.value = mapHouseVal;
+            }
+
+            const targetAccBadge = document.getElementById(prefix + '-gps-accuracy');
+            if (targetAccBadge) {
+                targetAccBadge.innerText = lastGpsAccuracy ? `Pinned • ±${lastGpsAccuracy}m` : `Map Pinned`;
+                targetAccBadge.classList.remove('hidden');
+            }
+
             if (document.getElementById(currentTargetLatId)) document.getElementById(currentTargetLatId).value = selectedLat;
             if (document.getElementById(currentTargetLngId)) document.getElementById(currentTargetLngId).value = selectedLng;
-            
+
             closeMapPicker();
         }
 

@@ -20,16 +20,13 @@ if (!firebase.apps.length) {
 }
 const db = firebase.firestore();
 
-// ✨ Notification Handler (Foreground + Lock Screen Alert)
+// ✨ App open (foreground) hone par Notification & Sound CHUP rahega — sirf background / lock screen me bajega
 Notifications.setNotificationHandler({
-  handleNotification: async (notification) => {
-    const isDeliveredAlert = notification?.request?.content?.data?.type === 'QR_DELIVERED';
-    return {
-      shouldShowAlert: true,
-      shouldPlaySound: isDeliveredAlert ? true : false,
-      shouldSetBadge: true,
-    };
-  },
+  handleNotification: async () => ({
+    shouldShowAlert: false,
+    shouldPlaySound: false,
+    shouldSetBadge: true,
+  }),
 });
 
 // 👉 Push Token & Background Sound Setup
@@ -90,15 +87,15 @@ export default function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isCheckingLogin, setIsCheckingLogin] = useState(true);
 
-  const alertedDeliveredIdsRef = useRef(new Set());
   const deliveredMapRef = useRef({});
+  const handledNotifIdsRef = useRef(new Set());
 
   // ✨ Helper: Build Prefilled Seller WhatsApp Message & Open Seller's WhatsApp
-  const sendSellerDeliveredWhatsApp = async (order) => {
+  const sendSellerDeliveredWhatsApp = async (order, shopNameOverride) => {
     if (!order) return;
     const custName = order.customerName || 'Customer';
     const custPhone = String(order.customerPhone || '').replace(/\D/g, '').slice(-10);
-    const shopName = currentShopName || 'Our Store';
+    const shopName = shopNameOverride || currentShopName || 'Our Store';
     const myOrdersLink = 'https://bikripage.github.io/Online/my-orders.html';
 
     const itemsList = (Array.isArray(order.items) && order.items.length > 0)
@@ -148,16 +145,32 @@ export default function App() {
     checkSavedCredentials();
   }, []);
 
-  // ✨ Handle Tap on Lock-Screen / Banner Notification
+  // ✨ Handle Tap on Background / Lock-Screen Notification (Both Minimized & Killed States)
   useEffect(() => {
-    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+    const handleNotificationTap = async (response) => {
+      if (!response) return;
+      const reqId = response?.notification?.request?.identifier;
+      if (reqId && handledNotifIdsRef.current.has(reqId)) return;
+
       const data = response?.notification?.request?.content?.data;
       if (data && data.type === 'QR_DELIVERED' && data.orderId) {
+        if (reqId) handledNotifIdsRef.current.add(reqId);
+        const savedName = currentShopName || (await AsyncStorage.getItem('shopName')) || 'Our Store';
         const orderObj = deliveredMapRef.current[data.orderId] || data.orderPayload;
         if (orderObj) {
-          sendSellerDeliveredWhatsApp(orderObj);
+          sendSellerDeliveredWhatsApp(orderObj, savedName);
         }
       }
+    };
+
+    Notifications.getLastNotificationResponseAsync().then((lastResponse) => {
+      if (lastResponse) {
+        handleNotificationTap(lastResponse);
+      }
+    });
+
+    const responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      handleNotificationTap(response);
     });
 
     return () => responseSub.remove();
@@ -226,7 +239,7 @@ export default function App() {
       setPasswordInput('');
       setOrders([]);
       setDeliveredAlerts([]);
-      alertedDeliveredIdsRef.current.clear();
+      deliveredMapRef.current = {};
     } catch (e) {
       console.log('Logout Error', e);
     }
@@ -259,32 +272,10 @@ export default function App() {
             liveOrders.push(orderObj);
           }
 
-          // ✨ Detect Orders Delivered via QR PIN awaiting Seller WhatsApp Receipt
+          // ✨ In-app green card update only (background push track.html se directly aata hai)
           if (data.status === 'delivered' && data.waDeliveredSent === false) {
             pendingWaDeliveries.push(orderObj);
             deliveredMapRef.current[doc.id] = orderObj;
-
-            if (!alertedDeliveredIdsRef.current.has(doc.id)) {
-              alertedDeliveredIdsRef.current.add(doc.id);
-
-              // Schedule High-Priority Lock-Screen Audio Notification (confirm.mp3)
-              Notifications.scheduleNotificationAsync({
-                content: {
-                  title: `Order Delivered ✅ • ${data.customerName || 'Customer'}`,
-                  body: `PIN verified (#${doc.id.substring(0, 6).toUpperCase()}). Tap to send WhatsApp receipt!`,
-                  sound: 'confirm.mp3',
-                  priority: Notifications.AndroidNotificationPriority.MAX,
-                  data: {
-                    type: 'QR_DELIVERED',
-                    orderId: doc.id,
-                    orderPayload: orderObj,
-                  },
-                },
-                trigger: Platform.OS === 'android'
-                  ? { channelId: 'delivered-orders-v2', seconds: 1 }
-                  : null,
-              }).catch((err) => console.log('Notification schedule error:', err));
-            }
           }
         });
 

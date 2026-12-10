@@ -151,6 +151,25 @@
         .animate-view {
             animation: fadeSlideUp 0.25s var(--ios-spring) forwards;
         }
+        .tpl-card-chip {
+            transition: all 0.25s var(--ios-spring);
+        }
+        .tpl-card-chip:hover {
+            transform: translateY(-1px);
+        }
+        .tpl-card-chip.active {
+            border-color: #0071E3 !important;
+            background-color: rgba(0, 113, 227, 0.06);
+            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.18);
+        }
+        .preset-btn.active {
+            border-color: #0071E3 !important;
+            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2);
+            transform: scale(1.03);
+        }
+        #mini-dc-card-box, #public-card-container, #pub-card-banner, #pub-logo-frame, #qr-poster-preview {
+            transition: all 0.35s var(--ios-spring);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -174,21 +193,37 @@
                     <span class="text-[10px] font-bold text-blue-600">Tap to Switch</span>
                 </div>
                 <div id="preview-theme-switcher" class="grid grid-cols-4 gap-1.5">
-                    <button type="button" data-prev-theme="classic" class="preview-theme-chip active py-2 px-2 rounded-xl bg-[#F5F5F7] text-[#111827] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-gray-200">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#1D1D1F] to-[#0071E3]"></span>
+                    <button type="button" data-prev-theme="classic" class="preview-theme-chip active py-2 px-1.5 rounded-xl bg-[#F8FAFC] text-[#111827] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-gray-200">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#1D1D1F] to-[#0071E3]"></span>
                         <span>Light</span>
                     </button>
-                    <button type="button" data-prev-theme="midnight" class="preview-theme-chip py-2 px-2 rounded-xl bg-[#0F172A] text-white text-[10px] font-extrabold flex flex-col items-center gap-1 border border-slate-700">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8]"></span>
-                        <span>Midnight</span>
+                    <button type="button" data-prev-theme="mono" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAFAFA] text-[#09090B] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-zinc-300">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#09090B] to-[#71717A]"></span>
+                        <span>Mono</span>
                     </button>
-                    <button type="button" data-prev-theme="emerald" class="preview-theme-chip py-2 px-2 rounded-xl bg-[#ECFDF5] text-[#064E3B] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-emerald-200">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#064E3B] to-[#10B981]"></span>
-                        <span>Emerald</span>
+                    <button type="button" data-prev-theme="sand" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF8F5] text-[#292524] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-stone-200">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#57534E] to-[#B45309]"></span>
+                        <span>Sand</span>
                     </button>
-                    <button type="button" data-prev-theme="royal" class="preview-theme-chip py-2 px-2 rounded-xl bg-[#FAF5FF] text-[#4C1D95] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-purple-200">
-                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-[#4C1D95] to-[#EC4899]"></span>
-                        <span>Royal</span>
+                    <button type="button" data-prev-theme="nordic" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F1F5F9] text-[#0F172A] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-slate-200">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#0F172A] to-[#0284C7]"></span>
+                        <span>Nordic</span>
+                    </button>
+                    <button type="button" data-prev-theme="emerald" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F0FDF4] text-[#064E3B] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-emerald-200">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#064E3B] to-[#10B981]"></span>
+                        <span>Sage</span>
+                    </button>
+                    <button type="button" data-prev-theme="midnight" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#0F172A] text-white text-[10px] font-extrabold flex flex-col items-center gap-1 border border-slate-700">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8]"></span>
+                        <span>Obsidian</span>
+                    </button>
+                    <button type="button" data-prev-theme="gold" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#18181B] text-[#FDE68A] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-amber-500/40">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#27272A] to-[#F59E0B]"></span>
+                        <span>Gold</span>
+                    </button>
+                    <button type="button" data-prev-theme="royal" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF5FF] text-[#4C1D95] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-purple-200">
+                        <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#581C87] to-[#EC4899]"></span>
+                        <span>Rose</span>
                     </button>
                 </div>
             </div>
@@ -221,15 +256,18 @@
                 <p id="pub-card-owner" class="text-sm font-semibold text-blue-600 mt-0.5">Owner Name</p>
                 <p id="pub-card-desc" class="text-xs text-gray-500 mt-3 leading-relaxed max-w-xs mx-auto"></p>
 
-                <div id="pub-contact-actions" class="grid grid-cols-2 gap-3 mt-6">
-                    <button type="button" id="btn-download-public-vcf" class="col-span-2 bg-[#1D1D1F] hover:bg-black text-white font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm">
+                <div id="pub-contact-actions" class="grid grid-cols-2 gap-2.5 mt-6">
+                    <button type="button" id="btn-download-public-vcf" class="col-span-full bg-[#1D1D1F] hover:bg-black text-white font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm">
                         <i class="fas fa-address-book text-sky-400"></i> Save Contact (.vcf)
                     </button>
-                    <a id="pub-btn-call" href="#" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 text-sm transition active:scale-95">
-                        <i class="fas fa-phone-alt"></i> Call Now
+                    <a id="pub-btn-call" href="#" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
+                        <i class="fas fa-phone-alt"></i> Call
                     </a>
-                    <a id="pub-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 text-sm transition active:scale-95">
+                    <a id="pub-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
                         <i class="fab fa-whatsapp text-base"></i> WhatsApp
+                    </a>
+                    <a id="pub-btn-email" href="#" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
+                        <i class="fas fa-envelope"></i> Email
                     </a>
                 </div>
 
@@ -513,30 +551,38 @@
 
                                 <div>
                                     <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">Color Presets</label>
-                                    <div id="qr-presets-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                                        <button type="button" data-fg="#1D1D1F" data-bg="#FFFFFF" data-label="Classic" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #1D1D1F 50%, #FFFFFF 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Classic</span>
+                                    <div id="qr-presets-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                                        <button type="button" data-fg="#1D1D1F" data-bg="#FFFFFF" data-label="Minimal Light" class="preset-btn active p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #1D1D1F 50%, #FFFFFF 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Light</span>
                                         </button>
-                                        <button type="button" data-fg="#0071E3" data-bg="#F0F7FF" data-label="Cobalt" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-blue-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #0071E3 50%, #F0F7FF 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Cobalt</span>
+                                        <button type="button" data-fg="#0071E3" data-bg="#F4F8FD" data-label="Nordic Blue" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-blue-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #0071E3 50%, #F4F8FD 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Nordic</span>
                                         </button>
-                                        <button type="button" data-fg="#065F46" data-bg="#ECFDF5" data-label="Emerald" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-emerald-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #065F46 50%, #ECFDF5 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Emerald</span>
+                                        <button type="button" data-fg="#44403C" data-bg="#FAF8F5" data-label="Warm Sand" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-stone-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #44403C 50%, #FAF8F5 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Sand</span>
                                         </button>
-                                        <button type="button" data-fg="#7E22CE" data-bg="#FAF5FF" data-label="Violet" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-purple-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #7E22CE 50%, #FAF5FF 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Violet</span>
+                                        <button type="button" data-fg="#14532D" data-bg="#F2F8F4" data-label="Botanical Sage" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-emerald-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #14532D 50%, #F2F8F4 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Sage</span>
                                         </button>
-                                        <button type="button" data-fg="#BE123C" data-bg="#FFF1F2" data-label="Crimson" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-rose-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #BE123C 50%, #FFF1F2 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Crimson</span>
+                                        <button type="button" data-fg="#334155" data-bg="#F8FAFC" data-label="Slate Mist" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-slate-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #334155 50%, #F8FAFC 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Slate</span>
                                         </button>
-                                        <button type="button" data-fg="#FFFFFF" data-bg="#111827" data-label="Midnight" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-gray-800 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-6 h-6 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FFFFFF 50%, #111827 50%);"></span>
-                                            <span class="text-[10px] font-bold text-gray-700">Midnight</span>
+                                        <button type="button" data-fg="#831843" data-bg="#FDF6F9" data-label="Soft Rose" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-rose-400 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #831843 50%, #FDF6F9 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Rose</span>
+                                        </button>
+                                        <button type="button" data-fg="#FFFFFF" data-bg="#0F172A" data-label="Obsidian Dark" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-gray-800 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FFFFFF 50%, #0F172A 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Obsidian</span>
+                                        </button>
+                                        <button type="button" data-fg="#F59E0B" data-bg="#18181B" data-label="Charcoal Gold" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-amber-500 flex flex-col items-center gap-1 bg-white transition">
+                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #F59E0B 50%, #18181B 50%);"></span>
+                                            <span class="text-[9px] font-bold text-gray-700">Gold</span>
                                         </button>
                                     </div>
                                 </div>
@@ -819,23 +865,74 @@
                     </div>
                 </section>
 
-                <!-- ==================== TAB 3: DIGITAL VISITING CARD (THEME SWITCHED INSIDE PREVIEW) ==================== -->
+                <!-- ==================== TAB 3: DIGITAL VISITING CARD (MINIMALIST TEMPLATES + EMAIL + SAVE QR) ==================== -->
                 <section id="panel-vcard" class="tab-panel hidden animate-view space-y-5">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Digital Visiting Card</h1>
-                            <p class="text-xs sm:text-sm text-gray-500">Fill your details and open <strong>Preview Full Card</strong> to switch aesthetic themes live.</p>
+                            <p class="text-xs sm:text-sm text-gray-500">Pick a smooth minimalist template, enter your details &amp; email, and save your QR.</p>
                         </div>
                         <button type="button" id="btn-preview-card" class="self-start sm:self-auto bg-[#0071E3] hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm active:scale-95 transition">
-                            <i class="fas fa-palette"></i> Preview &amp; Style Card
+                            <i class="fas fa-expand-alt"></i> Full Card Preview
                         </button>
+                    </div>
+
+                    <!-- Edit Mode Indicator Banner -->
+                    <div id="vcard-edit-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
+                        <div class="flex items-center gap-2">
+                            <i class="fas fa-pen-nib text-blue-600"></i>
+                            <span>Editing Saved Visiting Card — changes will update your saved QR &amp; live card.</span>
+                        </div>
+                        <button type="button" id="btn-cancel-vcard-edit" class="px-3 py-1 rounded-lg bg-white text-blue-700 border border-blue-200 hover:bg-blue-100 text-[11px] font-extrabold shrink-0">Cancel Edit</button>
+                    </div>
+
+                    <!-- Smooth Minimalist Template Picker Bar -->
+                    <div class="ios-card rounded-3xl p-4">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Minimalist Card Templates</label>
+                            <span id="editor-active-theme-tag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600">Minimal Light</span>
+                        </div>
+                        <div id="editor-theme-switcher" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                            <button type="button" data-prev-theme="classic" class="tpl-card-chip active p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-gray-200 shadow-inner" style="background: linear-gradient(135deg, #FFFFFF 55%, #0071E3 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Light</span>
+                            </button>
+                            <button type="button" data-prev-theme="mono" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-gray-200 shadow-inner" style="background: linear-gradient(135deg, #FAFAFA 55%, #18181B 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Mono</span>
+                            </button>
+                            <button type="button" data-prev-theme="sand" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-stone-200 shadow-inner" style="background: linear-gradient(135deg, #FAF8F5 55%, #B45309 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Sand</span>
+                            </button>
+                            <button type="button" data-prev-theme="nordic" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-slate-200 shadow-inner" style="background: linear-gradient(135deg, #F1F5F9 55%, #0284C7 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Nordic</span>
+                            </button>
+                            <button type="button" data-prev-theme="emerald" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-emerald-200 shadow-inner" style="background: linear-gradient(135deg, #F0FDF4 55%, #059669 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Sage</span>
+                            </button>
+                            <button type="button" data-prev-theme="midnight" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-slate-700 shadow-inner" style="background: linear-gradient(135deg, #0F172A 55%, #38BDF8 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Obsidian</span>
+                            </button>
+                            <button type="button" data-prev-theme="gold" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-zinc-700 shadow-inner" style="background: linear-gradient(135deg, #18181B 55%, #F59E0B 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Gold</span>
+                            </button>
+                            <button type="button" data-prev-theme="royal" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
+                                <span class="w-7 h-7 rounded-full border border-purple-200 shadow-inner" style="background: linear-gradient(135deg, #FAF5FF 55%, #C026D3 55%);"></span>
+                                <span class="text-[10px] font-extrabold text-gray-800">Rose</span>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                         <form id="digital-card-form" class="lg:col-span-7 ios-card rounded-3xl p-5 space-y-4">
                             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                                 <h2 class="text-sm font-extrabold text-gray-900">Card Profile Details</h2>
-                                <span id="editor-active-theme-tag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600">Theme: Minimal Light</span>
+                                <span class="text-[11px] font-semibold text-gray-400">Auto-updates QR &amp; Preview</span>
                             </div>
 
                             <div class="flex items-center gap-4 pt-1">
@@ -873,6 +970,14 @@
                                     <input type="tel" id="dc-whatsapp" placeholder="Same as phone if blank" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                                 </div>
                                 <div>
+                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Email Address</label>
+                                    <input type="email" id="dc-email" placeholder="e.g. hello@yourbusiness.com" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Website / Portfolio Link</label>
+                                    <input type="url" id="dc-website" placeholder="https://example.com" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                </div>
+                                <div>
                                     <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Instagram Username or Link</label>
                                     <input type="text" id="dc-instagram" placeholder="@username or URL" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                                 </div>
@@ -885,16 +990,12 @@
                                     <input type="text" id="dc-facebook" placeholder="facebook.com/yourpage" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Website / Portfolio Link</label>
-                                    <input type="url" id="dc-website" placeholder="https://example.com" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Google Maps Link (Optional)</label>
+                                    <input type="url" id="dc-maps-url" placeholder="https://maps.google.com/?q=..." class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Address</label>
                                     <input type="text" id="dc-address" placeholder="e.g. Nangloi, West Delhi - 110041" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Google Maps Link (Optional)</label>
-                                    <input type="url" id="dc-maps-url" placeholder="https://maps.google.com/?q=..." class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Short Bio / Tagline</label>
@@ -904,7 +1005,7 @@
 
                             <div class="pt-2">
                                 <button type="submit" id="save-dc-btn" class="w-full bg-[#1D1D1F] hover:bg-black text-white font-bold py-3.5 px-5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
-                                    <i class="fas fa-save text-sky-400"></i> Save Visiting Card
+                                    <i class="fas fa-save text-sky-400"></i> Save Visiting Card &amp; QR
                                 </button>
                             </div>
                         </form>
@@ -929,6 +1030,9 @@
                                     <button type="button" id="btn-copy-card-link" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
                                         <i class="fas fa-link"></i> Copy Card Link
                                     </button>
+                                    <button type="button" id="btn-save-card-qr" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                                        <i class="fas fa-bookmark"></i> Save Visiting Card QR to My Codes
+                                    </button>
                                 </div>
                             </div>
 
@@ -937,7 +1041,7 @@
                                     <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Live Card Mini-Preview</span>
                                     <span id="mini-dc-theme-label" class="text-[10px] text-slate-300 font-bold">Minimal Light</span>
                                 </div>
-                                <div id="mini-dc-card-box" class="bg-white text-gray-900 rounded-2xl p-4 shadow-inner transition-colors">
+                                <div id="mini-dc-card-box" class="bg-white text-gray-900 rounded-2xl p-4 shadow-inner">
                                     <div class="flex items-center gap-3">
                                         <div id="mini-dc-avatar-bg" class="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-base overflow-hidden shrink-0">
                                             <img id="mini-dc-logo" src="" class="w-full h-full object-cover hidden">
@@ -946,13 +1050,14 @@
                                         <div class="min-w-0 flex-1">
                                             <h4 id="mini-dc-shop" class="font-black text-sm truncate">Business Name</h4>
                                             <p id="mini-dc-owner" class="text-xs font-semibold text-blue-600 truncate">Owner Name</p>
+                                            <p id="mini-dc-email" class="text-[10px] opacity-70 truncate hidden"></p>
                                         </div>
                                     </div>
                                     <p id="mini-dc-desc" class="text-[11px] opacity-75 mt-2.5 line-clamp-2">Your business tagline appears here.</p>
                                     <div class="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-gray-200/40 text-center text-[10px] font-bold">
                                         <span class="py-1.5 rounded-lg bg-gray-900 text-white"><i class="fas fa-user-plus mr-1"></i>Save</span>
                                         <span class="py-1.5 rounded-lg bg-emerald-50 text-emerald-700"><i class="fab fa-whatsapp mr-1"></i>Chat</span>
-                                        <span class="py-1.5 rounded-lg bg-pink-50 text-pink-700"><i class="fab fa-instagram mr-1"></i>Insta</span>
+                                        <span id="mini-dc-third-pill" class="py-1.5 rounded-lg bg-amber-50 text-amber-800"><i class="fas fa-envelope mr-1"></i>Email</span>
                                     </div>
                                 </div>
                             </div>
@@ -1186,67 +1291,131 @@
         var cardThemes = {
             classic: {
                 label: "Minimal Light",
-                screenBg: "from-[#EEF2FF] via-[#F5F5F7] to-[#FFFFFF]",
+                screenBg: "from-[#F8FAFC] via-[#F5F5F7] to-[#FFFFFF]",
                 cardBg: "#FFFFFF",
                 cardText: "#111827",
                 subText: "#6B7280",
-                accentText: "#2563EB",
-                bannerGrad: "from-[#1D1D1F] via-[#2B2D42] to-[#0071E3]",
-                bannerHeight: "h-32",
+                accentText: "#0071E3",
+                bannerGrad: "from-[#1D1D1F] via-[#2C2C2E] to-[#0071E3]",
+                bannerHeight: "h-28",
                 logoShape: "rounded-[1.75rem]",
                 logoInnerShape: "rounded-[1.4rem]",
                 primaryBtn: "bg-[#1D1D1F] hover:bg-black text-white rounded-2xl",
                 linkBg: "#F7F7F9",
-                linkBorder: "rgba(229,231,235,0.7)",
+                linkBorder: "rgba(229,231,235,0.85)",
                 linkRadius: "rounded-2xl"
             },
-            midnight: {
-                label: "Midnight Dark",
-                screenBg: "from-[#020617] via-[#0B1120] to-[#172554]",
-                cardBg: "#0B1120",
-                cardText: "#F8FAFC",
-                subText: "#94A3B8",
-                accentText: "#38BDF8",
-                bannerGrad: "from-[#0369A1] via-[#1E40AF] to-[#312E81]",
+            mono: {
+                label: "Monochrome Ink",
+                screenBg: "from-[#F4F4F5] via-[#FAFAFA] to-[#FFFFFF]",
+                cardBg: "#FFFFFF",
+                cardText: "#09090B",
+                subText: "#52525B",
+                accentText: "#18181B",
+                bannerGrad: "from-[#09090B] via-[#27272A] to-[#3F3F46]",
+                bannerHeight: "h-24",
+                logoShape: "rounded-2xl",
+                logoInnerShape: "rounded-xl",
+                primaryBtn: "bg-[#09090B] hover:bg-zinc-800 text-white rounded-xl",
+                linkBg: "#FAFAFA",
+                linkBorder: "rgba(24,24,27,0.14)",
+                linkRadius: "rounded-xl"
+            },
+            sand: {
+                label: "Warm Sand",
+                screenBg: "from-[#F5F0E6] via-[#FAF8F5] to-[#FFFFFF]",
+                cardBg: "#FFFDF9",
+                cardText: "#292524",
+                subText: "#78716C",
+                accentText: "#B45309",
+                bannerGrad: "from-[#44403C] via-[#78350F] to-[#B45309]",
+                bannerHeight: "h-28",
+                logoShape: "rounded-[1.75rem]",
+                logoInnerShape: "rounded-[1.4rem]",
+                primaryBtn: "bg-[#292524] hover:bg-[#1C1917] text-[#FAF8F5] rounded-2xl",
+                linkBg: "#F7F3EB",
+                linkBorder: "rgba(180,83,9,0.18)",
+                linkRadius: "rounded-2xl"
+            },
+            nordic: {
+                label: "Nordic Frost",
+                screenBg: "from-[#E2E8F0] via-[#F1F5F9] to-[#FFFFFF]",
+                cardBg: "#FFFFFF",
+                cardText: "#0F172A",
+                subText: "#475569",
+                accentText: "#0284C7",
+                bannerGrad: "from-[#0F172A] via-[#1E3A5F] to-[#0284C7]",
                 bannerHeight: "h-28",
                 logoShape: "rounded-full",
                 logoInnerShape: "rounded-full",
-                primaryBtn: "bg-gradient-to-r from-sky-400 to-blue-600 text-slate-950 rounded-full",
-                linkBg: "#111C33",
-                linkBorder: "rgba(56,189,248,0.22)",
-                linkRadius: "rounded-full"
+                primaryBtn: "bg-[#0F172A] hover:bg-slate-800 text-white rounded-full",
+                linkBg: "#F8FAFC",
+                linkBorder: "rgba(148,163,184,0.3)",
+                linkRadius: "rounded-2xl"
             },
             emerald: {
-                label: "Emerald Pro",
-                screenBg: "from-[#D1FAE5] via-[#ECFDF5] to-[#FFFFFF]",
+                label: "Sage Studio",
+                screenBg: "from-[#DCFCE7] via-[#F0FDF4] to-[#FFFFFF]",
                 cardBg: "#FFFFFF",
                 cardText: "#064E3B",
                 subText: "#4B5563",
                 accentText: "#059669",
                 bannerGrad: "from-[#064E3B] via-[#047857] to-[#10B981]",
-                bannerHeight: "h-36",
-                logoShape: "rounded-3xl rotate-3",
+                bannerHeight: "h-28",
+                logoShape: "rounded-3xl",
                 logoInnerShape: "rounded-2xl",
-                primaryBtn: "bg-[#059669] hover:bg-[#047857] text-white rounded-xl",
-                linkBg: "#ECFDF5",
-                linkBorder: "rgba(16,185,129,0.25)",
-                linkRadius: "rounded-xl"
+                primaryBtn: "bg-[#065F46] hover:bg-[#064E3B] text-white rounded-2xl",
+                linkBg: "#F0FDF4",
+                linkBorder: "rgba(16,185,129,0.24)",
+                linkRadius: "rounded-2xl"
+            },
+            midnight: {
+                label: "Obsidian Dark",
+                screenBg: "from-[#020617] via-[#0B1120] to-[#111827]",
+                cardBg: "#0F172A",
+                cardText: "#F8FAFC",
+                subText: "#94A3B8",
+                accentText: "#38BDF8",
+                bannerGrad: "from-[#0284C7] via-[#1D4ED8] to-[#1E1B4B]",
+                bannerHeight: "h-28",
+                logoShape: "rounded-full",
+                logoInnerShape: "rounded-full",
+                primaryBtn: "bg-gradient-to-r from-sky-400 to-blue-500 text-slate-950 rounded-full",
+                linkBg: "#1E293B",
+                linkBorder: "rgba(56,189,248,0.22)",
+                linkRadius: "rounded-2xl"
+            },
+            gold: {
+                label: "Charcoal Gold",
+                screenBg: "from-[#18181B] via-[#09090B] to-[#27272A]",
+                cardBg: "#141416",
+                cardText: "#FAFAF9",
+                subText: "#A8A29E",
+                accentText: "#F59E0B",
+                bannerGrad: "from-[#1C1917] via-[#451A03] to-[#B45309]",
+                bannerHeight: "h-28",
+                logoShape: "rounded-[1.75rem]",
+                logoInnerShape: "rounded-[1.4rem]",
+                primaryBtn: "bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 rounded-2xl",
+                linkBg: "#1F1F23",
+                linkBorder: "rgba(245,158,11,0.26)",
+                linkRadius: "rounded-2xl"
             },
             royal: {
-                label: "Royal Sunset",
-                screenBg: "from-[#FCE7F3] via-[#F3E8FF] to-[#FFFFFF]",
-                cardBg: "#FFFDFD",
-                cardText: "#2E1065",
+                label: "Soft Rose",
+                screenBg: "from-[#FCE7F3] via-[#FAF5FF] to-[#FFFFFF]",
+                cardBg: "#FFFFFF",
+                cardText: "#3B0764",
                 subText: "#6B7280",
                 accentText: "#C026D3",
-                bannerGrad: "from-[#581C87] via-[#A21CAF] to-[#DB2777]",
-                bannerHeight: "h-32",
-                logoShape: "rounded-[2.25rem]",
-                logoInnerShape: "rounded-[1.85rem]",
-                primaryBtn: "bg-gradient-to-r from-purple-700 via-fuchsia-600 to-pink-600 text-white rounded-2xl",
+                bannerGrad: "from-[#581C87] via-[#9D174D] to-[#DB2777]",
+                bannerHeight: "h-28",
+                logoShape: "rounded-[2rem]",
+                logoInnerShape: "rounded-[1.65rem]",
+                primaryBtn: "bg-gradient-to-r from-purple-700 to-pink-600 text-white rounded-2xl",
                 linkBg: "#FDF4FF",
                 linkBorder: "rgba(217,70,239,0.22)",
-                linkRadius: "rounded-3xl"
+                linkRadius: "rounded-2xl"
             }
         };
 
@@ -1448,7 +1617,8 @@
                 data.description || "",
                 data.theme || "classic",
                 data.youtube || "",
-                data.kind || "vcard"
+                data.kind || "vcard",
+                data.email || ""
             ];
             return toBase64Url(JSON.stringify(mini));
         }
@@ -1470,6 +1640,7 @@
                     theme: parsed[10] || "classic",
                     youtube: parsed[11] || "",
                     kind: parsed[12] || "vcard",
+                    email: parsed[13] || "",
                     logo: ""
                 };
             }
@@ -2339,14 +2510,37 @@
         }
 
         // -------------------- DIGITAL VISITING CARD & MULTI-LINK HUB --------------------
+        function setVCardEditMode(recordId) {
+            editingSavedRecordId = recordId || "";
+            var banner = document.getElementById("vcard-edit-banner");
+            var saveFormBtn = document.getElementById("save-dc-btn");
+            var saveQrCardBtn = document.getElementById("btn-save-card-qr");
+
+            if (editingSavedRecordId) {
+                if (banner) {
+                    banner.classList.remove("hidden");
+                    banner.classList.add("flex");
+                }
+                if (saveFormBtn) saveFormBtn.innerHTML = '<i class="fas fa-check-circle text-emerald-400"></i> Update Visiting Card &amp; QR';
+                if (saveQrCardBtn) saveQrCardBtn.innerHTML = '<i class="fas fa-check-circle"></i> Update Saved Card QR';
+            } else {
+                if (banner) {
+                    banner.classList.add("hidden");
+                    banner.classList.remove("flex");
+                }
+                if (saveFormBtn) saveFormBtn.innerHTML = '<i class="fas fa-save text-sky-400"></i> Save Visiting Card &amp; QR';
+                if (saveQrCardBtn) saveQrCardBtn.innerHTML = '<i class="fas fa-bookmark"></i> Save Visiting Card QR to My Codes';
+            }
+        }
+
         function applyCardThemeSelection(themeKey, persistToStorage) {
             currentCardTheme = cardThemes[themeKey] ? themeKey : "classic";
             var th = cardThemes[currentCardTheme];
 
             var tagEl = document.getElementById("editor-active-theme-tag");
-            if (tagEl) tagEl.textContent = "Theme: " + th.label;
+            if (tagEl) tagEl.textContent = th.label;
 
-            document.querySelectorAll(".preview-theme-chip").forEach(function (chip) {
+            document.querySelectorAll(".preview-theme-chip, .tpl-card-chip").forEach(function (chip) {
                 chip.classList.toggle("active", chip.getAttribute("data-prev-theme") === currentCardTheme);
             });
 
@@ -2365,14 +2559,12 @@
             }
         }
 
-        function loadDigitalCard() {
-            var saved = null;
-            try { saved = JSON.parse(localStorage.getItem(STORAGE_CARD_KEY)); } catch (e) {}
-
+        function populateDigitalCardForm(saved) {
             document.getElementById("dc-shop-name").value = (saved && saved.shopName) || "My Business";
             document.getElementById("dc-owner-name").value = (saved && saved.ownerName) || "Owner";
             document.getElementById("dc-phone").value = (saved && saved.phone) || "";
             document.getElementById("dc-whatsapp").value = (saved && saved.whatsapp) || "";
+            document.getElementById("dc-email").value = (saved && saved.email) || "";
             document.getElementById("dc-instagram").value = (saved && saved.instagram) || "";
             document.getElementById("dc-youtube").value = (saved && saved.youtube) || "";
             document.getElementById("dc-facebook").value = (saved && saved.facebook) || "";
@@ -2384,11 +2576,18 @@
             applyCardThemeSelection((saved && saved.theme) || "classic", false);
         }
 
+        function loadDigitalCard() {
+            var saved = null;
+            try { saved = JSON.parse(localStorage.getItem(STORAGE_CARD_KEY)); } catch (e) {}
+            populateDigitalCardForm(saved);
+        }
+
         function getDigitalCardObject(includeLogo) {
             var shopName = document.getElementById("dc-shop-name").value.trim() || "My Business";
             var ownerName = document.getElementById("dc-owner-name").value.trim() || "Owner";
             var phone = document.getElementById("dc-phone").value.trim();
             var whatsapp = document.getElementById("dc-whatsapp").value.trim() || phone;
+            var email = document.getElementById("dc-email").value.trim();
             var instagram = document.getElementById("dc-instagram").value.trim();
             var youtube = document.getElementById("dc-youtube").value.trim();
             var facebook = document.getElementById("dc-facebook").value.trim();
@@ -2402,6 +2601,7 @@
                 ownerName: ownerName,
                 phone: phone,
                 whatsapp: whatsapp,
+                email: email,
                 instagram: instagram,
                 youtube: youtube,
                 facebook: facebook,
@@ -2438,7 +2638,29 @@
             var miniOwner = document.getElementById("mini-dc-owner");
             miniOwner.textContent = data.ownerName;
             miniOwner.style.color = th.accentText;
+
+            var miniEmailEl = document.getElementById("mini-dc-email");
+            if (miniEmailEl) {
+                if (data.email) {
+                    miniEmailEl.textContent = data.email;
+                    miniEmailEl.classList.remove("hidden");
+                } else {
+                    miniEmailEl.classList.add("hidden");
+                }
+            }
+
             document.getElementById("mini-dc-desc").textContent = data.description || "Your business tagline appears here.";
+
+            var thirdPill = document.getElementById("mini-dc-third-pill");
+            if (thirdPill) {
+                if (data.email) {
+                    thirdPill.className = "py-1.5 rounded-lg bg-amber-50 text-amber-800";
+                    thirdPill.innerHTML = '<i class="fas fa-envelope mr-1"></i>Email';
+                } else {
+                    thirdPill.className = "py-1.5 rounded-lg bg-pink-50 text-pink-700";
+                    thirdPill.innerHTML = '<i class="fab fa-instagram mr-1"></i>Insta';
+                }
+            }
 
             var logoPreview = document.getElementById("dc-logo-preview");
             var logoInit = document.getElementById("dc-logo-initials");
@@ -2479,6 +2701,7 @@
                     ownerName: data.ownerName,
                     phone: data.phone,
                     whatsapp: data.whatsapp,
+                    email: data.email || "",
                     instagram: data.instagram,
                     youtube: data.youtube || "",
                     facebook: data.facebook,
@@ -2493,15 +2716,74 @@
             } catch (err) {}
         }
 
+        async function upsertVisitingCardInSavedCodes(data, createIfMissing) {
+            var shareUrl = buildDigitalCardShareUrl();
+            var th = cardThemes[data.theme] || cardThemes.classic;
+            var subParts = [data.ownerName];
+            if (data.email) subParts.push(data.email);
+            else if (data.phone) subParts.push(data.phone);
+            subParts.push(th.label);
+
+            var cardPayloadObj = {
+                kind: "qr",
+                type: "digital_card",
+                cardDeviceId: DEVICE_ID,
+                title: data.shopName,
+                caption: subParts.filter(Boolean).join(" • "),
+                payload: shareUrl,
+                cardData: data,
+                fg: "#1D1D1F",
+                bg: "#FFFFFF"
+            };
+
+            var list = getSavedQrList();
+            var targetIdx = -1;
+
+            if (editingSavedRecordId) {
+                targetIdx = list.findIndex(function (x) { return x.id === editingSavedRecordId; });
+            }
+            if (targetIdx === -1) {
+                targetIdx = list.findIndex(function (x) {
+                    return x.type === "digital_card" && (x.cardDeviceId === DEVICE_ID || x.payload === shareUrl);
+                });
+            }
+
+            if (targetIdx !== -1) {
+                list[targetIdx] = Object.assign({}, list[targetIdx], cardPayloadObj, {
+                    updatedAt: new Date().toISOString()
+                });
+                setSavedQrList(list);
+                if (firebaseReady && db) {
+                    try {
+                        await db.collection("qr_studio_items").doc(list[targetIdx].id).set(list[targetIdx], { merge: true });
+                    } catch (e) {}
+                }
+                renderSavedQrCodes();
+                return "updated";
+            } else if (createIfMissing) {
+                await saveQrRecord(cardPayloadObj, true);
+                renderSavedQrCodes();
+                return "created";
+            }
+            return "none";
+        }
+
         async function saveDigitalCardProfile(e) {
-            e.preventDefault();
+            if (e && e.preventDefault) e.preventDefault();
             var data = getDigitalCardObject(true);
             localStorage.setItem(STORAGE_CARD_KEY, JSON.stringify(data));
             await syncDigitalCardToFirebase(data);
 
+            var resState = await upsertVisitingCardInSavedCodes(data, true);
+            setVCardEditMode("");
             renderDigitalCardQr();
-            logActivity("Saved Digital Card", "Updated visiting card (" + (cardThemes[data.theme] || cardThemes.classic).label + ")");
-            showToast("Digital Visiting Card saved!");
+
+            var labelName = (cardThemes[data.theme] || cardThemes.classic).label;
+            logActivity(
+                resState === "updated" ? "Updated Visiting Card" : "Saved Visiting Card",
+                data.shopName + " (" + labelName + ") saved to My Codes"
+            );
+            showToast(resState === "updated" ? "Visiting Card & QR updated!" : "Visiting Card & QR saved to My Codes!");
         }
 
         function openPublicCardView(data, fromEditorPreview) {
@@ -2551,7 +2833,7 @@
             descEl.style.color = th.subText;
 
             var vcfBtn = document.getElementById("btn-download-public-vcf");
-            vcfBtn.className = "col-span-2 " + th.primaryBtn + " font-bold py-3.5 px-4 shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm";
+            vcfBtn.className = "col-span-full " + th.primaryBtn + " font-bold py-3.5 px-4 shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm";
 
             var logoImg = document.getElementById("pub-card-logo");
             var logoInit = document.getElementById("pub-card-initials");
@@ -2566,14 +2848,19 @@
 
             var cleanPhone = (data.phone || "").replace(/\D/g, "");
             var cleanWa = (data.whatsapp || "").replace(/\D/g, "");
+            var cleanEmail = (data.email || "").trim();
             var contactActionsEl = document.getElementById("pub-contact-actions");
+
+            var activeActionCount = (cleanPhone ? 1 : 0) + (cleanWa ? 1 : 0) + (cleanEmail ? 1 : 0);
+            contactActionsEl.className = (activeActionCount === 3 ? "grid grid-cols-3 gap-2 mt-6" : "grid grid-cols-2 gap-2.5 mt-6");
 
             vcfBtn.classList.remove("hidden");
             contactActionsEl.classList.remove("hidden");
+
             var callBtn2 = document.getElementById("pub-btn-call");
             if (cleanPhone) {
                 callBtn2.href = "tel:" + (cleanPhone.length === 10 ? "+91" + cleanPhone : "+" + cleanPhone);
-                callBtn2.className = "bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-4 " + th.linkRadius + " flex items-center justify-center gap-2 text-sm transition active:scale-95";
+                callBtn2.className = "bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-2.5 " + th.linkRadius + " flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95" + (activeActionCount === 1 ? " col-span-2" : "");
                 callBtn2.classList.remove("hidden");
             } else {
                 callBtn2.classList.add("hidden");
@@ -2583,15 +2870,29 @@
             if (cleanWa) {
                 var waNum2 = cleanWa.length === 10 ? "91" + cleanWa : cleanWa;
                 waBtn2.href = "https://wa.me/" + waNum2 + "?text=" + encodeURIComponent("Hi " + (data.shopName || "") + ", I scanned your Digital Visiting Card!");
-                waBtn2.className = "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-4 " + th.linkRadius + " flex items-center justify-center gap-2 text-sm transition active:scale-95";
-                waBtn2.classList.remove("hidden", "col-span-2");
+                waBtn2.className = "bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-2.5 " + th.linkRadius + " flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95" + (activeActionCount === 1 ? " col-span-2" : "");
+                waBtn2.classList.remove("hidden");
             } else {
                 waBtn2.classList.add("hidden");
+            }
+
+            var emailBtn2 = document.getElementById("pub-btn-email");
+            if (emailBtn2) {
+                if (cleanEmail) {
+                    emailBtn2.href = "mailto:" + encodeURIComponent(cleanEmail) + "?subject=" + encodeURIComponent("Inquiry via Digital Visiting Card");
+                    emailBtn2.className = "bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold py-3 px-2.5 " + th.linkRadius + " flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95" + (activeActionCount === 1 ? " col-span-2" : "");
+                    emailBtn2.classList.remove("hidden");
+                } else {
+                    emailBtn2.classList.add("hidden");
+                }
             }
 
             var linksContainer = document.getElementById("pub-links-list");
             var links = [];
 
+            if (cleanEmail) {
+                links.push({ label: "Send an Email", sub: cleanEmail, href: "mailto:" + cleanEmail, icon: "fas fa-envelope", color: "text-amber-600 bg-amber-50" });
+            }
             if (data.instagram) {
                 var igUrl = /^https?:\/\//i.test(data.instagram) ? data.instagram : "https://instagram.com/" + data.instagram.replace(/^@/, "");
                 links.push({ label: "Follow on Instagram", sub: data.instagram, href: igUrl, icon: "fab fa-instagram", color: "text-pink-600 bg-pink-50" });
@@ -2663,6 +2964,7 @@
                 "ORG:" + d.shopName
             ];
             if (formattedPhone) vcfLines.push("TEL;TYPE=CELL,VOICE:" + formattedPhone);
+            if (d.email) vcfLines.push("EMAIL;TYPE=INTERNET,WORK:" + d.email);
             if (d.website) vcfLines.push("URL:" + d.website);
             if (d.address) vcfLines.push("ADR;TYPE=WORK:;;" + d.address + ";;;;");
             if (d.description) vcfLines.push("NOTE:" + d.description);
@@ -3799,11 +4101,14 @@
 
             grid.innerHTML = filtered.map(function (item) {
                 var isBarcode = item.kind === "barcode";
+                var isVCard = item.type === "digital_card";
+                var badgeCls = isBarcode ? "bg-emerald-50 text-emerald-700" : (isVCard ? "bg-purple-50 text-purple-700" : "bg-blue-50 text-blue-600");
+                var badgeLabel = isVCard ? "Visiting Card" : item.type;
                 var canvasDims = isBarcode ? 'width="220" height="90" class="max-w-full h-auto"' : 'width="150" height="150"';
                 return '<div class="ios-card rounded-3xl p-4 flex flex-col justify-between gap-3">' +
                     '<div class="flex items-start justify-between gap-2">' +
                     '<div class="min-w-0">' +
-                    '<span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ' + (isBarcode ? 'bg-emerald-50 text-emerald-700' : 'bg-blue-50 text-blue-600') + ' mb-1">' + escapeHtml(item.type) + '</span>' +
+                    '<span class="inline-block text-[9px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ' + badgeCls + ' mb-1">' + escapeHtml(badgeLabel) + '</span>' +
                     '<h3 class="text-sm font-extrabold text-gray-900 truncate">' + escapeHtml(item.title) + '</h3>' +
                     '<p class="text-[11px] text-gray-500 truncate">' + escapeHtml(item.caption) + '</p></div>' +
                     '<button type="button" data-del-qr="' + item.id + '" class="w-7 h-7 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 flex items-center justify-center transition" title="Delete"><i class="fas fa-trash-alt text-xs"></i></button></div>' +
@@ -3874,6 +4179,21 @@
                     var id = btn.getAttribute("data-edit-qr");
                     var item = getSavedQrList().find(function (x) { return x.id === id; });
                     if (!item) return;
+
+                    if (item.type === "digital_card") {
+                        switchTab("vcard");
+                        var cardObj = item.cardData || null;
+                        if (!cardObj) {
+                            try { cardObj = JSON.parse(localStorage.getItem(STORAGE_CARD_KEY)); } catch (e) {}
+                        }
+                        if (cardObj) {
+                            populateDigitalCardForm(cardObj);
+                        }
+                        setVCardEditMode(item.id);
+                        showToast("Visiting Card loaded for editing");
+                        return;
+                    }
+
                     editingSavedRecordId = item.id;
 
                     if (item.kind === "barcode") {
@@ -3931,6 +4251,46 @@
                             document.getElementById("fld-fb-url").value = item.payload || "";
                         } else if (targetType === "phone" && document.getElementById("fld-phone")) {
                             document.getElementById("fld-phone").value = (item.payload || "").replace(/^tel:/i, "");
+                        } else if (targetType === "email" && document.getElementById("fld-email-to")) {
+                            var mailRaw = (item.payload || "").replace(/^mailto:/i, "");
+                            var mailParts = mailRaw.split("?");
+                            document.getElementById("fld-email-to").value = decodeURIComponent(mailParts[0] || "");
+                            if (mailParts[1]) {
+                                var mp = new URLSearchParams(mailParts[1]);
+                                if (document.getElementById("fld-email-sub")) document.getElementById("fld-email-sub").value = mp.get("subject") || "";
+                                if (document.getElementById("fld-email-body")) document.getElementById("fld-email-body").value = mp.get("body") || "";
+                            }
+                        } else if (targetType === "whatsapp" && document.getElementById("fld-wa-phone")) {
+                            try {
+                                var wu = new URL(item.payload || "");
+                                document.getElementById("fld-wa-phone").value = wu.pathname.replace(/\D/g, "");
+                                if (document.getElementById("fld-wa-msg")) document.getElementById("fld-wa-msg").value = wu.searchParams.get("text") || "";
+                            } catch (e) {}
+                        } else if (targetType === "wifi" && document.getElementById("fld-wifi-ssid")) {
+                            var ssidM = (item.payload || "").match(/S:([^;]*)/);
+                            var passM = (item.payload || "").match(/P:([^;]*)/);
+                            var encM = (item.payload || "").match(/T:([^;]*)/);
+                            if (ssidM) document.getElementById("fld-wifi-ssid").value = ssidM[1];
+                            if (passM && document.getElementById("fld-wifi-pass")) document.getElementById("fld-wifi-pass").value = passM[1];
+                            if (encM && document.getElementById("fld-wifi-enc")) document.getElementById("fld-wifi-enc").value = encM[1];
+                        } else if (targetType === "vcard" && document.getElementById("fld-vc-name")) {
+                            var vcLines = (item.payload || "").split(/\r?\n/);
+                            vcLines.forEach(function (ln) {
+                                if (ln.indexOf("FN:") === 0) document.getElementById("fld-vc-name").value = ln.slice(3);
+                                else if (ln.indexOf("ORG:") === 0 && document.getElementById("fld-vc-org")) document.getElementById("fld-vc-org").value = ln.slice(4);
+                                else if (ln.indexOf("TEL") === 0 && document.getElementById("fld-vc-phone")) document.getElementById("fld-vc-phone").value = ln.split(":").slice(1).join(":");
+                                else if (ln.indexOf("EMAIL") === 0 && document.getElementById("fld-vc-email")) document.getElementById("fld-vc-email").value = ln.split(":").slice(1).join(":");
+                                else if (ln.indexOf("URL:") === 0 && document.getElementById("fld-vc-url")) document.getElementById("fld-vc-url").value = ln.slice(4);
+                                else if (ln.indexOf("ADR") === 0 && document.getElementById("fld-vc-addr")) document.getElementById("fld-vc-addr").value = ln.split(":").slice(1).join(":").replace(/^;+|;+$/g, "");
+                            });
+                        } else if (targetType === "upi" && document.getElementById("fld-upi-id")) {
+                            try {
+                                var uu = new URL(item.payload || "");
+                                document.getElementById("fld-upi-id").value = uu.searchParams.get("pa") || "";
+                                if (document.getElementById("fld-upi-name")) document.getElementById("fld-upi-name").value = uu.searchParams.get("pn") || "";
+                                if (document.getElementById("fld-upi-amt")) document.getElementById("fld-upi-amt").value = uu.searchParams.get("am") || "";
+                                if (document.getElementById("fld-upi-note")) document.getElementById("fld-upi-note").value = uu.searchParams.get("tn") || "";
+                            } catch (e) {}
                         } else if (targetType === "maps" && document.getElementById("fld-maps-query")) {
                             document.getElementById("fld-maps-query").value = item.payload || "";
                         }
@@ -4114,6 +4474,9 @@
                     galleryDraftImages = [];
                     activeGalleryCloudId = "";
                 }
+                editingSavedRecordId = "";
+                var saveBtnReset = document.getElementById("btn-save-qr");
+                if (saveBtnReset) saveBtnReset.innerHTML = '<i class="fas fa-bookmark"></i> Save to My Codes';
                 selectQrType(currentQrType);
                 document.getElementById("qr-custom-title").value = "";
                 document.getElementById("qr-custom-caption").value = "";
@@ -4123,6 +4486,8 @@
 
             document.querySelectorAll(".preset-btn").forEach(function (btn) {
                 btn.addEventListener("click", function () {
+                    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+                    btn.classList.add("active");
                     document.getElementById("qr-fg-color").value = btn.getAttribute("data-fg");
                     document.getElementById("qr-bg-color").value = btn.getAttribute("data-bg");
                     renderLiveQr();
@@ -4209,10 +4574,16 @@
                     if (idx !== -1) {
                         list[idx] = Object.assign({}, list[idx], recordData, { updatedAt: new Date().toISOString() });
                         setSavedQrList(list);
+                        if (firebaseReady && db) {
+                            try {
+                                await db.collection("qr_studio_items").doc(list[idx].id).set(list[idx], { merge: true });
+                            } catch (e) {}
+                        }
                         editingSavedRecordId = "";
                         var saveBtnEl = document.getElementById("btn-save-qr");
                         if (saveBtnEl) saveBtnEl.innerHTML = '<i class="fas fa-bookmark"></i> Save to My Codes';
                         renderSavedQrCodes();
+                        logActivity("Updated Code", 'Updated "' + list[idx].title + '"');
                         showToast("Saved code updated!");
                         return;
                     }
@@ -4255,7 +4626,7 @@
             document.getElementById("btn-download-bc-png").addEventListener("click", downloadBarcodePng);
             document.getElementById("btn-download-bc-svg").addEventListener("click", downloadBarcodeSvg);
             document.getElementById("btn-print-bc-sheet").addEventListener("click", printBarcodeStickerSheet);
-            document.getElementById("btn-save-bc").addEventListener("click", function () {
+            document.getElementById("btn-save-bc").addEventListener("click", async function () {
                 if (!currentBcValid) {
                     showToast("Fix barcode input before saving", "error");
                     return;
@@ -4263,7 +4634,7 @@
                 var val = document.getElementById("bc-value-input").value.trim();
                 var title = document.getElementById("bc-product-title").value.trim() || (currentBcFormat + " • " + val);
                 var caption = document.getElementById("bc-price-tag").value.trim() || val;
-                saveQrRecord({
+                var bcData = {
                     kind: "barcode",
                     bcFormat: currentBcFormat,
                     type: currentBcFormat,
@@ -4272,7 +4643,29 @@
                     payload: val,
                     fg: document.getElementById("bc-fg-color").value,
                     bg: document.getElementById("bc-bg-color").value
-                });
+                };
+                if (editingSavedRecordId) {
+                    var list = getSavedQrList();
+                    var idx = list.findIndex(function (x) { return x.id === editingSavedRecordId; });
+                    if (idx !== -1) {
+                        list[idx] = Object.assign({}, list[idx], bcData, { updatedAt: new Date().toISOString() });
+                        setSavedQrList(list);
+                        if (firebaseReady && db) {
+                            try {
+                                await db.collection("qr_studio_items").doc(list[idx].id).set(list[idx], { merge: true });
+                            } catch (e) {}
+                        }
+                        editingSavedRecordId = "";
+                        var saveBcBtnEl = document.getElementById("btn-save-bc");
+                        if (saveBcBtnEl) saveBcBtnEl.innerHTML = '<i class="fas fa-bookmark"></i> Save to My Codes';
+                        renderSavedQrCodes();
+                        logActivity("Updated Barcode", 'Updated "' + list[idx].title + '"');
+                        showToast("Saved barcode updated!");
+                        return;
+                    }
+                    editingSavedRecordId = "";
+                }
+                saveQrRecord(bcData);
             });
 
             document.getElementById("btn-bulk-fill-sample").addEventListener("click", function () {
@@ -4309,18 +4702,30 @@
                 showToast(bulkGeneratedItems.length + " barcodes saved to My Codes!");
             });
 
-            // Preview Theme Switcher Events (Inside Preview Screen)
-            document.querySelectorAll(".preview-theme-chip").forEach(function (chip) {
+            // Minimalist Template Switcher Events (Both Editor & Full Preview Screen)
+            document.querySelectorAll(".preview-theme-chip, .tpl-card-chip").forEach(function (chip) {
                 chip.addEventListener("click", function () {
                     var tKey = chip.getAttribute("data-prev-theme");
                     applyCardThemeSelection(tKey, true);
-                    syncDigitalCardToFirebase(getDigitalCardObject(true));
-                    showToast("Applied " + (cardThemes[tKey] ? cardThemes[tKey].label : tKey) + " theme");
+                    var latestCard = getDigitalCardObject(true);
+                    syncDigitalCardToFirebase(latestCard);
+                    upsertVisitingCardInSavedCodes(latestCard, false);
+                    showToast("Applied " + (cardThemes[tKey] ? cardThemes[tKey].label : tKey) + " template");
                 });
             });
 
-            ["dc-shop-name", "dc-owner-name", "dc-phone", "dc-whatsapp", "dc-instagram", "dc-youtube", "dc-facebook", "dc-website", "dc-address", "dc-maps-url", "dc-description"].forEach(function (id) {
+            ["dc-shop-name", "dc-owner-name", "dc-phone", "dc-whatsapp", "dc-email", "dc-instagram", "dc-youtube", "dc-facebook", "dc-website", "dc-address", "dc-maps-url", "dc-description"].forEach(function (id) {
                 document.getElementById(id).addEventListener("input", updateDigitalCardLive);
+            });
+
+            document.getElementById("btn-save-card-qr").addEventListener("click", function () {
+                saveDigitalCardProfile(null);
+            });
+
+            document.getElementById("btn-cancel-vcard-edit").addEventListener("click", function () {
+                setVCardEditMode("");
+                loadDigitalCard();
+                showToast("Edit cancelled");
             });
 
             document.getElementById("dc-logo-input").addEventListener("change", function (e) {

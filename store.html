@@ -459,8 +459,8 @@
                             </button>
                         </div>
                     </div>
-                    <input type="text" id="cart-house-detail" placeholder="House / Flat / Floor / Landmark (e.g. H.No 12, Near Mandir)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-white text-gray-900 text-xs font-semibold transition shadow-sm">
-                    <textarea id="cart-address" readonly onclick="openMapPicker('cart-address', 'cart-lat', 'cart-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for exact GPS location..." rows="2" class="w-full px-3.5 py-2.5 mb-3 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-700 text-xs font-semibold transition resize-none shadow-sm cursor-pointer"></textarea>
+                    <input type="text" id="cart-house-detail" placeholder="House / Flat / Landmark (Optional)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-white text-gray-900 text-xs font-semibold transition shadow-sm">
+                    <textarea id="cart-address" readonly onclick="openMapPicker('cart-address', 'cart-lat', 'cart-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for local area..." rows="2" class="w-full px-3.5 py-2.5 mb-3 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-800 text-xs font-bold transition resize-none shadow-sm cursor-pointer"></textarea>
 
                     <input type="hidden" id="cart-lat">
                     <input type="hidden" id="cart-lng">
@@ -536,8 +536,8 @@
                             </button>
                         </div>
                     </div>
-                    <input type="text" id="order-house-detail" placeholder="House / Flat / Floor / Landmark (e.g. H.No 12, Near Mandir)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-[#F7F7F9] focus:bg-white text-gray-900 text-xs font-semibold transition">
-                    <textarea id="order-address" readonly onclick="openMapPicker('order-address', 'order-lat', 'order-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for exact GPS location..." required rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-700 text-xs font-semibold transition resize-none cursor-pointer"></textarea>
+                    <input type="text" id="order-house-detail" placeholder="House / Flat / Landmark (Optional)" class="w-full px-3.5 py-2.5 mb-2 rounded-xl border border-gray-200 focus:border-purple-500 outline-none bg-[#F7F7F9] focus:bg-white text-gray-900 text-xs font-semibold transition">
+                    <textarea id="order-address" readonly onclick="openMapPicker('order-address', 'order-lat', 'order-lng')" placeholder="Tap 'Pin on Map' or 'Auto' for local area..." required rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 outline-none bg-gray-100 text-gray-800 text-xs font-bold transition resize-none cursor-pointer"></textarea>
 
                     <input type="hidden" id="order-lat">
                     <input type="hidden" id="order-lng">
@@ -580,9 +580,9 @@
         </div>
     </div>
 
-    <!-- ✨ BLINKIT / GOOGLE MAPS STYLE PRECISION MAP PICKER MODAL ✨ -->
+    <!-- ✨ GOOGLE MAPS STYLE LOCAL AREA PICKER MODAL ✨ -->
     <div id="map-picker-modal" class="fixed inset-0 bg-gray-900/95 z-[200] hidden flex flex-col transition-all duration-300 opacity-0">
-        <!-- Top Header + Live Place Search -->
+        <!-- Top Header + Local Area Search -->
         <div class="bg-white px-4 pt-3.5 pb-3 shadow-md z-20 shrink-0 rounded-b-2xl space-y-2.5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -590,22 +590,21 @@
                         <i class="fas fa-arrow-left text-sm"></i>
                     </button>
                     <div>
-                        <h3 class="font-black text-gray-900 text-base leading-none">Select Delivery Location</h3>
-                        <p class="text-[10px] font-semibold text-gray-400 mt-0.5">Move map to pin your exact local area</p>
+                        <h3 class="font-black text-gray-900 text-base leading-none">Select Local Area</h3>
+                        <p class="text-[10px] font-semibold text-gray-400 mt-0.5">Move map to pin your exact colony or area</p>
                     </div>
                 </div>
-                <!-- Map / Satellite Switcher -->
                 <div class="flex items-center bg-gray-100 p-0.5 rounded-xl border border-gray-200 text-[10px] font-extrabold">
                     <button type="button" id="map-style-road" onclick="setMapLayer('road')" class="px-2.5 py-1 rounded-lg bg-white text-gray-900 shadow-sm transition">Map</button>
                     <button type="button" id="map-style-sat" onclick="setMapLayer('satellite')" class="px-2.5 py-1 rounded-lg text-gray-500 transition">Satellite</button>
                 </div>
             </div>
 
-            <!-- Blinkit-style Search Box -->
+            <!-- Search Local Area -->
             <div class="relative">
                 <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                 <input type="text" id="map-search-input" oninput="onMapSearchInput(this.value)" autocomplete="off"
-                    placeholder="Search local area, colony, sector, town..."
+                    placeholder="Search local area, colony, sector, PIN..."
                     class="w-full h-10 pl-9 pr-8 bg-[#F7F7F9] focus:bg-white border border-gray-200 focus:border-gray-900 rounded-xl text-xs font-semibold text-gray-900 outline-none transition">
                 <button type="button" id="map-search-clear" onclick="clearMapSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 w-5 h-5 flex items-center justify-center">
                     <i class="fas fa-times text-xs"></i>
@@ -618,19 +617,18 @@
         <div class="relative flex-1 w-full bg-gray-200 overflow-hidden">
             <div id="map-container" class="absolute inset-0 w-full h-full z-0"></div>
 
-            <!-- Blinkit-Style Precision Center Pin (Tip touches exact center point) -->
+            <!-- Precision Center Pin -->
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-[400] pointer-events-none flex flex-col items-center">
                 <div id="pin-tooltip-bubble" class="mb-1.5 bg-gray-900 text-white px-3 py-1.5 rounded-xl shadow-lg text-[10px] font-extrabold whitespace-nowrap tracking-wide border border-white/15">
-                    Order will be delivered here
+                    Deliver to this area
                 </div>
                 <div id="pin-marker-head" class="transition-transform duration-150 flex flex-col items-center">
                     <div class="w-10 h-10 rounded-full bg-gray-900 border-[3px] border-white shadow-[0_6px_18px_rgba(0,0,0,0.35)] flex items-center justify-center text-emerald-400">
-                        <i class="fas fa-home text-sm"></i>
+                        <i class="fas fa-map-pin text-sm"></i>
                     </div>
                     <div class="w-0.5 h-3.5 bg-gray-900"></div>
                 </div>
             </div>
-            <!-- Exact Center Anchor Dot -->
             <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-[399] pointer-events-none">
                 <span class="block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-500/25"></span>
             </div>
@@ -643,20 +641,18 @@
             </button>
         </div>
 
-        <!-- Bottom Sheet: Pinned Address + House/Landmark + Confirm -->
+        <!-- Bottom Sheet: Crisp Local Area Preview + Confirm -->
         <div class="bg-white p-4 sm:p-5 shadow-[0_-10px_25px_rgba(0,0,0,0.12)] z-20 shrink-0 rounded-t-3xl space-y-3">
-            <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 mt-0.5">
-                        <i class="fas fa-map-pin text-sm"></i>
+            <div class="flex items-start gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fas fa-location-dot text-sm"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <h4 id="map-area-title" class="font-black text-gray-900 text-sm truncate">Finding local area...</h4>
+                        <span id="map-accuracy-badge" class="hidden shrink-0 text-[9px] font-extrabold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full"></span>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2">
-                            <h4 id="map-area-title" class="font-black text-gray-900 text-sm truncate">Locating pin...</h4>
-                            <span id="map-accuracy-badge" class="hidden shrink-0 text-[9px] font-extrabold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full"></span>
-                        </div>
-                        <p id="map-address-preview" class="text-[11px] text-gray-500 font-semibold mt-0.5 line-clamp-2 leading-snug">Fetching exact street &amp; landmark...</p>
-                    </div>
+                    <p id="map-address-preview" class="text-xs text-gray-600 font-bold mt-0.5 line-clamp-2 leading-snug">Detecting colony, city &amp; PIN...</p>
                 </div>
             </div>
 
@@ -2215,7 +2211,7 @@ async function checkoutCartInApp() {
     let custWhatsApp = normalizeCustomerPhone(rawWhatsApp);
     
     if(!custName || !custWhatsApp || custWhatsApp.length < 10) { alert("Please enter your name and valid 10-digit WhatsApp number!"); return; }
-    if(!rawPinnedAddr) { alert("Please pin or auto-fetch your delivery location first!"); return; }
+    if(!rawPinnedAddr) { alert("Please pin or auto-fetch your local area first!"); return; }
 
     let address = (houseDetail && !rawPinnedAddr.toLowerCase().startsWith(houseDetail.toLowerCase()))
         ? `${houseDetail}, ${rawPinnedAddr}`
@@ -2432,7 +2428,7 @@ async function submitOrder(e) {
     const houseDetail = document.getElementById('order-house-detail') ? document.getElementById('order-house-detail').value.trim() : '';
     
     if(!custName || !custWhatsApp || custWhatsApp.length < 10 || !rawPinnedAddr) {
-        alert("Please fill all details and pin/auto-fetch your delivery location!");
+        alert("Please fill all details and pin/auto-fetch your local area!");
         return;
     }
 
@@ -2531,7 +2527,8 @@ async function submitOrder(e) {
         }
 
         // ==========================================
-        // 🎯 RELIABLE HIGH-ACCURACY GPS LOCK (FAST + INDOOR FALLBACK)
+        // 🎯 RELIABLE GPS LOCK + CRISP LOCAL AREA FORMATTER
+        // (Produces short Google-Maps-style area like: "Chander Vihar, Nilothi, New Delhi, 110041")
         // ==========================================
         function getBestAccuratePosition(maxWaitMs = 2400, targetAccuracyMeters = 20) {
             return new Promise((resolve, reject) => {
@@ -2550,7 +2547,6 @@ async function submitOrder(e) {
                     if (bestPos) {
                         resolve(bestPos);
                     } else {
-                        // Fast network/cell fallback if high-accuracy GPS times out indoors
                         navigator.geolocation.getCurrentPosition(
                             (fallbackPos) => resolve(fallbackPos),
                             (err) => reject(err),
@@ -2573,7 +2569,6 @@ async function submitOrder(e) {
                     },
                     (err) => {
                         if (!bestPos && err && err.code === 1) {
-                            // Permission denied
                             clearTimeout(timer);
                             settled = true;
                             if (watchId !== null) navigator.geolocation.clearWatch(watchId);
@@ -2589,40 +2584,47 @@ async function submitOrder(e) {
             });
         }
 
-        // Helper: Strip house numbers, plot numbers, flat numbers so only clean Local Area remains
-        function isHouseOrPlotToken(token) {
+        function isNoiseOrHouseToken(token) {
             if (!token) return true;
             const t = String(token).trim();
             if (!t || t.length < 2) return true;
-            // Pure digits (except 6-digit Indian PIN handled separately)
             if (/^\d+$/.test(t)) return true;
-            // House / Plot / Flat / Shop / Khasra prefixes
+            if (/^india$/i.test(t)) return true;
+            if (/\btehsil\b|\btaluka\b|\bsub-?division\b|\bdivision\b/i.test(t)) return true;
             if (/^(h\.?\s*no\.?|house\s*(no\.?)?|plot\s*(no\.?)?|flat\s*(no\.?)?|shop\s*(no\.?)?|floor|room|khasra|pillar)\b/i.test(t)) return true;
-            // Alphanumeric house/plot codes like 12A, B-45, 102/4, C-12/3
             if (/^[a-zA-Z]?[-\/]?\d+[a-zA-Z]?([-\/]\d+[a-zA-Z]?)*$/.test(t)) return true;
             return false;
         }
 
-        function buildCleanLocalArea(rawCandidates, postcode = '') {
-            const cleaned = [];
-            for (const item of rawCandidates) {
+        // Format into maximum 3 crisp local area levels + 6-digit PIN code
+        function formatShortLocalArea(colony, subArea, city, postcode = '') {
+            const rawList = [colony, subArea, city];
+            const parts = [];
+
+            for (const item of rawList) {
                 if (!item) continue;
-                const val = String(item).trim();
-                if (isHouseOrPlotToken(val)) continue;
-                // Skip country name
-                if (/^india$/i.test(val)) continue;
-                // Avoid duplicate or substring duplicates
+                let val = String(item).trim();
+                if (isNoiseOrHouseToken(val)) continue;
+
+                // Normalize redundant Delhi district names like "West Delhi" / "North West Delhi" to "New Delhi"
+                if (/^(north|south|east|west|central|new|outer|south west|north west|north east|south east)\s+delhi$/i.test(val)) {
+                    val = 'New Delhi';
+                } else if (/^delhi$/i.test(val)) {
+                    val = 'New Delhi';
+                }
+
                 const lower = val.toLowerCase();
-                if (cleaned.some(existing => existing.toLowerCase() === lower)) continue;
-                cleaned.push(val);
+                if (parts.some(p => p.toLowerCase() === lower)) continue;
+                parts.push(val);
+                if (parts.length >= 3) break;
             }
 
             const pin = String(postcode || '').replace(/\D/g, '');
-            const title = cleaned.length >= 2
-                ? `${cleaned[0]}, ${cleaned[1]}`
-                : (cleaned[0] || 'Local Area');
+            const title = parts.length >= 2
+                ? `${parts[0]}, ${parts[1]}`
+                : (parts[0] || 'Local Area');
 
-            const fullParts = [...cleaned];
+            const fullParts = [...parts];
             if (pin && pin.length === 6 && !fullParts.some(p => p.includes(pin))) {
                 fullParts.push(pin);
             }
@@ -2633,96 +2635,57 @@ async function submitOrder(e) {
             };
         }
 
-        // Google-Maps-Style Local Area Reverse Geocoding (BigDataCloud + Photon + Nominatim Zoom 16)
+        // Clean Google-Maps-Style Local Area Reverse Geocoder (Primary Nominatim Zoom 17 + Photon Fallback)
         async function reverseGeocodePrecise(lat, lng) {
-            let candidates = [];
-            let postcode = '';
-
-            // 1. BigDataCloud Client Reverse Geocoder (Zero CORS/Rate-Limit, fast Indian locality hierarchy)
+            // 1. Primary: Nominatim Zoom 17 (Exact Colony / Suburb / City / PIN without house numbers or tehsils)
             try {
-                const bdcRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
-                const bdc = await bdcRes.json();
-                if (bdc) {
-                    if (bdc.postcode) postcode = bdc.postcode;
-                    const adminList = (bdc.localityInfo && Array.isArray(bdc.localityInfo.administrative))
-                        ? [...bdc.localityInfo.administrative].sort((a, b) => (b.adminLevel || 0) - (a.adminLevel || 0))
-                        : [];
-                    const infoList = (bdc.localityInfo && Array.isArray(bdc.localityInfo.informative))
-                        ? bdc.localityInfo.informative
-                        : [];
-
-                    // Pick fine-grained local neighbourhoods/wards/colonies first
-                    infoList.forEach(item => {
-                        if (item && item.name && !/^(asia|india|republic|time zone|utc|postal)/i.test(item.name)) {
-                            candidates.push(item.name);
-                        }
-                    });
-                    if (bdc.locality) candidates.push(bdc.locality);
-                    adminList.forEach(adm => {
-                        if (adm && adm.name && (adm.adminLevel || 0) >= 4) {
-                            candidates.push(adm.name);
-                        }
-                    });
-                    if (bdc.city) candidates.push(bdc.city);
-                    if (bdc.principalSubdivision) candidates.push(bdc.principalSubdivision);
+                const nRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=17&addressdetails=1`, {
+                    headers: { 'Accept-Language': 'en-IN,en' }
+                });
+                const nData = await nRes.json();
+                if (nData && nData.address) {
+                    const a = nData.address;
+                    const colony = a.neighbourhood || a.residential || a.quarter || a.hamlet || a.road || '';
+                    const subArea = a.suburb || a.village || a.town || a.city_district || '';
+                    const city = a.city || a.state_district || a.state || '';
+                    const result = formatShortLocalArea(colony, subArea, city, a.postcode);
+                    if (result.fullAddress && result.fullAddress.length > 4) {
+                        return result;
+                    }
                 }
             } catch (e1) {}
 
-            // 2. Photon Reverse Geocoder (Adds exact Suburb / Locality / Road / District)
+            // 2. Fallback: Photon Reverse Geocoder
             try {
                 const pRes = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&lang=en`);
                 const pData = await pRes.json();
                 if (pData && Array.isArray(pData.features) && pData.features.length > 0) {
                     const props = pData.features[0].properties || {};
-                    if (!postcode && props.postcode) postcode = props.postcode;
-                    const photonParts = [
-                        props.locality,
-                        props.suburb,
-                        props.district,
-                        props.street,
-                        props.city,
-                        props.county,
-                        props.state
-                    ].filter(Boolean);
-                    // Prepend Photon local suburb/locality so most specific local area comes first
-                    candidates = [...photonParts, ...candidates];
+                    const colony = props.locality || props.district || props.street || '';
+                    const subArea = props.suburb || props.county || '';
+                    const city = props.city || props.state || '';
+                    const result = formatShortLocalArea(colony, subArea, city, props.postcode);
+                    if (result.fullAddress && result.fullAddress.length > 4) {
+                        return result;
+                    }
                 }
             } catch (e2) {}
 
-            // 3. Nominatim Zoom 16 (Area/Suburb level — ignores house_number)
-            if (candidates.length < 2) {
-                try {
-                    const nRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=16&addressdetails=1`);
-                    const nData = await nRes.json();
-                    if (nData && nData.address) {
-                        const a = nData.address;
-                        if (!postcode && a.postcode) postcode = a.postcode;
-                        const nomParts = [
-                            a.neighbourhood,
-                            a.suburb,
-                            a.quarter,
-                            a.residential,
-                            a.road,
-                            a.village,
-                            a.town,
-                            a.city_district,
-                            a.city,
-                            a.state_district,
-                            a.state
-                        ].filter(Boolean);
-                        candidates = [...nomParts, ...candidates];
+            // 3. Fallback: BigDataCloud (Only locality, city, postcode — never tehsil lists)
+            try {
+                const bdcRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);
+                const bdc = await bdcRes.json();
+                if (bdc) {
+                    const result = formatShortLocalArea(bdc.locality, '', bdc.city || bdc.principalSubdivision, bdc.postcode);
+                    if (result.fullAddress && result.fullAddress.length > 4) {
+                        return result;
                     }
-                } catch (e3) {}
-            }
-
-            const result = buildCleanLocalArea(candidates, postcode);
-            if (result.fullAddress && result.fullAddress.length > 4) {
-                return result;
-            }
+                }
+            } catch (e3) {}
 
             return {
                 title: 'Pinned Local Area',
-                fullAddress: `GPS Location (${lat.toFixed(5)}, ${lng.toFixed(5)})`
+                fullAddress: `GPS Area (${lat.toFixed(5)}, ${lng.toFixed(5)})`
             };
         }
 
@@ -2926,7 +2889,7 @@ async function uploadStoreLogo(event) {
             const areaTitle = document.getElementById('map-area-title');
             const preview = document.getElementById('map-address-preview');
             if (areaTitle) areaTitle.innerText = 'Finding local area...';
-            if (preview) preview.innerText = 'Detecting your colony, sector & city...';
+            if (preview) preview.innerText = 'Detecting colony, city & PIN...';
 
             const existingLat = document.getElementById(latId) ? parseFloat(document.getElementById(latId).value) : null;
             const existingLng = document.getElementById(lngId) ? parseFloat(document.getElementById(lngId).value) : null;
@@ -2943,7 +2906,7 @@ async function uploadStoreLogo(event) {
                     selectedLng = Number(pos.coords.longitude.toFixed(7));
                     lastGpsAccuracy = Math.round(pos.coords.accuracy || 0);
                     if (mapInstance) {
-                        mapInstance.setView([selectedLat, selectedLng], 18);
+                        mapInstance.setView([selectedLat, selectedLng], 17);
                         updateLiveGpsOverlay(selectedLat, selectedLng, lastGpsAccuracy);
                         updateMapAccuracyBadge(lastGpsAccuracy);
                     }
@@ -2967,7 +2930,7 @@ async function uploadStoreLogo(event) {
                 mapInstance = L.map('map-container', {
                     zoomControl: false,
                     attributionControl: false
-                }).setView([selectedLat, selectedLng], 18);
+                }).setView([selectedLat, selectedLng], 17);
 
                 setMapLayer(currentMapStyle);
 
@@ -2981,7 +2944,7 @@ async function uploadStoreLogo(event) {
                 mapInstance.on('moveend', async function() {
                     const tip = document.getElementById('pin-tooltip-bubble');
                     const head = document.getElementById('pin-marker-head');
-                    if (tip) tip.innerText = 'Order will be delivered here';
+                    if (tip) tip.innerText = 'Deliver to this area';
                     if (head) head.style.transform = 'translateY(0) scale(1)';
 
                     const center = mapInstance.getCenter();
@@ -2991,7 +2954,7 @@ async function uploadStoreLogo(event) {
                     const areaTitle = document.getElementById('map-area-title');
                     const preview = document.getElementById('map-address-preview');
                     if (areaTitle) areaTitle.innerText = 'Fetching local area...';
-                    if (preview) preview.innerText = 'Getting colony, area & PIN code...';
+                    if (preview) preview.innerText = 'Getting colony, city & PIN...';
 
                     isGeocodingPin = true;
                     const geo = await reverseGeocodePrecise(selectedLat, selectedLng);
@@ -3001,7 +2964,7 @@ async function uploadStoreLogo(event) {
                     if (preview) preview.innerText = geo.fullAddress;
                 });
             } else {
-                mapInstance.setView([selectedLat, selectedLng], 18);
+                mapInstance.setView([selectedLat, selectedLng], 17);
             }
 
             setTimeout(() => {
@@ -3023,7 +2986,7 @@ async function uploadStoreLogo(event) {
                 lastGpsAccuracy = Math.round(pos.coords.accuracy || 0);
 
                 if (mapInstance) {
-                    mapInstance.flyTo([selectedLat, selectedLng], 18, { duration: 0.6 });
+                    mapInstance.flyTo([selectedLat, selectedLng], 17, { duration: 0.6 });
                     updateLiveGpsOverlay(selectedLat, selectedLng, lastGpsAccuracy);
                     updateMapAccuracyBadge(lastGpsAccuracy);
                 }
@@ -3035,7 +2998,7 @@ async function uploadStoreLogo(event) {
             }
         }
 
-        // Fast India-Biased Place Search (Photon Primary + Nominatim Fallback)
+        // Clean India-Biased Local Area Search
         function onMapSearchInput(query) {
             const clearBtn = document.getElementById('map-search-clear');
             const resultsBox = document.getElementById('map-search-results');
@@ -3056,7 +3019,7 @@ async function uploadStoreLogo(event) {
 
                 let results = [];
 
-                // 1. Photon API (Fast, CORS-friendly, location-biased around user)
+                // 1. Photon API (Fast local area search)
                 try {
                     const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${selectedLat}&lon=${selectedLng}&limit=6&lang=en`;
                     const res = await fetch(photonUrl);
@@ -3067,8 +3030,10 @@ async function uploadStoreLogo(event) {
                             const coords = (f.geometry && Array.isArray(f.geometry.coordinates)) ? f.geometry.coordinates : null;
                             if (!coords || coords.length < 2) return;
                             if (p.countrycode && p.countrycode !== 'IN') return;
-                            const clean = buildCleanLocalArea(
-                                [p.name, p.locality, p.suburb, p.district, p.street, p.city, p.county, p.state],
+                            const clean = formatShortLocalArea(
+                                p.name || p.locality || p.district,
+                                p.suburb || p.county,
+                                p.city || p.state,
                                 p.postcode
                             );
                             if (clean.fullAddress) {
@@ -3083,7 +3048,7 @@ async function uploadStoreLogo(event) {
                     }
                 } catch (e1) {}
 
-                // 2. Fallback to Nominatim if Photon returned nothing
+                // 2. Fallback to Nominatim
                 if (results.length === 0) {
                     try {
                         const nomUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&q=${encodeURIComponent(q)}&countrycodes=in&limit=5&addressdetails=1`;
@@ -3092,15 +3057,17 @@ async function uploadStoreLogo(event) {
                         if (Array.isArray(items)) {
                             items.forEach(item => {
                                 const a = item.address || {};
-                                const clean = buildCleanLocalArea(
-                                    [item.name, a.neighbourhood, a.suburb, a.village, a.town, a.city_district, a.city, a.state],
+                                const clean = formatShortLocalArea(
+                                    item.name || a.neighbourhood || a.suburb,
+                                    a.suburb || a.village || a.town,
+                                    a.city || a.state,
                                     a.postcode
                                 );
                                 results.push({
                                     lat: parseFloat(item.lat),
                                     lng: parseFloat(item.lon),
                                     title: item.name || clean.title,
-                                    subtitle: clean.fullAddress || item.display_name
+                                    subtitle: clean.fullAddress
                                 });
                             });
                         }
@@ -3144,7 +3111,7 @@ async function uploadStoreLogo(event) {
             if (input) input.value = title;
 
             if (mapInstance) {
-                mapInstance.flyTo([selectedLat, selectedLng], 18, { duration: 0.6 });
+                mapInstance.flyTo([selectedLat, selectedLng], 17, { duration: 0.6 });
             }
         }
 

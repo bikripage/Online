@@ -541,6 +541,78 @@
             }
         }
 
+        // ==========================================
+        // REMOTE EXPO PUSH TO SELLER (LOCK SCREEN)
+        // ==========================================
+        async function sendDeliveredPushToShop(shopId, orderId, orderData) {
+            try {
+                if (!shopId) return;
+
+                let pushToken = cachedShop && cachedShop.expoPushToken ? cachedShop.expoPushToken : "";
+                if (!pushToken) {
+                    const shopSnap = await db.collection('shops').doc(shopId).get();
+                    if (shopSnap.exists) {
+                        pushToken = shopSnap.data().expoPushToken || "";
+                    }
+                }
+                if (!pushToken) return;
+
+                const custName = (orderData && orderData.customerName) ? orderData.customerName : "Customer";
+                const shortId = String(orderId || "").substring(0, 6).toUpperCase();
+
+                const payload = {
+                    to: pushToken,
+                    sound: 'confirm.mp3',
+                    title: `Order Delivered ✅ • ${custName}`,
+                    body: `PIN verified (#${shortId}). Tap to send WhatsApp receipt!`,
+                    priority: 'high',
+                    channelId: 'delivered-orders-v2',
+                    data: {
+                        type: 'QR_DELIVERED',
+                        orderId: orderId,
+                        orderPayload: {
+                            id: orderId,
+                            customerName: custName,
+                            customerPhone: (orderData && orderData.customerPhone) ? orderData.customerPhone : "",
+                            items: (orderData && Array.isArray(orderData.items)) ? orderData.items : [],
+                            totalAmount: (orderData && orderData.totalAmount) ? orderData.totalAmount : 0
+                        }
+                    }
+                };
+
+                let sentSuccessfully = false;
+
+                try {
+                    const res1 = await fetch('https://exp.host/--/api/v2/push/send', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res1.ok) {
+                        sentSuccessfully = true;
+                    }
+                } catch (err1) {
+                    // Fallback to CORS proxy below
+                }
+
+                if (!sentSuccessfully) {
+                    const proxyUrl = 'https://corsproxy.io/?' + encodeURIComponent('https://exp.host/--/api/v2/push/send');
+                    await fetch(proxyUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                }
+            } catch (err) {
+                console.log("Delivery push notification skipped:", err);
+            }
+        }
+
         async function markOrderDeliveredByPin() {
             if (!activeOrderId || !cachedOrder) return;
 
@@ -592,6 +664,7 @@
                 if (billIdToSave) updatePayload.billId = billIdToSave;
 
                 await db.collection('orders').doc(activeOrderId).update(updatePayload);
+                await sendDeliveredPushToShop(activeShopId, activeOrderId, cachedOrder);
                 if (navigator.vibrate) navigator.vibrate([30, 50, 30]);
             } catch (err) {
                 console.error("Failed to mark delivered:", err);

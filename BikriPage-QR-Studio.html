@@ -126,26 +126,21 @@
             pointer-events: none;
         }
 
-        /* Rotating Neon / Gold Avatar Ring */
-        @keyframes spinHalo {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        /* Soft Ambient Breathing Glow on Avatar Frame */
+        @keyframes softAvatarGlow {
+            0%, 100% {
+                box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(255, 255, 255, 0.55);
+                transform: translateY(0px);
+            }
+            50% {
+                box-shadow: 0 16px 34px -6px color-mix(in srgb, var(--ring-c1, #007AFF) 35%, transparent), 0 0 0 3px color-mix(in srgb, var(--ring-c1, #007AFF) 18%, transparent);
+                transform: translateY(-2px);
+            }
         }
         .avatar-halo-ring {
             position: relative;
-        }
-        .avatar-halo-ring::before {
-            content: "";
-            position: absolute;
-            inset: -3px;
-            border-radius: inherit;
-            padding: 2.5px;
-            background: conic-gradient(from 0deg, var(--ring-c1, #38BDF8), var(--ring-c2, #818CF8), var(--ring-c3, #F472B6), var(--ring-c1, #38BDF8));
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            animation: spinHalo 5s linear infinite;
-            pointer-events: none;
+            animation: softAvatarGlow 4.2s var(--ios-spring) infinite;
+            will-change: transform, box-shadow;
         }
 
         /* Subtle Live QR Scan Beam */

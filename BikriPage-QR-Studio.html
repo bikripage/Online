@@ -10,10 +10,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Free QR & Barcode Generation Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -59,116 +59,150 @@
 
     <style>
         :root {
-            --ios-spring: cubic-bezier(0.25, 1, 0.5, 1);
+            --ios-spring: cubic-bezier(0.22, 1, 0.36, 1);
+            --ios-bg: #F2F2F7;
+            --ios-surface: #FFFFFF;
+            --ios-separator: rgba(60, 60, 67, 0.11);
+            --ios-blue: #007AFF;
+            --ios-label: #1C1C1E;
+            --ios-secondary: #8E8E93;
         }
         * {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
         body {
-            background-color: #F5F5F7;
-            color: #1D1D1F;
+            background-color: var(--ios-bg);
+            color: var(--ios-label);
             -webkit-font-smoothing: antialiased;
+            letter-spacing: -0.01em;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
         .ios-card {
-            background: #FFFFFF;
-            border: 1px solid rgba(229, 231, 235, 0.9);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            background: var(--ios-surface);
+            border: 0.5px solid var(--ios-separator);
+            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.028);
         }
         .ios-glass {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            background: rgba(249, 249, 251, 0.84);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
         }
         .ios-input {
-            background-color: #F7F7F9;
-            border: 1px solid #E5E7EB;
-            color: #1D1D1F;
-            transition: all 0.2s ease;
+            background-color: #F2F2F7;
+            border: 1px solid transparent;
+            color: var(--ios-label);
+            transition: all 0.22s var(--ios-spring);
         }
         .ios-input:focus {
             background-color: #FFFFFF;
-            border-color: #0071E3;
-            box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.12);
+            border-color: var(--ios-blue);
+            box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.14);
             outline: none;
+        }
+        .ios-section-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #8E8E93;
+        }
+        .ios-segmented {
+            background-color: rgba(118, 118, 128, 0.12);
+            padding: 3px;
+            border-radius: 12px;
+        }
+        .ios-btn-press {
+            transition: transform 0.18s var(--ios-spring), background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .ios-btn-press:active {
+            transform: scale(0.97);
         }
 
         .nav-item {
             background-color: transparent;
-            color: #374151;
+            color: #3A3A3C;
+            transition: all 0.2s var(--ios-spring);
         }
         .nav-item:hover {
-            background-color: #F3F4F6;
+            background-color: rgba(118, 118, 128, 0.08);
         }
         .nav-item.active {
-            background-color: #1D1D1F;
+            background-color: #1C1C1E;
             color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(29, 29, 31, 0.18);
+            box-shadow: 0 4px 12px rgba(28, 28, 30, 0.16);
         }
 
         .mobile-nav-item {
-            color: #6B7280;
+            color: #8E8E93;
+            transition: color 0.2s ease;
         }
         .mobile-nav-item.active {
-            color: #0071E3;
+            color: var(--ios-blue);
         }
         .mobile-nav-item.active .nav-icon-pill {
-            background-color: rgba(0, 113, 227, 0.14);
-            color: #0071E3;
+            background-color: rgba(0, 122, 255, 0.12);
+            color: var(--ios-blue);
+            transform: translateY(-1px);
         }
 
         .qr-type-pill, .bc-type-pill, .filter-pill {
             background-color: #FFFFFF;
-            color: #1F2937;
-            border: 1.5px solid #E5E7EB;
+            color: #1C1C1E;
+            border: 0.5px solid var(--ios-separator);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            transition: all 0.22s var(--ios-spring);
         }
         .qr-type-pill:hover, .bc-type-pill:hover, .filter-pill:hover {
-            background-color: #F9FAFB;
-            border-color: #D1D5DB;
+            background-color: #F9F9FB;
         }
         .qr-type-pill.active, .bc-type-pill.active, .filter-pill.active {
-            background-color: #1D1D1F;
+            background-color: #1C1C1E;
             color: #FFFFFF;
-            border-color: #1D1D1F;
-            box-shadow: 0 4px 12px rgba(29, 29, 31, 0.18);
+            border-color: #1C1C1E;
+            box-shadow: 0 4px 12px rgba(28, 28, 30, 0.16);
         }
         .qr-type-pill.active i, .bc-type-pill.active i {
-            color: #38BDF8;
+            color: #5AC8FA;
         }
 
         .preview-theme-chip {
-            transition: all 0.2s ease;
+            transition: all 0.22s var(--ios-spring);
         }
         .preview-theme-chip.active {
-            transform: scale(1.04);
-            box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0071E3;
+            transform: scale(1.03);
+            box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--ios-blue);
+        }
+
+        .tpl-card-chip {
+            transition: all 0.22s var(--ios-spring);
+        }
+        .tpl-card-chip.active {
+            border-color: var(--ios-blue) !important;
+            background-color: rgba(0, 122, 255, 0.07) !important;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
+        }
+        .preset-btn.active {
+            border-color: var(--ios-blue) !important;
+            box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.2);
+            transform: scale(1.03);
         }
 
         @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
         .animate-view {
-            animation: fadeSlideUp 0.25s var(--ios-spring) forwards;
-        }
-        .tpl-card-chip {
-            transition: all 0.25s var(--ios-spring);
-        }
-        .tpl-card-chip:hover {
-            transform: translateY(-1px);
-        }
-        .tpl-card-chip.active {
-            border-color: #0071E3 !important;
-            background-color: rgba(0, 113, 227, 0.06);
-            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.18);
-        }
-        .preset-btn.active {
-            border-color: #0071E3 !important;
-            box-shadow: 0 0 0 2px rgba(0, 113, 227, 0.2);
-            transform: scale(1.03);
+            animation: fadeSlideUp 0.26s var(--ios-spring) forwards;
         }
         #mini-dc-card-box, #public-card-container, #pub-card-banner, #pub-logo-frame, #qr-poster-preview {
-            transition: all 0.35s var(--ios-spring);
+            transition: all 0.32s var(--ios-spring);
         }
     </style>
 </head>
@@ -179,49 +213,45 @@
         <!-- Top Bar (Back button + Live Aesthetic Theme Switcher right inside Preview) -->
         <div id="preview-top-back-bar" class="hidden w-full max-w-md flex flex-col gap-2.5 mb-3">
             <div class="flex items-center justify-between">
-                <button type="button" id="btn-back-from-preview" class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 text-gray-900 font-bold px-4 py-2.5 rounded-2xl border border-gray-200/80 shadow-sm text-xs active:scale-95 transition">
-                    <i class="fas fa-arrow-left text-blue-600"></i>
-                    <span>Back to Card Editor</span>
+                <button type="button" id="btn-back-from-preview" class="ios-btn-press inline-flex items-center gap-2 bg-white/95 hover:bg-white text-[#1C1C1E] font-bold px-4 py-2 rounded-full border border-black/10 shadow-sm text-xs">
+                    <i class="fas fa-chevron-left text-[#007AFF] text-[11px]"></i>
+                    <span>Editor</span>
                 </button>
-                <span id="pub-theme-badge" class="text-[11px] font-bold text-gray-700 bg-white/90 px-3 py-1.5 rounded-full border border-gray-200/70 shadow-sm">Minimal Light</span>
+                <span id="pub-theme-badge" class="text-[11px] font-bold text-[#1C1C1E] bg-white/90 px-3 py-1 rounded-full border border-black/10 shadow-sm">Minimal Light</span>
             </div>
 
             <!-- Interactive Theme Switcher Inside Preview -->
-            <div class="bg-white/90 backdrop-blur-md border border-gray-200/80 rounded-2xl p-2 shadow-sm">
-                <div class="flex items-center justify-between px-1.5 mb-1.5">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Preview Theme (Layout, Colors &amp; Style)</span>
-                    <span class="text-[10px] font-bold text-blue-600">Tap to Switch</span>
-                </div>
+            <div class="ios-glass border border-black/10 rounded-[20px] p-2 shadow-sm">
                 <div id="preview-theme-switcher" class="grid grid-cols-4 gap-1.5">
-                    <button type="button" data-prev-theme="classic" class="preview-theme-chip active py-2 px-1.5 rounded-xl bg-[#F8FAFC] text-[#111827] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-gray-200">
+                    <button type="button" data-prev-theme="classic" class="preview-theme-chip active py-2 px-1.5 rounded-xl bg-[#F8FAFC] text-[#111827] text-[10px] font-bold flex flex-col items-center gap-1 border border-gray-200">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#1D1D1F] to-[#0071E3]"></span>
                         <span>Light</span>
                     </button>
-                    <button type="button" data-prev-theme="mono" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAFAFA] text-[#09090B] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-zinc-300">
+                    <button type="button" data-prev-theme="mono" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAFAFA] text-[#09090B] text-[10px] font-bold flex flex-col items-center gap-1 border border-zinc-300">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#09090B] to-[#71717A]"></span>
                         <span>Mono</span>
                     </button>
-                    <button type="button" data-prev-theme="sand" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF8F5] text-[#292524] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-stone-200">
+                    <button type="button" data-prev-theme="sand" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF8F5] text-[#292524] text-[10px] font-bold flex flex-col items-center gap-1 border border-stone-200">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#57534E] to-[#B45309]"></span>
                         <span>Sand</span>
                     </button>
-                    <button type="button" data-prev-theme="nordic" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F1F5F9] text-[#0F172A] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-slate-200">
+                    <button type="button" data-prev-theme="nordic" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F1F5F9] text-[#0F172A] text-[10px] font-bold flex flex-col items-center gap-1 border border-slate-200">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#0F172A] to-[#0284C7]"></span>
                         <span>Nordic</span>
                     </button>
-                    <button type="button" data-prev-theme="emerald" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F0FDF4] text-[#064E3B] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-emerald-200">
+                    <button type="button" data-prev-theme="emerald" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#F0FDF4] text-[#064E3B] text-[10px] font-bold flex flex-col items-center gap-1 border border-emerald-200">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#064E3B] to-[#10B981]"></span>
                         <span>Sage</span>
                     </button>
-                    <button type="button" data-prev-theme="midnight" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#0F172A] text-white text-[10px] font-extrabold flex flex-col items-center gap-1 border border-slate-700">
+                    <button type="button" data-prev-theme="midnight" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#0F172A] text-white text-[10px] font-bold flex flex-col items-center gap-1 border border-slate-700">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#0284C7] to-[#38BDF8]"></span>
                         <span>Obsidian</span>
                     </button>
-                    <button type="button" data-prev-theme="gold" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#18181B] text-[#FDE68A] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-amber-500/40">
+                    <button type="button" data-prev-theme="gold" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#18181B] text-[#FDE68A] text-[10px] font-bold flex flex-col items-center gap-1 border border-amber-500/40">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#27272A] to-[#F59E0B]"></span>
                         <span>Gold</span>
                     </button>
-                    <button type="button" data-prev-theme="royal" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF5FF] text-[#4C1D95] text-[10px] font-extrabold flex flex-col items-center gap-1 border border-purple-200">
+                    <button type="button" data-prev-theme="royal" class="preview-theme-chip py-2 px-1.5 rounded-xl bg-[#FAF5FF] text-[#4C1D95] text-[10px] font-bold flex flex-col items-center gap-1 border border-purple-200">
                         <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-[#581C87] to-[#EC4899]"></span>
                         <span>Rose</span>
                     </button>
@@ -230,12 +260,12 @@
         </div>
 
         <div id="public-card-loading" class="hidden w-full max-w-md bg-white rounded-[2rem] p-12 text-center shadow-lg border border-gray-100">
-            <i class="fas fa-circle-notch fa-spin text-3xl text-blue-600 mb-3"></i>
-            <p class="text-sm font-bold text-gray-800">Loading Page...</p>
+            <i class="fas fa-circle-notch fa-spin text-3xl text-[#007AFF] mb-3"></i>
+            <p class="text-sm font-bold text-gray-800">Loading Card...</p>
         </div>
 
-        <div id="public-card-container" class="w-full max-w-md bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden animate-view transition-all duration-300">
-            <div id="pub-card-banner" class="h-32 bg-gradient-to-r from-[#1D1D1F] via-[#2B2D42] to-[#0071E3] relative">
+        <div id="public-card-container" class="w-full max-w-md bg-white rounded-[2.25rem] shadow-[0_20px_50px_rgba(0,0,0,0.08)] border border-gray-100 overflow-hidden animate-view">
+            <div id="pub-card-banner" class="h-28 bg-gradient-to-r from-[#1D1D1F] via-[#2B2D42] to-[#0071E3] relative">
                 <div id="pub-verified-pill" class="absolute top-4 left-4 bg-white/15 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5">
                     <i class="fas fa-check-circle text-sky-300"></i> <span id="pub-badge-label">Verified Profile</span>
                 </div>
@@ -245,33 +275,33 @@
             </div>
 
             <div id="pub-card-body" class="px-6 pb-8 -mt-14 relative text-center">
-                <div id="pub-logo-frame" class="w-28 h-28 mx-auto rounded-[1.75rem] bg-white p-1.5 shadow-lg border border-gray-100 transition-all duration-300">
+                <div id="pub-logo-frame" class="w-28 h-28 mx-auto rounded-[1.75rem] bg-white p-1.5 shadow-lg border border-gray-100">
                     <img id="pub-card-logo" src="" alt="Logo" class="w-full h-full object-cover rounded-[1.4rem] hidden">
-                    <div id="pub-card-initials" class="w-full h-full rounded-[1.4rem] bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-black text-3xl flex items-center justify-center">
+                    <div id="pub-card-initials" class="w-full h-full rounded-[1.4rem] bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-extrabold text-3xl flex items-center justify-center">
                         QR
                     </div>
                 </div>
 
-                <h1 id="pub-card-shop" class="text-2xl font-black text-gray-900 mt-4 tracking-tight">Business Name</h1>
+                <h1 id="pub-card-shop" class="text-2xl font-extrabold text-gray-900 mt-4 tracking-tight">Business Name</h1>
                 <p id="pub-card-owner" class="text-sm font-semibold text-blue-600 mt-0.5">Owner Name</p>
-                <p id="pub-card-desc" class="text-xs text-gray-500 mt-3 leading-relaxed max-w-xs mx-auto"></p>
+                <p id="pub-card-desc" class="text-xs text-gray-500 mt-2.5 leading-relaxed max-w-xs mx-auto"></p>
 
                 <div id="pub-contact-actions" class="grid grid-cols-2 gap-2.5 mt-6">
-                    <button type="button" id="btn-download-public-vcf" class="col-span-full bg-[#1D1D1F] hover:bg-black text-white font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 active:scale-95 transition text-sm">
+                    <button type="button" id="btn-download-public-vcf" class="col-span-full ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold py-3.5 px-4 rounded-2xl shadow-md flex items-center justify-center gap-2 text-sm">
                         <i class="fas fa-address-book text-sky-400"></i> Save Contact (.vcf)
                     </button>
-                    <a id="pub-btn-call" href="#" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
+                    <a id="pub-btn-call" href="#" class="ios-btn-press bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm">
                         <i class="fas fa-phone-alt"></i> Call
                     </a>
-                    <a id="pub-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
+                    <a id="pub-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="ios-btn-press bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm">
                         <i class="fab fa-whatsapp text-base"></i> WhatsApp
                     </a>
-                    <a id="pub-btn-email" href="#" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm transition active:scale-95">
+                    <a id="pub-btn-email" href="#" class="hidden ios-btn-press bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold py-3 px-3 rounded-2xl flex items-center justify-center gap-1.5 text-xs sm:text-sm">
                         <i class="fas fa-envelope"></i> Email
                     </a>
                 </div>
 
-                <div id="pub-links-list" class="mt-6 space-y-2.5 text-left"></div>
+                <div id="pub-links-list" class="mt-5 space-y-2 text-left"></div>
 
                 <div id="pub-address-box" class="mt-5 p-4 bg-[#F7F7F9] rounded-2xl border border-gray-200/70 text-left hidden">
                     <div class="flex items-start justify-between gap-3">
@@ -285,7 +315,7 @@
                     </div>
                 </div>
 
-                <button type="button" id="btn-share-public-card" class="mt-6 w-full py-3 rounded-2xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                <button type="button" id="btn-share-public-card" class="ios-btn-press mt-6 w-full py-3 rounded-2xl border border-gray-200 text-gray-700 hover:bg-gray-50 font-bold text-xs flex items-center justify-center gap-2">
                     <i class="fas fa-share-alt"></i> <span id="pub-share-label">Share Visiting Card</span>
                 </button>
             </div>
@@ -294,7 +324,7 @@
     </div>
 
     <!-- ==================== PUBLIC PHOTO / MULTI-IMAGE GALLERY VIEW ==================== -->
-    <div id="public-gallery-screen" class="hidden min-h-screen bg-gradient-to-b from-[#F8FAFC] via-[#F5F5F7] to-[#FFFFFF] py-6 px-4 flex flex-col items-center">
+    <div id="public-gallery-screen" class="hidden min-h-screen bg-gradient-to-b from-[#F8FAFC] via-[#F2F2F7] to-[#FFFFFF] py-6 px-4 flex flex-col items-center">
         <div id="pub-gal-loading" class="hidden w-full max-w-lg bg-white rounded-[2rem] p-12 text-center shadow-lg border border-gray-100 my-auto">
             <i class="fas fa-circle-notch fa-spin text-3xl text-fuchsia-600 mb-3"></i>
             <p class="text-sm font-bold text-gray-800">Loading Photo Gallery...</p>
@@ -315,7 +345,7 @@
                         Create QR
                     </button>
                 </div>
-                <h1 id="pub-gal-title" class="text-xl sm:text-2xl font-black tracking-tight">Photo Album</h1>
+                <h1 id="pub-gal-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">Photo Album</h1>
                 <p id="pub-gal-desc" class="text-xs text-white/80 mt-1.5 leading-relaxed hidden"></p>
             </div>
 
@@ -323,7 +353,7 @@
                 <div id="pub-gal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
                 <div class="pt-2 flex flex-col sm:flex-row gap-2.5">
-                    <button type="button" id="btn-share-public-gallery" class="flex-1 py-3 px-4 rounded-2xl bg-[#1D1D1F] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2 transition active:scale-95">
+                    <button type="button" id="btn-share-public-gallery" class="ios-btn-press flex-1 py-3 px-4 rounded-2xl bg-[#1C1C1E] hover:bg-black text-white font-bold text-xs flex items-center justify-center gap-2">
                         <i class="fas fa-share-alt text-fuchsia-400"></i> Share Gallery Link
                     </button>
                 </div>
@@ -339,8 +369,8 @@
         </button>
         <img id="gal-lightbox-img" src="" alt="Preview" class="max-w-full max-h-[78vh] rounded-2xl shadow-2xl object-contain">
         <div class="mt-4 flex items-center gap-3">
-            <a id="gal-lightbox-dl" href="#" download="BikriPage-Photo.jpg" class="bg-white text-gray-900 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-lg active:scale-95 transition">
-                <i class="fas fa-download text-blue-600"></i> Download Photo
+            <a id="gal-lightbox-dl" href="#" download="BikriPage-Photo.jpg" class="ios-btn-press bg-white text-gray-900 font-bold px-4 py-2.5 rounded-full text-xs flex items-center gap-2 shadow-lg">
+                <i class="fas fa-download text-[#007AFF]"></i> Download Photo
             </a>
         </div>
     </div>
@@ -381,17 +411,17 @@
         </div>
 
         <div class="w-full max-w-md flex items-center justify-between gap-4 pb-2">
-            <button type="button" id="btn-switch-cam-facing" class="w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base transition active:scale-95" title="Switch Front / Rear Camera">
+            <button type="button" id="btn-switch-cam-facing" class="ios-btn-press w-12 h-12 rounded-2xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-base" title="Switch Front / Rear Camera">
                 <i class="fas fa-sync-alt"></i>
             </button>
 
-            <button type="button" id="btn-snap-live-cam" class="w-16 h-16 rounded-full bg-white p-1 shadow-[0_0_0_4px_rgba(255,255,255,0.3)] active:scale-90 transition flex items-center justify-center" title="Capture Photo">
+            <button type="button" id="btn-snap-live-cam" class="ios-btn-press w-16 h-16 rounded-full bg-white p-1 shadow-[0_0_0_4px_rgba(255,255,255,0.3)] flex items-center justify-center" title="Capture Photo">
                 <span class="w-full h-full rounded-full bg-emerald-500 flex items-center justify-center text-white text-xl">
                     <i class="fas fa-camera"></i>
                 </span>
             </button>
 
-            <button type="button" id="btn-done-live-cam" class="px-4 h-12 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+            <button type="button" id="btn-done-live-cam" class="ios-btn-press px-4 h-12 rounded-2xl bg-[#007AFF] hover:bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-1.5">
                 <i class="fas fa-check"></i> Done
             </button>
         </div>
@@ -400,65 +430,62 @@
     <!-- ==================== MAIN STANDALONE STUDIO APP ==================== -->
     <div id="studio-app-shell" class="flex-1 flex flex-col">
 
-        <!-- Header -->
-        <header class="ios-glass border-b border-gray-200/70 py-3 px-4 sm:px-6 sticky top-0 z-40">
-            <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        <!-- Clean Apple iOS Translucent Top Navigation Bar -->
+        <header class="ios-glass border-b border-black/[0.06] py-2.5 px-4 sm:px-6 sticky top-0 z-40">
+            <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <button type="button" id="btn-studio-header-back" title="Go Back" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-800 flex items-center justify-center transition active:scale-95 shrink-0">
-                        <i class="fas fa-arrow-left text-xs"></i>
+                    <button type="button" id="btn-studio-header-back" title="Go Back" class="ios-btn-press w-8 h-8 rounded-full bg-black/[0.05] hover:bg-black/[0.09] text-[#1C1C1E] flex items-center justify-center shrink-0">
+                        <i class="fas fa-chevron-left text-[11px]"></i>
                     </button>
-                    <div class="w-9 h-9 rounded-[12px] bg-gradient-to-br from-blue-500 via-indigo-600 to-purple-700 flex items-center justify-center text-white shadow-[0_6px_16px_rgba(59,130,246,0.35)] shrink-0">
-                        <i class="fas fa-qrcode text-base"></i>
+                    <div class="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#007AFF] to-[#5856D6] flex items-center justify-center text-white shadow-sm shrink-0">
+                        <i class="fas fa-qrcode text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-black text-base sm:text-lg tracking-tight text-gray-900">BikriPage</span>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 shrink-0">Studio Pro</span>
+                        <div class="flex items-center gap-2">
+                            <span id="ios-nav-title" class="font-extrabold text-[15px] sm:text-base tracking-tight text-[#1C1C1E] truncate">QR Studio</span>
+                            <span class="hidden sm:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF]">BikriPage</span>
                         </div>
-                        <p class="text-[11px] text-gray-500 font-medium truncate">QR, Bulk Barcode, Themed Card &amp; UPI</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" data-nav-tab="activity" title="Recent Activity" class="lg:hidden w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs transition">
-                        <i class="fas fa-history"></i>
-                    </button>
-                    <button type="button" data-nav-tab="saved" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-800 transition">
-                        <i class="fas fa-bookmark text-blue-600"></i>
-                        <span id="header-saved-count">0</span>
+                    <button type="button" data-nav-tab="saved" class="ios-btn-press flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-black/[0.08] shadow-2xs text-xs font-bold text-[#1C1C1E]">
+                        <i class="fas fa-bookmark text-[#007AFF] text-[11px]"></i>
+                        <span>Saved</span>
+                        <span id="header-saved-count" class="px-1.5 py-0.2 rounded-full bg-[#007AFF]/10 text-[#007AFF] text-[11px] font-extrabold">0</span>
                     </button>
                 </div>
             </div>
         </header>
 
         <!-- Workspace Body -->
-        <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-28 lg:pb-10 flex flex-col lg:flex-row gap-6">
+        <div class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-28 lg:pb-10 flex flex-col lg:flex-row gap-6">
 
-            <!-- Desktop Sidebar Navigation -->
-            <aside class="hidden lg:flex lg:w-64 shrink-0 flex-col gap-2">
-                <div class="ios-card rounded-3xl p-3 space-y-1 sticky top-24">
-                    <p class="px-3 pt-2 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-gray-400">Studio Tools</p>
-                    <button type="button" data-nav-tab="generator" class="nav-item active w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                        <i class="fas fa-qrcode w-5 text-center"></i> QR Generator
+            <!-- Desktop iOS Sidebar Navigation -->
+            <aside class="hidden lg:flex lg:w-60 shrink-0 flex-col">
+                <div class="ios-card rounded-[24px] p-2.5 space-y-1 sticky top-20">
+                    <p class="ios-section-label px-3 pt-2 pb-1">Create</p>
+                    <button type="button" data-nav-tab="generator" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                        <i class="fas fa-qrcode w-4 text-center"></i> QR Code
                     </button>
-                    <button type="button" data-nav-tab="barcode" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                        <i class="fas fa-barcode w-5 text-center"></i> Barcode &amp; Bulk
+                    <button type="button" data-nav-tab="barcode" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                        <i class="fas fa-barcode w-4 text-center"></i> Barcode &amp; Bulk
                     </button>
-                    <button type="button" data-nav-tab="vcard" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                        <i class="fas fa-id-card w-5 text-center"></i> Digital Visiting Card
+                    <button type="button" data-nav-tab="vcard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                        <i class="fas fa-id-card w-4 text-center"></i> Visiting Card
                     </button>
-                    <button type="button" data-nav-tab="upi" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                        <i class="fas fa-rupee-sign w-5 text-center"></i> UPI Payment QR
+                    <button type="button" data-nav-tab="upi" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                        <i class="fas fa-rupee-sign w-4 text-center"></i> UPI Payment
                     </button>
 
-                    <div class="border-t border-gray-100 my-2 pt-2">
-                        <p class="px-3 pb-1 text-[10px] font-extrabold uppercase tracking-widest text-gray-400">Library &amp; Backup</p>
-                        <button type="button" data-nav-tab="saved" class="nav-item w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                            <span class="flex items-center gap-3"><i class="fas fa-bookmark w-5 text-center"></i> Saved Codes</span>
-                            <span id="sidebar-saved-count" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">0</span>
+                    <div class="border-t border-black/[0.06] my-2 pt-2">
+                        <p class="ios-section-label px-3 pb-1">Library</p>
+                        <button type="button" data-nav-tab="saved" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                            <span class="flex items-center gap-3"><i class="fas fa-bookmark w-4 text-center"></i> Saved Codes</span>
+                            <span id="sidebar-saved-count" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-black/[0.06] text-[#1C1C1E]">0</span>
                         </button>
-                        <button type="button" data-nav-tab="activity" class="nav-item w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-sm font-bold transition">
-                            <i class="fas fa-history w-5 text-center"></i> Recent Activity
+                        <button type="button" data-nav-tab="activity" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-[13px] font-bold">
+                            <i class="fas fa-clock w-4 text-center"></i> Activity
                         </button>
                     </div>
                 </div>
@@ -468,200 +495,198 @@
             <main class="flex-1 min-w-0">
 
                 <!-- ==================== TAB 1: QR CODE GENERATOR ==================== -->
-                <section id="panel-generator" class="tab-panel animate-view space-y-5">
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Custom QR Generator</h1>
-                        <p class="text-xs sm:text-sm text-gray-500">Create high-contrast QR codes for links, YouTube, WhatsApp, Instagram, vCard, Wi-Fi &amp; UPI.</p>
-                    </div>
-
-                    <div class="ios-card rounded-3xl p-4">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2.5">1. Select QR Purpose</label>
-                        <div id="qr-type-pills" class="flex flex-wrap gap-2">
-                            <button type="button" data-qrtype="url" class="qr-type-pill active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-globe text-blue-600"></i> Website URL
+                <section id="panel-generator" class="tab-panel animate-view space-y-4">
+                    <!-- Single-Row Horizontal Scrollable iOS Pill Bar (Zero Bloat) -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="ios-section-label">Choose Type</span>
+                            <span class="text-[11px] font-medium text-[#8E8E93] sm:hidden">Swipe <i class="fas fa-arrow-right text-[9px] ml-0.5"></i></span>
+                        </div>
+                        <div id="qr-type-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                            <button type="button" data-qrtype="url" class="qr-type-pill ios-btn-press active shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-globe text-[#007AFF]"></i> Link
                             </button>
-                            <button type="button" data-qrtype="youtube" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fab fa-youtube text-red-600"></i> YouTube
-                            </button>
-                            <button type="button" data-qrtype="whatsapp" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+                            <button type="button" data-qrtype="whatsapp" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
                                 <i class="fab fa-whatsapp text-emerald-600"></i> WhatsApp
                             </button>
-                            <button type="button" data-qrtype="instagram" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+                            <button type="button" data-qrtype="upi" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-rupee-sign text-emerald-700"></i> UPI
+                            </button>
+                            <button type="button" data-qrtype="gallery" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-images text-fuchsia-600"></i> Photos
+                            </button>
+                            <button type="button" data-qrtype="instagram" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
                                 <i class="fab fa-instagram text-pink-600"></i> Instagram
                             </button>
-                            <button type="button" data-qrtype="facebook" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fab fa-facebook text-blue-600"></i> Facebook
+                            <button type="button" data-qrtype="youtube" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fab fa-youtube text-red-600"></i> YouTube
                             </button>
-                            <button type="button" data-qrtype="phone" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-phone-alt text-indigo-600"></i> Phone
-                            </button>
-                            <button type="button" data-qrtype="email" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-envelope text-amber-600"></i> Email
-                            </button>
-                            <button type="button" data-qrtype="vcard" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-address-card text-purple-600"></i> Contact (vCard)
-                            </button>
-                            <button type="button" data-qrtype="wifi" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
+                            <button type="button" data-qrtype="wifi" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
                                 <i class="fas fa-wifi text-sky-600"></i> Wi-Fi
                             </button>
-                            <button type="button" data-qrtype="maps" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-map-marker-alt text-red-500"></i> Google Maps
+                            <button type="button" data-qrtype="vcard" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-address-card text-purple-600"></i> Contact
                             </button>
-                            <button type="button" data-qrtype="text" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-align-left text-gray-600"></i> Plain Text
+                            <button type="button" data-qrtype="phone" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-phone-alt text-indigo-600"></i> Call
                             </button>
-                            <button type="button" data-qrtype="gallery" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-images text-fuchsia-600"></i> Photo / Multi-Image
+                            <button type="button" data-qrtype="email" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-envelope text-amber-600"></i> Email
                             </button>
-                            <button type="button" data-qrtype="upi" class="qr-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-rupee-sign text-emerald-700"></i> UPI Payment
+                            <button type="button" data-qrtype="maps" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-map-marker-alt text-red-500"></i> Location
+                            </button>
+                            <button type="button" data-qrtype="facebook" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fab fa-facebook text-blue-600"></i> Facebook
+                            </button>
+                            <button type="button" data-qrtype="text" class="qr-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                                <i class="fas fa-align-left text-gray-600"></i> Text
                             </button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                        <div class="lg:col-span-7 space-y-5">
-                            <div class="ios-card rounded-3xl p-5 space-y-4">
+                        <div class="lg:col-span-7 space-y-4">
+                            <!-- Input Card -->
+                            <div class="ios-card rounded-[24px] p-5 space-y-3.5">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs shrink-0">2</span>
-                                        <span id="qr-form-heading">Enter Website URL</span>
-                                    </h2>
-                                    <div class="flex items-center gap-1.5 shrink-0">
-                                        <button type="button" id="btn-clear-qr-fields" class="text-[11px] font-bold text-gray-600 hover:text-gray-900 bg-gray-100 px-2.5 py-1 rounded-lg transition">
-                                            <i class="fas fa-eraser mr-1"></i> Reset
-                                        </button>
-                                    </div>
+                                    <h2 id="qr-form-heading" class="text-[15px] font-extrabold text-[#1C1C1E]">Enter Website URL</h2>
+                                    <button type="button" id="btn-clear-qr-fields" class="ios-btn-press text-[11px] font-bold text-[#8E8E93] hover:text-[#1C1C1E] bg-[#F2F2F7] px-3 py-1 rounded-full">
+                                        Reset
+                                    </button>
                                 </div>
 
-                                <div id="dynamic-qr-fields" class="space-y-3.5"></div>
+                                <div id="dynamic-qr-fields" class="space-y-3"></div>
 
-                                <div id="qr-validation-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                                <div id="qr-validation-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 px-3.5 py-2.5 rounded-2xl flex items-center gap-2">
                                     <i class="fas fa-exclamation-circle shrink-0"></i>
                                     <span></span>
                                 </div>
                             </div>
 
-                            <!-- Customization Card -->
-                            <div class="ios-card rounded-3xl p-5 space-y-4">
-                                <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">3</span>
-                                    Customize Appearance &amp; Frame
-                                </h2>
-
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">Color Presets</label>
-                                    <div id="qr-presets-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                                        <button type="button" data-fg="#1D1D1F" data-bg="#FFFFFF" data-label="Minimal Light" class="preset-btn active p-2 rounded-xl border border-gray-200 hover:border-gray-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #1D1D1F 50%, #FFFFFF 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Light</span>
-                                        </button>
-                                        <button type="button" data-fg="#0071E3" data-bg="#F4F8FD" data-label="Nordic Blue" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-blue-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #0071E3 50%, #F4F8FD 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Nordic</span>
-                                        </button>
-                                        <button type="button" data-fg="#44403C" data-bg="#FAF8F5" data-label="Warm Sand" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-stone-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #44403C 50%, #FAF8F5 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Sand</span>
-                                        </button>
-                                        <button type="button" data-fg="#14532D" data-bg="#F2F8F4" data-label="Botanical Sage" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-emerald-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #14532D 50%, #F2F8F4 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Sage</span>
-                                        </button>
-                                        <button type="button" data-fg="#334155" data-bg="#F8FAFC" data-label="Slate Mist" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-slate-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #334155 50%, #F8FAFC 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Slate</span>
-                                        </button>
-                                        <button type="button" data-fg="#831843" data-bg="#FDF6F9" data-label="Soft Rose" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-rose-400 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #831843 50%, #FDF6F9 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Rose</span>
-                                        </button>
-                                        <button type="button" data-fg="#FFFFFF" data-bg="#0F172A" data-label="Obsidian Dark" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-gray-800 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FFFFFF 50%, #0F172A 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Obsidian</span>
-                                        </button>
-                                        <button type="button" data-fg="#F59E0B" data-bg="#18181B" data-label="Charcoal Gold" class="preset-btn p-2 rounded-xl border border-gray-200 hover:border-amber-500 flex flex-col items-center gap-1 bg-white transition">
-                                            <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #F59E0B 50%, #18181B 50%);"></span>
-                                            <span class="text-[9px] font-bold text-gray-700">Gold</span>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">QR Foreground</label>
-                                        <div class="flex items-center gap-2 ios-input rounded-xl px-3 py-2">
-                                            <input type="color" id="qr-fg-color" value="#1D1D1F" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                                            <span id="qr-fg-hex" class="text-xs font-mono font-bold text-gray-700">#1D1D1F</span>
+                            <!-- Collapsible iOS Settings Style & Logo Card -->
+                            <div class="ios-card rounded-[24px] overflow-hidden">
+                                <button type="button" id="btn-toggle-qr-style" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-black/[0.015] transition">
+                                    <div class="flex items-center gap-3">
+                                        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs">
+                                            <i class="fas fa-sliders-h"></i>
+                                        </span>
+                                        <div>
+                                            <p class="text-[13px] font-extrabold text-[#1C1C1E]">Style, Label &amp; Center Logo</p>
+                                            <p class="text-[11px] text-[#8E8E93]">Colors, frame title &amp; brand icon</p>
                                         </div>
                                     </div>
+                                    <i id="qr-style-chevron" class="fas fa-chevron-down text-xs text-[#8E8E93] transition-transform duration-200"></i>
+                                </button>
+
+                                <div id="qr-style-drawer" class="hidden px-5 pb-5 pt-2 border-t border-black/[0.06] space-y-4">
                                     <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Background</label>
-                                        <div class="flex items-center gap-2 ios-input rounded-xl px-3 py-2">
-                                            <input type="color" id="qr-bg-color" value="#FFFFFF" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                                            <span id="qr-bg-hex" class="text-xs font-mono font-bold text-gray-700">#FFFFFF</span>
+                                        <label class="ios-section-label block mb-2">Minimalist Colors</label>
+                                        <div id="qr-presets-grid" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                                            <button type="button" data-fg="#1D1D1F" data-bg="#FFFFFF" data-label="Minimal Light" class="preset-btn active p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #1D1D1F 50%, #FFFFFF 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Light</span>
+                                            </button>
+                                            <button type="button" data-fg="#0071E3" data-bg="#F4F8FD" data-label="Nordic Blue" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #0071E3 50%, #F4F8FD 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Nordic</span>
+                                            </button>
+                                            <button type="button" data-fg="#44403C" data-bg="#FAF8F5" data-label="Warm Sand" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #44403C 50%, #FAF8F5 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Sand</span>
+                                            </button>
+                                            <button type="button" data-fg="#14532D" data-bg="#F2F8F4" data-label="Botanical Sage" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #14532D 50%, #F2F8F4 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Sage</span>
+                                            </button>
+                                            <button type="button" data-fg="#334155" data-bg="#F8FAFC" data-label="Slate Mist" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #334155 50%, #F8FAFC 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Slate</span>
+                                            </button>
+                                            <button type="button" data-fg="#831843" data-bg="#FDF6F9" data-label="Soft Rose" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #831843 50%, #FDF6F9 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Rose</span>
+                                            </button>
+                                            <button type="button" data-fg="#FFFFFF" data-bg="#0F172A" data-label="Obsidian Dark" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FFFFFF 50%, #0F172A 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Obsidian</span>
+                                            </button>
+                                            <button type="button" data-fg="#F59E0B" data-bg="#18181B" data-label="Charcoal Gold" class="preset-btn p-2 rounded-2xl border border-gray-200 flex flex-col items-center gap-1 bg-white">
+                                                <span class="w-5 h-5 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #F59E0B 50%, #18181B 50%);"></span>
+                                                <span class="text-[9px] font-bold text-gray-700">Gold</span>
+                                            </button>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Card Title (Optional)</label>
-                                        <input type="text" id="qr-custom-title" placeholder="e.g. Scan to Chat" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="ios-section-label block mb-1">QR Dots</label>
+                                            <div class="flex items-center gap-2 ios-input rounded-2xl px-3 py-2">
+                                                <input type="color" id="qr-fg-color" value="#1D1D1F" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent">
+                                                <span id="qr-fg-hex" class="text-xs font-mono font-bold text-gray-700">#1D1D1F</span>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="ios-section-label block mb-1">Background</label>
+                                            <div class="flex items-center gap-2 ios-input rounded-2xl px-3 py-2">
+                                                <input type="color" id="qr-bg-color" value="#FFFFFF" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent">
+                                                <span id="qr-bg-hex" class="text-xs font-mono font-bold text-gray-700">#FFFFFF</span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Caption / Subtitle</label>
-                                        <input type="text" id="qr-custom-caption" placeholder="e.g. Scan with Camera" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                    </div>
-                                </div>
 
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Center Logo (High Error Correction 'H')</label>
-                                        <button type="button" id="remove-logo-btn" class="hidden text-[11px] font-bold text-red-500 hover:underline">Remove Logo</button>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="ios-section-label block mb-1">Header Label</label>
+                                            <input type="text" id="qr-custom-title" placeholder="e.g. Scan to Pay" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                        </div>
+                                        <div>
+                                            <label class="ios-section-label block mb-1">Footer Caption</label>
+                                            <input type="text" id="qr-custom-caption" placeholder="e.g. Open Camera" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                        </div>
                                     </div>
-                                    <label class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer flex items-center justify-center gap-2 border-dashed">
-                                        <i class="fas fa-image text-blue-600"></i>
-                                        <span id="qr-logo-filename" class="truncate">Upload PNG/JPG Logo</span>
-                                        <input type="file" id="qr-logo-input" accept="image/*" class="hidden">
-                                    </label>
+
+                                    <div>
+                                        <div class="flex items-center justify-between mb-1">
+                                            <label class="ios-section-label">Center Logo</label>
+                                            <button type="button" id="remove-logo-btn" class="hidden text-[11px] font-bold text-red-500">Remove</button>
+                                        </div>
+                                        <label class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-gray-700 hover:bg-gray-200/60 cursor-pointer flex items-center justify-center gap-2">
+                                            <i class="fas fa-image text-[#007AFF]"></i>
+                                            <span id="qr-logo-filename" class="truncate">Choose PNG / JPG Logo</span>
+                                            <input type="file" id="qr-logo-input" accept="image/*" class="hidden">
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Right: Sticky Live Preview -->
-                        <div class="lg:col-span-5 lg:sticky lg:top-24">
-                            <div class="ios-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center">
-                                <div class="w-full flex items-center justify-between mb-4">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Live Preview</span>
-                                    <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
-                                        <i class="fas fa-check-circle"></i> High Scannability
-                                    </span>
-                                </div>
-
-                                <div id="qr-poster-preview" class="w-full max-w-[290px] rounded-[1.75rem] p-5 border border-gray-200/80 shadow-sm transition-colors duration-200 flex flex-col items-center justify-center" style="background-color: #FFFFFF;">
-                                    <p id="preview-title-text" class="text-base font-black tracking-tight mb-3 hidden" style="color: #1D1D1F;"></p>
+                        <div class="lg:col-span-5 lg:sticky lg:top-20">
+                            <div class="ios-card rounded-[28px] p-5 flex flex-col items-center text-center">
+                                <div id="qr-poster-preview" class="w-full max-w-[270px] rounded-[24px] p-5 border border-black/[0.06] shadow-2xs flex flex-col items-center justify-center" style="background-color: #FFFFFF;">
+                                    <p id="preview-title-text" class="text-sm font-extrabold tracking-tight mb-2.5 hidden" style="color: #1D1D1F;"></p>
                                     <div class="relative flex items-center justify-center">
-                                        <canvas id="main-qr-canvas" width="240" height="240" class="rounded-xl max-w-full h-auto"></canvas>
+                                        <canvas id="main-qr-canvas" width="230" height="230" class="rounded-xl max-w-full h-auto"></canvas>
                                     </div>
-                                    <p id="preview-caption-text" class="text-[11px] font-semibold mt-3 opacity-80 hidden" style="color: #1D1D1F;"></p>
+                                    <p id="preview-caption-text" class="text-[11px] font-semibold mt-2.5 opacity-75 hidden" style="color: #1D1D1F;"></p>
                                 </div>
 
-                                <div class="w-full mt-4 bg-[#F7F7F9] rounded-xl p-2.5 border border-gray-200/70 flex items-center justify-between gap-2">
-                                    <code id="encoded-payload-preview" class="text-[11px] text-gray-600 truncate font-mono">https://bikripage.github.io/Online/</code>
-                                    <button type="button" id="btn-copy-payload" class="shrink-0 text-xs font-bold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50 transition" title="Copy Content">
-                                        <i class="fas fa-copy"></i> Copy
+                                <div class="w-full mt-3.5 bg-[#F2F2F7] rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                                    <code id="encoded-payload-preview" class="text-[11px] text-[#3A3A3C] truncate font-mono">https://bikripage.github.io/Online/</code>
+                                    <button type="button" id="btn-copy-payload" class="ios-btn-press shrink-0 text-[11px] font-bold text-[#007AFF] px-2 py-1 rounded-lg" title="Copy Content">
+                                        Copy
                                     </button>
                                 </div>
 
-                                <div class="w-full grid grid-cols-2 gap-2.5 mt-4">
-                                    <button type="button" id="btn-download-png" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
-                                        <i class="fas fa-download"></i> Download PNG
+                                <div class="w-full grid grid-cols-2 gap-2 mt-3.5">
+                                    <button type="button" id="btn-download-png" class="ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-arrow-down"></i> PNG
                                     </button>
-                                    <button type="button" id="btn-download-svg" class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                        <i class="fas fa-vector-square text-indigo-600"></i> Download SVG
+                                    <button type="button" id="btn-download-svg" class="ios-btn-press bg-[#F2F2F7] hover:bg-gray-200/80 text-[#1C1C1E] font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-vector-square text-[#007AFF]"></i> SVG
                                     </button>
-                                    <button type="button" id="btn-save-qr" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
+                                    <button type="button" id="btn-save-qr" class="col-span-2 ios-btn-press bg-[#007AFF] hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-1.5 shadow-sm">
                                         <i class="fas fa-bookmark"></i> Save to My Codes
                                     </button>
                                 </div>
@@ -671,162 +696,128 @@
                 </section>
 
                 <!-- ==================== TAB 2: BARCODE GENERATOR (SINGLE + BULK BATCH MODE) ==================== -->
-                <section id="panel-barcode" class="tab-panel hidden animate-view space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Product &amp; SKU Barcode Studio</h1>
-                            <p class="text-xs sm:text-sm text-gray-500">Create single product tags or generate bulk sticker sheets for 10–50 SKUs at once.</p>
-                        </div>
-                        <div class="inline-flex bg-white p-1 rounded-2xl border border-gray-200 shadow-sm self-start">
-                            <button type="button" id="btn-bc-mode-single" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D1D1F] text-white transition">
-                                <i class="fas fa-tag mr-1"></i> Single Label
+                <section id="panel-barcode" class="tab-panel hidden animate-view space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="ios-segmented inline-flex">
+                            <button type="button" id="btn-bc-mode-single" class="px-4 py-1.5 rounded-[10px] text-xs font-bold bg-white text-[#1C1C1E] shadow-2xs transition">
+                                Single Label
                             </button>
-                            <button type="button" id="btn-bc-mode-bulk" class="px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900 transition">
-                                <i class="fas fa-layer-group mr-1 text-blue-600"></i> Bulk Generator
+                            <button type="button" id="btn-bc-mode-bulk" class="px-4 py-1.5 rounded-[10px] text-xs font-bold text-[#8E8E93] hover:text-[#1C1C1E] transition">
+                                Bulk Sheet
                             </button>
                         </div>
+                        <span id="bc-active-badge" class="text-[11px] font-extrabold px-3 py-1 rounded-full bg-[#007AFF]/10 text-[#007AFF]">CODE128</span>
                     </div>
 
-                    <!-- Barcode Format Selector -->
-                    <div class="ios-card rounded-3xl p-4">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2.5">1. Select Barcode Standard</label>
-                        <div id="bc-format-pills" class="flex flex-wrap gap-2">
-                            <button type="button" data-bcformat="CODE128" class="bc-type-pill active px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-barcode text-blue-600"></i> CODE-128 (SKU / Text &amp; Numbers)
-                            </button>
-                            <button type="button" data-bcformat="EAN13" class="bc-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-shopping-bag text-emerald-600"></i> EAN-13 (12/13 Digits Retail)
-                            </button>
-                            <button type="button" data-bcformat="UPC" class="bc-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-tag text-indigo-600"></i> UPC-A (11/12 Digits)
-                            </button>
-                            <button type="button" data-bcformat="CODE39" class="bc-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-warehouse text-amber-600"></i> CODE-39 (Inventory / Warehouse)
-                            </button>
-                            <button type="button" data-bcformat="EAN8" class="bc-type-pill px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition">
-                                <i class="fas fa-box text-purple-600"></i> EAN-8 (Small Packs)
-                            </button>
-                        </div>
+                    <!-- Horizontal Scrollable Barcode Standard Strip -->
+                    <div id="bc-format-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                        <button type="button" data-bcformat="CODE128" class="bc-type-pill ios-btn-press active shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <i class="fas fa-barcode text-[#007AFF]"></i> CODE-128
+                        </button>
+                        <button type="button" data-bcformat="EAN13" class="bc-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <i class="fas fa-shopping-bag text-emerald-600"></i> EAN-13
+                        </button>
+                        <button type="button" data-bcformat="UPC" class="bc-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <i class="fas fa-tag text-indigo-600"></i> UPC-A
+                        </button>
+                        <button type="button" data-bcformat="CODE39" class="bc-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <i class="fas fa-warehouse text-amber-600"></i> CODE-39
+                        </button>
+                        <button type="button" data-bcformat="EAN8" class="bc-type-pill ios-btn-press shrink-0 px-3.5 py-2 rounded-full text-xs font-bold flex items-center gap-1.5">
+                            <i class="fas fa-box text-purple-600"></i> EAN-8
+                        </button>
                     </div>
 
                     <!-- SINGLE BARCODE VIEW -->
                     <div id="bc-single-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                        <div class="lg:col-span-7 space-y-5">
-                            <div class="ios-card rounded-3xl p-5 space-y-4">
+                        <div class="lg:col-span-7 space-y-4">
+                            <div class="ios-card rounded-[24px] p-5 space-y-3.5">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-xs shrink-0">2</span>
-                                        <span id="bc-form-heading">Enter SKU / Barcode Number</span>
-                                    </h2>
-                                    <button type="button" id="btn-random-bc" class="text-[11px] font-bold text-blue-700 hover:bg-blue-100 bg-blue-50 px-3 py-1.5 rounded-lg transition shrink-0">
-                                        <i class="fas fa-magic mr-1"></i> Auto-Generate Code
+                                    <h2 id="bc-form-heading" class="text-[15px] font-extrabold text-[#1C1C1E]">Enter SKU / Barcode Number</h2>
+                                    <button type="button" id="btn-random-bc" class="ios-btn-press text-[11px] font-bold text-[#007AFF] bg-[#007AFF]/10 px-3 py-1 rounded-full shrink-0">
+                                        <i class="fas fa-magic mr-1"></i> Auto-Code
                                     </button>
                                 </div>
 
                                 <div>
-                                    <label id="bc-value-label" class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Barcode Data / Number *</label>
-                                    <input type="text" id="bc-value-input" value="SKU-1001" placeholder="e.g. SKU-1001 or 890123456789" class="w-full ios-input rounded-xl px-3.5 py-3 text-sm font-mono font-bold">
-                                    <p id="bc-format-hint" class="text-[11px] text-gray-500 mt-1.5">Supports letters, numbers, and symbols (-, _, /). Best for shop inventory &amp; price tags.</p>
+                                    <input type="text" id="bc-value-input" value="SKU-1001" placeholder="e.g. SKU-1001 or 890123456789" class="w-full ios-input rounded-2xl px-4 py-3 text-sm font-mono font-bold">
+                                    <p id="bc-format-hint" class="text-[11px] text-[#8E8E93] mt-1.5">Supports letters, numbers, and symbols (-, _, /).</p>
                                 </div>
 
-                                <div id="bc-validation-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-3.5 py-2.5 rounded-xl flex items-center gap-2">
+                                <div id="bc-validation-msg" class="hidden text-xs font-semibold text-red-600 bg-red-50 px-3.5 py-2.5 rounded-2xl flex items-center gap-2">
                                     <i class="fas fa-exclamation-circle shrink-0"></i>
                                     <span></span>
                                 </div>
 
-                                <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-100 flex items-start gap-2.5">
-                                    <i class="fas fa-info-circle text-blue-600 mt-0.5 shrink-0 text-xs"></i>
-                                    <p class="text-[11px] text-slate-700 leading-relaxed">
-                                        <strong>Usage Note:</strong> Use <strong>CODE-128</strong> or custom numbers freely for your own shop billing, stock &amp; packaging. For national supermarket or e-commerce listings, use an official <strong>GS1 India</strong> registered number.
-                                    </p>
-                                </div>
-                            </div>
-
-                            <!-- Label Sticker Customization -->
-                            <div class="ios-card rounded-3xl p-5 space-y-4">
-                                <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs shrink-0">3</span>
-                                    Product Tag &amp; Size Options
-                                </h2>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                     <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Product / Shop Name (Top)</label>
-                                        <input type="text" id="bc-product-title" placeholder="e.g. Netaji Special Jhadu" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                        <label class="ios-section-label block mb-1">Product / Shop Name</label>
+                                        <input type="text" id="bc-product-title" placeholder="e.g. Netaji Special Jhadu" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">MRP / Price Tag (Bottom)</label>
-                                        <input type="text" id="bc-price-tag" placeholder="e.g. MRP ₹120.00 (Incl. Taxes)" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+                                        <label class="ios-section-label block mb-1">MRP / Price Tag</label>
+                                        <input type="text" id="bc-price-tag" placeholder="e.g. MRP ₹120.00" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
                                     </div>
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Bar Color</label>
-                                        <div class="flex items-center gap-2 ios-input rounded-xl px-3 py-2">
-                                            <input type="color" id="bc-fg-color" value="#111827" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                                        <label class="ios-section-label block mb-1">Bar Color</label>
+                                        <div class="flex items-center gap-2 ios-input rounded-2xl px-3 py-2">
+                                            <input type="color" id="bc-fg-color" value="#111827" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent">
                                             <span id="bc-fg-hex" class="text-xs font-mono font-bold text-gray-700">#111827</span>
                                         </div>
                                     </div>
                                     <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Label Background</label>
-                                        <div class="flex items-center gap-2 ios-input rounded-xl px-3 py-2">
-                                            <input type="color" id="bc-bg-color" value="#FFFFFF" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
+                                        <label class="ios-section-label block mb-1">Background</label>
+                                        <div class="flex items-center gap-2 ios-input rounded-2xl px-3 py-2">
+                                            <input type="color" id="bc-bg-color" value="#FFFFFF" class="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent">
                                             <span id="bc-bg-hex" class="text-xs font-mono font-bold text-gray-700">#FFFFFF</span>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                                    <div>
-                                        <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Bar Height: <span id="bc-height-val" class="text-blue-600">75px</span></label>
-                                        <input type="range" id="bc-height-range" min="40" max="130" value="75" class="w-full accent-blue-600 cursor-pointer">
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                    <div class="flex-1 min-w-[160px]">
+                                        <label class="ios-section-label block mb-1">Height: <span id="bc-height-val" class="text-[#007AFF]">75px</span></label>
+                                        <input type="range" id="bc-height-range" min="40" max="130" value="75" class="w-full accent-[#007AFF] cursor-pointer">
                                     </div>
-                                    <div class="pt-2 sm:pt-4">
-                                        <label class="inline-flex items-center gap-2 cursor-pointer">
-                                            <input type="checkbox" id="bc-show-text" checked class="w-4 h-4 accent-blue-600 rounded">
-                                            <span class="text-xs font-bold text-gray-700">Show Numbers Below Bars</span>
-                                        </label>
-                                    </div>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer bg-[#F2F2F7] px-3.5 py-2 rounded-2xl">
+                                        <input type="checkbox" id="bc-show-text" checked class="w-4 h-4 accent-[#007AFF] rounded">
+                                        <span class="text-xs font-bold text-[#1C1C1E]">Show Text</span>
+                                    </label>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Right: Sticky Barcode Live Preview -->
-                        <div class="lg:col-span-5 lg:sticky lg:top-24">
-                            <div class="ios-card rounded-3xl p-5 sm:p-6 flex flex-col items-center text-center">
-                                <div class="w-full flex items-center justify-between mb-4">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Label Preview</span>
-                                    <span id="bc-active-badge" class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                                        CODE128
-                                    </span>
-                                </div>
-
-                                <div id="bc-sticker-preview" class="w-full rounded-[1.5rem] p-5 border border-gray-200/90 shadow-sm flex flex-col items-center justify-center overflow-x-auto" style="background-color: #FFFFFF;">
-                                    <p id="bc-preview-title" class="text-sm font-black tracking-tight mb-2 hidden" style="color: #111827;"></p>
+                        <div class="lg:col-span-5 lg:sticky lg:top-20">
+                            <div class="ios-card rounded-[28px] p-5 flex flex-col items-center text-center">
+                                <div id="bc-sticker-preview" class="w-full rounded-[22px] p-5 border border-black/[0.06] flex flex-col items-center justify-center overflow-x-auto" style="background-color: #FFFFFF;">
+                                    <p id="bc-preview-title" class="text-sm font-extrabold tracking-tight mb-2 hidden" style="color: #111827;"></p>
                                     <canvas id="main-barcode-canvas" class="max-w-full h-auto"></canvas>
                                     <p id="bc-preview-price" class="text-xs font-extrabold mt-2 hidden" style="color: #111827;"></p>
                                 </div>
 
-                                <div class="w-full mt-4 bg-[#F7F7F9] rounded-xl p-2.5 border border-gray-200/70 flex items-center justify-between gap-2">
-                                    <code id="bc-encoded-preview" class="text-xs text-gray-700 truncate font-mono font-bold">SKU-1001</code>
-                                    <button type="button" id="btn-copy-bc-val" class="shrink-0 text-xs font-bold text-blue-600 hover:text-blue-800 px-2 py-1 rounded-lg hover:bg-blue-50 transition">
-                                        <i class="fas fa-copy"></i> Copy
+                                <div class="w-full mt-3.5 bg-[#F2F2F7] rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                                    <code id="bc-encoded-preview" class="text-xs text-[#1C1C1E] truncate font-mono font-bold">SKU-1001</code>
+                                    <button type="button" id="btn-copy-bc-val" class="ios-btn-press shrink-0 text-[11px] font-bold text-[#007AFF] px-2 py-1 rounded-lg">
+                                        Copy
                                     </button>
                                 </div>
 
-                                <div class="w-full grid grid-cols-2 gap-2.5 mt-4">
-                                    <button type="button" id="btn-download-bc-png" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
-                                        <i class="fas fa-download"></i> Label PNG
+                                <div class="w-full grid grid-cols-2 gap-2 mt-3.5">
+                                    <button type="button" id="btn-download-bc-png" class="ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-arrow-down"></i> PNG
                                     </button>
-                                    <button type="button" id="btn-download-bc-svg" class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                        <i class="fas fa-vector-square text-indigo-600"></i> Vector SVG
+                                    <button type="button" id="btn-download-bc-svg" class="ios-btn-press bg-[#F2F2F7] hover:bg-gray-200/80 text-[#1C1C1E] font-bold py-3 px-4 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-vector-square text-[#007AFF]"></i> SVG
                                     </button>
-                                    <button type="button" id="btn-print-bc-sheet" class="col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
-                                        <i class="fas fa-print"></i> Print Sticker Sheet (24 Labels)
+                                    <button type="button" id="btn-print-bc-sheet" class="ios-btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-print"></i> Print 24x
                                     </button>
-                                    <button type="button" id="btn-save-bc" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
-                                        <i class="fas fa-bookmark"></i> Save to My Codes
+                                    <button type="button" id="btn-save-bc" class="ios-btn-press bg-[#007AFF] hover:bg-blue-600 text-white font-bold py-3 px-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-bookmark"></i> Save
                                     </button>
                                 </div>
                             </div>
@@ -834,29 +825,29 @@
                     </div>
 
                     <!-- BULK BARCODE GENERATOR VIEW -->
-                    <div id="bc-bulk-workspace" class="hidden space-y-5">
-                        <div class="ios-card rounded-3xl p-5 space-y-4">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div id="bc-bulk-workspace" class="hidden space-y-4">
+                        <div class="ios-card rounded-[24px] p-5 space-y-3.5">
+                            <div class="flex items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="text-sm font-extrabold text-gray-900">2. Enter Multiple Product Codes (One Per Line)</h2>
-                                    <p class="text-[11px] text-gray-500">Format: <code class="bg-gray-100 px-1.5 py-0.5 rounded font-mono">CODE | Product Name | MRP</code> (Name &amp; MRP are optional)</p>
+                                    <h2 class="text-[15px] font-extrabold text-[#1C1C1E]">Batch Product Labels</h2>
+                                    <p class="text-[11px] text-[#8E8E93]">Format: <code class="bg-[#F2F2F7] px-1.5 py-0.5 rounded font-mono">CODE | Product Name | MRP</code></p>
                                 </div>
-                                <button type="button" id="btn-bulk-fill-sample" class="self-start text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition">
-                                    <i class="fas fa-list-ol mr-1"></i> Load Sample List
+                                <button type="button" id="btn-bulk-fill-sample" class="ios-btn-press text-[11px] font-bold text-[#007AFF] bg-[#007AFF]/10 px-3 py-1.5 rounded-full">
+                                    Sample List
                                 </button>
                             </div>
 
                             <textarea id="bulk-bc-textarea" rows="5" placeholder="SKU-101 | Phool Jhadu Premium | MRP ₹120&#10;SKU-102 | Teeli Jhadu Heavy | MRP ₹95&#10;SKU-103 | Floor Wiper 18-inch | MRP ₹180" class="w-full ios-input rounded-2xl p-3.5 text-xs font-mono font-semibold leading-relaxed"></textarea>
 
-                            <div class="flex flex-wrap gap-2.5">
-                                <button type="button" id="btn-generate-bulk-bc" class="bg-[#1D1D1F] hover:bg-black text-white font-bold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-sm active:scale-95 transition">
-                                    <i class="fas fa-bolt text-sky-400"></i> Generate All Barcodes
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="btn-generate-bulk-bc" class="ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold px-5 py-3 rounded-2xl text-xs flex items-center gap-2">
+                                    <i class="fas fa-bolt text-sky-400"></i> Generate All
                                 </button>
-                                <button type="button" id="btn-print-bulk-sheet" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-sm active:scale-95 transition">
-                                    <i class="fas fa-print"></i> Print All Labels (A4 Sheet)
+                                <button type="button" id="btn-print-bulk-sheet" class="hidden ios-btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-3 rounded-2xl text-xs flex items-center gap-1.5">
+                                    <i class="fas fa-print"></i> Print A4 Sheet
                                 </button>
-                                <button type="button" id="btn-save-all-bulk" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl text-xs flex items-center gap-2 shadow-sm active:scale-95 transition">
-                                    <i class="fas fa-bookmark"></i> Save All to Library
+                                <button type="button" id="btn-save-all-bulk" class="hidden ios-btn-press bg-[#007AFF] hover:bg-blue-600 text-white font-bold px-4 py-3 rounded-2xl text-xs flex items-center gap-1.5">
+                                    <i class="fas fa-bookmark"></i> Save All
                                 </button>
                             </div>
                         </div>
@@ -865,200 +856,196 @@
                     </div>
                 </section>
 
-                <!-- ==================== TAB 3: DIGITAL VISITING CARD (MINIMALIST TEMPLATES + EMAIL + SAVE QR) ==================== -->
-                <section id="panel-vcard" class="tab-panel hidden animate-view space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Digital Visiting Card</h1>
-                            <p class="text-xs sm:text-sm text-gray-500">Pick a smooth minimalist template, enter your details &amp; email, and save your QR.</p>
-                        </div>
-                        <button type="button" id="btn-preview-card" class="self-start sm:self-auto bg-[#0071E3] hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm active:scale-95 transition">
-                            <i class="fas fa-expand-alt"></i> Full Card Preview
-                        </button>
-                    </div>
-
+                <!-- ==================== TAB 3: DIGITAL VISITING CARD (CLEAN iOS GROUPED LAYOUT) ==================== -->
+                <section id="panel-vcard" class="tab-panel hidden animate-view space-y-4">
                     <!-- Edit Mode Indicator Banner -->
-                    <div id="vcard-edit-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
+                    <div id="vcard-edit-banner" class="hidden items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#007AFF]/10 border border-[#007AFF]/20 text-[#1C1C1E] text-xs font-bold">
                         <div class="flex items-center gap-2">
-                            <i class="fas fa-pen-nib text-blue-600"></i>
-                            <span>Editing Saved Visiting Card — changes will update your saved QR &amp; live card.</span>
+                            <i class="fas fa-pen-nib text-[#007AFF]"></i>
+                            <span>Editing Saved Card — save to update your live QR.</span>
                         </div>
-                        <button type="button" id="btn-cancel-vcard-edit" class="px-3 py-1 rounded-lg bg-white text-blue-700 border border-blue-200 hover:bg-blue-100 text-[11px] font-extrabold shrink-0">Cancel Edit</button>
+                        <button type="button" id="btn-cancel-vcard-edit" class="ios-btn-press px-3 py-1 rounded-full bg-white text-[#007AFF] text-[11px] font-extrabold shadow-2xs shrink-0">Cancel</button>
                     </div>
 
-                    <!-- Smooth Minimalist Template Picker Bar -->
-                    <div class="ios-card rounded-3xl p-4">
-                        <div class="flex items-center justify-between mb-2.5">
-                            <label class="text-[11px] font-bold uppercase tracking-wider text-gray-400">Minimalist Card Templates</label>
-                            <span id="editor-active-theme-tag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600">Minimal Light</span>
+                    <!-- Sleek Single-Row Minimalist Template Strip -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="ios-section-label">Card Theme</span>
+                            <span id="editor-active-theme-tag" class="text-[11px] font-bold text-[#007AFF]">Minimal Light</span>
                         </div>
-                        <div id="editor-theme-switcher" class="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                            <button type="button" data-prev-theme="classic" class="tpl-card-chip active p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-gray-200 shadow-inner" style="background: linear-gradient(135deg, #FFFFFF 55%, #0071E3 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Light</span>
+                        <div id="editor-theme-switcher" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                            <button type="button" data-prev-theme="classic" class="tpl-card-chip ios-btn-press active shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FFFFFF 50%, #0071E3 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Light</span>
                             </button>
-                            <button type="button" data-prev-theme="mono" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-gray-200 shadow-inner" style="background: linear-gradient(135deg, #FAFAFA 55%, #18181B 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Mono</span>
+                            <button type="button" data-prev-theme="mono" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-gray-200" style="background: linear-gradient(135deg, #FAFAFA 50%, #18181B 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Mono</span>
                             </button>
-                            <button type="button" data-prev-theme="sand" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-stone-200 shadow-inner" style="background: linear-gradient(135deg, #FAF8F5 55%, #B45309 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Sand</span>
+                            <button type="button" data-prev-theme="sand" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-stone-200" style="background: linear-gradient(135deg, #FAF8F5 50%, #B45309 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Sand</span>
                             </button>
-                            <button type="button" data-prev-theme="nordic" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-slate-200 shadow-inner" style="background: linear-gradient(135deg, #F1F5F9 55%, #0284C7 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Nordic</span>
+                            <button type="button" data-prev-theme="nordic" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-slate-200" style="background: linear-gradient(135deg, #F1F5F9 50%, #0284C7 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Nordic</span>
                             </button>
-                            <button type="button" data-prev-theme="emerald" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-emerald-200 shadow-inner" style="background: linear-gradient(135deg, #F0FDF4 55%, #059669 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Sage</span>
+                            <button type="button" data-prev-theme="emerald" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-emerald-200" style="background: linear-gradient(135deg, #F0FDF4 50%, #059669 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Sage</span>
                             </button>
-                            <button type="button" data-prev-theme="midnight" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-slate-700 shadow-inner" style="background: linear-gradient(135deg, #0F172A 55%, #38BDF8 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Obsidian</span>
+                            <button type="button" data-prev-theme="midnight" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-slate-700" style="background: linear-gradient(135deg, #0F172A 50%, #38BDF8 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Obsidian</span>
                             </button>
-                            <button type="button" data-prev-theme="gold" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-zinc-700 shadow-inner" style="background: linear-gradient(135deg, #18181B 55%, #F59E0B 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Gold</span>
+                            <button type="button" data-prev-theme="gold" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-zinc-700" style="background: linear-gradient(135deg, #18181B 50%, #F59E0B 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Gold</span>
                             </button>
-                            <button type="button" data-prev-theme="royal" class="tpl-card-chip p-2 rounded-2xl border border-gray-200 bg-white flex flex-col items-center gap-1.5 text-center">
-                                <span class="w-7 h-7 rounded-full border border-purple-200 shadow-inner" style="background: linear-gradient(135deg, #FAF5FF 55%, #C026D3 55%);"></span>
-                                <span class="text-[10px] font-extrabold text-gray-800">Rose</span>
+                            <button type="button" data-prev-theme="royal" class="tpl-card-chip ios-btn-press shrink-0 px-3 py-2 rounded-full border border-black/10 bg-white flex items-center gap-2">
+                                <span class="w-4 h-4 rounded-full border border-purple-200" style="background: linear-gradient(135deg, #FAF5FF 50%, #C026D3 50%);"></span>
+                                <span class="text-xs font-bold text-[#1C1C1E]">Rose</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                        <form id="digital-card-form" class="lg:col-span-7 ios-card rounded-3xl p-5 space-y-4">
-                            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                                <h2 class="text-sm font-extrabold text-gray-900">Card Profile Details</h2>
-                                <span class="text-[11px] font-semibold text-gray-400">Auto-updates QR &amp; Preview</span>
-                            </div>
-
-                            <div class="flex items-center gap-4 pt-1">
-                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-black text-xl flex items-center justify-center overflow-hidden shrink-0 border border-gray-200 shadow-sm">
-                                    <img id="dc-logo-preview" src="" class="w-full h-full object-cover hidden">
-                                    <span id="dc-logo-initials">QR</span>
+                        <form id="digital-card-form" class="lg:col-span-7 space-y-4">
+                            <!-- Group 1: Brand Identity -->
+                            <div class="ios-card rounded-[24px] p-5 space-y-4">
+                                <div class="flex items-center gap-3.5">
+                                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#007AFF] to-[#5856D6] text-white font-extrabold text-lg flex items-center justify-center overflow-hidden shrink-0 shadow-xs">
+                                        <img id="dc-logo-preview" src="" class="w-full h-full object-cover hidden">
+                                        <span id="dc-logo-initials">QR</span>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-xs font-extrabold text-[#1C1C1E] mb-1">Logo / Photo</p>
+                                        <div class="flex items-center gap-2">
+                                            <label class="ios-btn-press px-3 py-1.5 rounded-full bg-[#F2F2F7] hover:bg-gray-200 text-[#1C1C1E] text-[11px] font-bold cursor-pointer">
+                                                <i class="fas fa-camera mr-1 text-[#007AFF]"></i> Upload
+                                                <input type="file" id="dc-logo-input" accept="image/*" class="hidden">
+                                            </label>
+                                            <button type="button" id="btn-remove-dc-logo" class="px-2.5 py-1.5 rounded-full text-red-500 hover:bg-red-50 text-[11px] font-bold">Remove</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="flex-1">
-                                    <label class="block text-xs font-bold text-gray-800 mb-1">Logo / Profile Photo</label>
-                                    <div class="flex flex-wrap gap-2">
-                                        <label class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold cursor-pointer transition">
-                                            <i class="fas fa-camera mr-1"></i> Upload Photo
-                                            <input type="file" id="dc-logo-input" accept="image/*" class="hidden">
-                                        </label>
-                                        <button type="button" id="btn-remove-dc-logo" class="px-3 py-1.5 rounded-xl text-red-600 hover:bg-red-50 text-xs font-bold transition">Remove</button>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Business Name *</label>
+                                        <input type="text" id="dc-shop-name" required placeholder="e.g. Veer Digital Studio" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Your Name / Role *</label>
+                                        <input type="text" id="dc-owner-name" required placeholder="e.g. Veer" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="ios-section-label block mb-1">Tagline / Bio</label>
+                                        <textarea id="dc-description" rows="2" placeholder="Short description of your business..." class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold resize-none"></textarea>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Business / Brand Name *</label>
-                                    <input type="text" id="dc-shop-name" required placeholder="e.g. Veer Digital Studio" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Your Name / Title *</label>
-                                    <input type="text" id="dc-owner-name" required placeholder="e.g. Veer" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Phone Number *</label>
-                                    <input type="tel" id="dc-phone" required placeholder="e.g. 9876543210" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">WhatsApp Number</label>
-                                    <input type="tel" id="dc-whatsapp" placeholder="Same as phone if blank" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Email Address</label>
-                                    <input type="email" id="dc-email" placeholder="e.g. hello@yourbusiness.com" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Website / Portfolio Link</label>
-                                    <input type="url" id="dc-website" placeholder="https://example.com" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Instagram Username or Link</label>
-                                    <input type="text" id="dc-instagram" placeholder="@username or URL" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">YouTube Channel Link</label>
-                                    <input type="text" id="dc-youtube" placeholder="https://youtube.com/@channel" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Facebook Page Link</label>
-                                    <input type="text" id="dc-facebook" placeholder="facebook.com/yourpage" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Google Maps Link (Optional)</label>
-                                    <input type="url" id="dc-maps-url" placeholder="https://maps.google.com/?q=..." class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Address</label>
-                                    <input type="text" id="dc-address" placeholder="e.g. Nangloi, West Delhi - 110041" class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-                                </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Short Bio / Tagline</label>
-                                    <textarea id="dc-description" rows="2" placeholder="Describe your business or services..." class="w-full ios-input rounded-xl px-3.5 py-2.5 text-xs font-semibold resize-none"></textarea>
+                            <!-- Group 2: Contact & Email -->
+                            <div class="ios-card rounded-[24px] p-5 space-y-3">
+                                <p class="ios-section-label">Contact &amp; Email</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Phone *</label>
+                                        <input type="tel" id="dc-phone" required placeholder="9876543210" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">WhatsApp</label>
+                                        <input type="tel" id="dc-whatsapp" placeholder="Same as phone if blank" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Email</label>
+                                        <input type="email" id="dc-email" placeholder="hello@business.com" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Website</label>
+                                        <input type="url" id="dc-website" placeholder="https://example.com" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="pt-2">
-                                <button type="submit" id="save-dc-btn" class="w-full bg-[#1D1D1F] hover:bg-black text-white font-bold py-3.5 px-5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
-                                    <i class="fas fa-save text-sky-400"></i> Save Visiting Card &amp; QR
-                                </button>
+                            <!-- Group 3: Socials & Location -->
+                            <div class="ios-card rounded-[24px] p-5 space-y-3">
+                                <p class="ios-section-label">Socials &amp; Location</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Instagram</label>
+                                        <input type="text" id="dc-instagram" placeholder="@username" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">YouTube</label>
+                                        <input type="text" id="dc-youtube" placeholder="@channel or URL" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Facebook</label>
+                                        <input type="text" id="dc-facebook" placeholder="facebook.com/page" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div>
+                                        <label class="ios-section-label block mb-1">Google Maps URL</label>
+                                        <input type="url" id="dc-maps-url" placeholder="https://maps.google.com/..." class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="ios-section-label block mb-1">Address</label>
+                                        <input type="text" id="dc-address" placeholder="e.g. Nangloi, West Delhi - 110041" class="w-full ios-input rounded-2xl px-3.5 py-2.5 text-xs font-semibold">
+                                    </div>
+                                </div>
                             </div>
+
+                            <button type="submit" id="save-dc-btn" class="ios-btn-press w-full bg-[#007AFF] hover:bg-blue-600 text-white font-bold py-3.5 px-5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fas fa-bookmark"></i> Save Visiting Card &amp; QR
+                            </button>
                         </form>
 
-                        <div class="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
-                            <div class="ios-card rounded-3xl p-5 flex flex-col items-center text-center">
-                                <div class="w-full flex items-center justify-between mb-3">
-                                    <span class="text-[11px] font-extrabold uppercase tracking-widest text-gray-400">Visiting Card QR</span>
-                                    <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <i class="fas fa-bolt mr-1"></i>Fast-Scan Clean QR
-                                    </span>
-                                </div>
-                                <div class="p-4 bg-white rounded-2xl border border-gray-200 shadow-sm">
-                                    <canvas id="vcard-qr-canvas" width="240" height="240"></canvas>
-                                </div>
-                                <p class="text-[11px] text-gray-500 mt-3 max-w-xs">Clean, low-density QR code that scans instantly from any phone camera to open your Digital Visiting Card.</p>
-
-                                <div class="w-full grid grid-cols-2 gap-2.5 mt-4">
-                                    <button type="button" id="btn-download-card-qr" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                        <i class="fas fa-download"></i> Download QR
-                                    </button>
-                                    <button type="button" id="btn-copy-card-link" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                        <i class="fas fa-link"></i> Copy Card Link
-                                    </button>
-                                    <button type="button" id="btn-save-card-qr" class="col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm active:scale-95 transition">
-                                        <i class="fas fa-bookmark"></i> Save Visiting Card QR to My Codes
+                        <!-- Right: Sticky Live Card & QR Preview -->
+                        <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+                            <!-- Live Card Preview -->
+                            <div class="ios-card rounded-[28px] p-4 space-y-3">
+                                <div class="flex items-center justify-between px-1">
+                                    <span id="mini-dc-theme-label" class="ios-section-label">Minimal Light</span>
+                                    <button type="button" id="btn-preview-card" class="ios-btn-press text-[11px] font-bold text-[#007AFF] bg-[#007AFF]/10 px-3 py-1 rounded-full flex items-center gap-1">
+                                        <i class="fas fa-expand-alt text-[10px]"></i> Full Preview
                                     </button>
                                 </div>
-                            </div>
-
-                            <div class="ios-card rounded-3xl p-4 bg-gradient-to-br from-slate-900 to-slate-800 text-white shadow-lg">
-                                <div class="flex items-center justify-between mb-3">
-                                    <span class="text-[10px] font-bold uppercase tracking-widest text-sky-400">Live Card Mini-Preview</span>
-                                    <span id="mini-dc-theme-label" class="text-[10px] text-slate-300 font-bold">Minimal Light</span>
-                                </div>
-                                <div id="mini-dc-card-box" class="bg-white text-gray-900 rounded-2xl p-4 shadow-inner">
+                                <div id="mini-dc-card-box" class="bg-white text-gray-900 rounded-[20px] p-4 border border-black/[0.06] shadow-2xs">
                                     <div class="flex items-center gap-3">
-                                        <div id="mini-dc-avatar-bg" class="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-base overflow-hidden shrink-0">
+                                        <div id="mini-dc-avatar-bg" class="w-12 h-12 rounded-2xl bg-[#007AFF] text-white font-extrabold flex items-center justify-center text-base overflow-hidden shrink-0">
                                             <img id="mini-dc-logo" src="" class="w-full h-full object-cover hidden">
                                             <span id="mini-dc-initials">QR</span>
                                         </div>
                                         <div class="min-w-0 flex-1">
-                                            <h4 id="mini-dc-shop" class="font-black text-sm truncate">Business Name</h4>
-                                            <p id="mini-dc-owner" class="text-xs font-semibold text-blue-600 truncate">Owner Name</p>
+                                            <h4 id="mini-dc-shop" class="font-extrabold text-sm truncate">Business Name</h4>
+                                            <p id="mini-dc-owner" class="text-xs font-semibold text-[#007AFF] truncate">Owner Name</p>
                                             <p id="mini-dc-email" class="text-[10px] opacity-70 truncate hidden"></p>
                                         </div>
                                     </div>
                                     <p id="mini-dc-desc" class="text-[11px] opacity-75 mt-2.5 line-clamp-2">Your business tagline appears here.</p>
                                     <div class="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-gray-200/40 text-center text-[10px] font-bold">
-                                        <span class="py-1.5 rounded-lg bg-gray-900 text-white"><i class="fas fa-user-plus mr-1"></i>Save</span>
-                                        <span class="py-1.5 rounded-lg bg-emerald-50 text-emerald-700"><i class="fab fa-whatsapp mr-1"></i>Chat</span>
-                                        <span id="mini-dc-third-pill" class="py-1.5 rounded-lg bg-amber-50 text-amber-800"><i class="fas fa-envelope mr-1"></i>Email</span>
+                                        <span class="py-1.5 rounded-xl bg-gray-900 text-white"><i class="fas fa-user-plus mr-1"></i>Save</span>
+                                        <span class="py-1.5 rounded-xl bg-emerald-50 text-emerald-700"><i class="fab fa-whatsapp mr-1"></i>Chat</span>
+                                        <span id="mini-dc-third-pill" class="py-1.5 rounded-xl bg-amber-50 text-amber-800"><i class="fas fa-envelope mr-1"></i>Email</span>
                                     </div>
+                                </div>
+                            </div>
+
+                            <!-- Visiting Card QR Box -->
+                            <div class="ios-card rounded-[28px] p-5 flex flex-col items-center text-center">
+                                <div class="p-3.5 bg-white rounded-2xl border border-black/[0.06] shadow-2xs">
+                                    <canvas id="vcard-qr-canvas" width="200" height="200"></canvas>
+                                </div>
+                                <p class="text-[11px] text-[#8E8E93] mt-2.5">Scan to open your Digital Visiting Card</p>
+
+                                <div class="w-full grid grid-cols-2 gap-2 mt-3.5">
+                                    <button type="button" id="btn-download-card-qr" class="ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-arrow-down"></i> Download QR
+                                    </button>
+                                    <button type="button" id="btn-copy-card-link" class="ios-btn-press bg-[#F2F2F7] hover:bg-gray-200/80 text-[#1C1C1E] font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                        <i class="fas fa-link text-[#007AFF]"></i> Copy Link
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1066,114 +1053,94 @@
                 </section>
 
                 <!-- ==================== TAB 4: UPI PAYMENT QR ==================== -->
-                <section id="panel-upi" class="tab-panel hidden animate-view space-y-5">
-                    <div>
-                        <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Fixed-Amount UPI Payment QR</h1>
-                        <p class="text-xs sm:text-sm text-gray-500">Generate instant NPCI-compliant UPI QR codes for GPay, PhonePe, Paytm &amp; BHIM.</p>
-                    </div>
-
+                <section id="panel-upi" class="tab-panel hidden animate-view space-y-4">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                        <div class="lg:col-span-7 ios-card rounded-3xl p-5 space-y-4">
+                        <div class="lg:col-span-7 ios-card rounded-[24px] p-5 space-y-4">
                             <div>
-                                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Payee UPI ID (VPA) *</label>
-                                <input type="text" id="upi-id-input" placeholder="e.g. yourname@okicici or 9876543210@paytm" class="w-full ios-input rounded-xl px-4 py-3 text-sm font-semibold">
+                                <label class="ios-section-label block mb-1">Payee UPI ID (VPA) *</label>
+                                <input type="text" id="upi-id-input" placeholder="e.g. yourname@okicici or 9876543210@paytm" class="w-full ios-input rounded-2xl px-4 py-3 text-sm font-semibold">
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Payee / Business Name *</label>
-                                    <input type="text" id="upi-payee-input" placeholder="e.g. Veer Store" class="w-full ios-input rounded-xl px-4 py-3 text-sm font-semibold">
+                                    <label class="ios-section-label block mb-1">Payee / Shop Name *</label>
+                                    <input type="text" id="upi-payee-input" placeholder="e.g. Veer Store" class="w-full ios-input rounded-2xl px-4 py-3 text-sm font-semibold">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Fixed Amount (INR ₹) *</label>
-                                    <input type="number" id="upi-amount-input" min="1" max="100000" step="0.01" placeholder="e.g. 499" class="w-full ios-input rounded-xl px-4 py-3 text-sm font-black text-emerald-700">
+                                    <label class="ios-section-label block mb-1">Fixed Amount (₹) *</label>
+                                    <input type="number" id="upi-amount-input" min="1" max="100000" step="0.01" placeholder="499" class="w-full ios-input rounded-2xl px-4 py-3 text-sm font-extrabold text-emerald-700">
                                 </div>
                             </div>
 
-                            <div class="flex flex-wrap gap-2">
-                                <span class="text-[11px] font-bold text-gray-400 self-center mr-1">Quick Amount:</span>
-                                <button type="button" data-upi-amt="99" class="upi-quick-amt px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">₹99</button>
-                                <button type="button" data-upi-amt="199" class="upi-quick-amt px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">₹199</button>
-                                <button type="button" data-upi-amt="499" class="upi-quick-amt px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">₹499</button>
-                                <button type="button" data-upi-amt="999" class="upi-quick-amt px-3 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold transition">₹999</button>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="ios-section-label mr-1">Quick:</span>
+                                <button type="button" data-upi-amt="99" class="upi-quick-amt ios-btn-press px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">₹99</button>
+                                <button type="button" data-upi-amt="199" class="upi-quick-amt ios-btn-press px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">₹199</button>
+                                <button type="button" data-upi-amt="499" class="upi-quick-amt ios-btn-press px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">₹499</button>
+                                <button type="button" data-upi-amt="999" class="upi-quick-amt ios-btn-press px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-extrabold">₹999</button>
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Payment Note / Reference (Optional)</label>
-                                <input type="text" id="upi-note-input" maxlength="40" placeholder="e.g. Order Payment" class="w-full ios-input rounded-xl px-4 py-3 text-sm font-semibold">
+                                <label class="ios-section-label block mb-1">Note (Optional)</label>
+                                <input type="text" id="upi-note-input" maxlength="40" placeholder="e.g. Order Payment" class="w-full ios-input rounded-2xl px-4 py-3 text-sm font-semibold">
                             </div>
 
-                            <div id="upi-error-box" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-100 px-3.5 py-2.5 rounded-xl"></div>
-
-                            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3">
-                                <i class="fas fa-shield-alt text-amber-600 mt-0.5 shrink-0"></i>
-                                <p class="text-[11px] text-amber-900 font-medium leading-relaxed">
-                                    <strong>Important Notice:</strong> Generating a UPI QR code encodes payment instructions only and <strong>does not verify, track, or confirm</strong> whether a payment has been completed. Always verify credit in your bank or UPI app.
-                                </p>
-                            </div>
+                            <div id="upi-error-box" class="hidden text-xs font-semibold text-red-600 bg-red-50 px-3.5 py-2.5 rounded-2xl"></div>
                         </div>
 
-                        <div class="lg:col-span-5 ios-card rounded-3xl p-6 flex flex-col items-center text-center">
-                            <div class="w-full max-w-[280px] rounded-[1.75rem] bg-gradient-to-b from-[#FFFFFF] to-[#F8FAFC] border border-gray-200 p-5 shadow-sm">
-                                <div class="flex items-center justify-center gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black uppercase tracking-wider">UPI Accepted Here</span>
-                                </div>
-                                <h3 id="upi-card-payee" class="font-black text-gray-900 text-base truncate">Payee Name</h3>
-                                <p id="upi-card-vpa" class="text-[11px] font-mono text-gray-500 truncate mb-3">yourname@upi</p>
+                        <div class="lg:col-span-5 ios-card rounded-[28px] p-5 flex flex-col items-center text-center">
+                            <div class="w-full max-w-[270px] rounded-[24px] bg-gradient-to-b from-[#FFFFFF] to-[#F8FAFC] border border-black/[0.06] p-5 shadow-2xs">
+                                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider">UPI Accepted</span>
+                                <h3 id="upi-card-payee" class="font-extrabold text-[#1C1C1E] text-base truncate mt-2">Payee Name</h3>
+                                <p id="upi-card-vpa" class="text-[11px] font-mono text-[#8E8E93] truncate mb-3">yourname@upi</p>
 
-                                <div class="bg-white p-3 rounded-2xl border border-gray-100 inline-block shadow-inner">
-                                    <canvas id="upi-qr-canvas" width="200" height="200"></canvas>
+                                <div class="bg-white p-3 rounded-2xl border border-black/[0.05] inline-block">
+                                    <canvas id="upi-qr-canvas" width="195" height="195"></canvas>
                                 </div>
 
-                                <div id="upi-amount-pill" class="mt-3 py-1.5 px-4 rounded-xl bg-emerald-600 text-white font-black text-base inline-block shadow-sm">
+                                <div id="upi-amount-pill" class="mt-3 py-1.5 px-4 rounded-full bg-emerald-600 text-white font-extrabold text-sm inline-block">
                                     ₹ 100.00
                                 </div>
-                                <p id="upi-card-note" class="text-[11px] text-gray-500 mt-2 truncate"></p>
+                                <p id="upi-card-note" class="text-[11px] text-[#8E8E93] mt-2 truncate"></p>
                             </div>
 
-                            <div class="w-full grid grid-cols-2 gap-2.5 mt-5">
-                                <button type="button" id="btn-download-upi" class="bg-[#1D1D1F] hover:bg-black text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                    <i class="fas fa-download"></i> Download PNG
+                            <div class="w-full grid grid-cols-2 gap-2 mt-4">
+                                <button type="button" id="btn-download-upi" class="ios-btn-press bg-[#1C1C1E] hover:bg-black text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-arrow-down"></i> PNG
                                 </button>
-                                <button type="button" id="btn-share-upi" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 active:scale-95 transition">
-                                    <i class="fas fa-share-alt"></i> Share QR
+                                <button type="button" id="btn-share-upi" class="ios-btn-press bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-share-alt"></i> Share
                                 </button>
-                                <button type="button" id="btn-save-upi" class="col-span-2 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition">
-                                    <i class="fas fa-bookmark text-blue-600"></i> Save UPI QR to Library
+                                <button type="button" id="btn-save-upi" class="col-span-2 ios-btn-press bg-[#007AFF] hover:bg-blue-600 text-white font-bold py-3 rounded-2xl text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-bookmark"></i> Save to My Codes
                                 </button>
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- ==================== TAB 5: MY SAVED CODES (SEARCH, FILTER & JSON BACKUP) ==================== -->
-                <section id="panel-saved" class="tab-panel hidden animate-view space-y-5">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">My Saved Codes</h1>
-                            <p class="text-xs sm:text-sm text-gray-500">Search, filter, download, or export/restore a JSON backup of your codes.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 self-start sm:self-auto">
-                            <button type="button" id="btn-export-backup" class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-bold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition">
-                                <i class="fas fa-file-export text-emerald-600"></i> Export Backup
-                            </button>
-                            <label class="bg-white hover:bg-gray-50 text-gray-800 border border-gray-200 font-bold px-3.5 py-2.5 rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer active:scale-95 transition">
-                                <i class="fas fa-file-import text-blue-600"></i> Restore
-                                <input type="file" id="input-import-backup" accept=".json,application/json" class="hidden">
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Search & Filter Bar -->
-                    <div class="ios-card rounded-3xl p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <!-- ==================== TAB 5: MY SAVED CODES ==================== -->
+                <section id="panel-saved" class="tab-panel hidden animate-view space-y-4">
+                    <div class="ios-card rounded-[24px] p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                         <div class="relative flex-1">
-                            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
-                            <input type="text" id="saved-search-input" placeholder="Search by product name, SKU, link, or type..." class="w-full ios-input rounded-xl pl-9 pr-3.5 py-2.5 text-xs font-semibold">
+                            <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E8E93] text-xs"></i>
+                            <input type="text" id="saved-search-input" placeholder="Search saved codes..." class="w-full ios-input rounded-2xl pl-9 pr-3.5 py-2.5 text-xs font-semibold">
                         </div>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" data-saved-filter="all" class="filter-pill active px-3.5 py-2 rounded-xl text-xs font-bold transition">All</button>
-                            <button type="button" data-saved-filter="qr" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">QR Codes</button>
-                            <button type="button" data-saved-filter="barcode" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Barcodes</button>
+                        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+                            <div class="ios-segmented inline-flex">
+                                <button type="button" data-saved-filter="all" class="filter-pill active px-3 py-1.5 rounded-[10px] text-xs font-bold">All</button>
+                                <button type="button" data-saved-filter="qr" class="filter-pill px-3 py-1.5 rounded-[10px] text-xs font-bold">QR</button>
+                                <button type="button" data-saved-filter="barcode" class="filter-pill px-3 py-1.5 rounded-[10px] text-xs font-bold">Barcodes</button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" id="btn-export-backup" title="Export JSON Backup" class="ios-btn-press w-9 h-9 rounded-full bg-[#F2F2F7] hover:bg-gray-200 text-[#1C1C1E] flex items-center justify-center text-xs">
+                                    <i class="fas fa-file-export text-emerald-600"></i>
+                                </button>
+                                <label title="Restore JSON Backup" class="ios-btn-press w-9 h-9 rounded-full bg-[#F2F2F7] hover:bg-gray-200 text-[#1C1C1E] flex items-center justify-center text-xs cursor-pointer">
+                                    <i class="fas fa-file-import text-[#007AFF]"></i>
+                                    <input type="file" id="input-import-backup" accept=".json,application/json" class="hidden">
+                                </label>
+                            </div>
                         </div>
                     </div>
 
@@ -1181,55 +1148,52 @@
                 </section>
 
                 <!-- ==================== TAB 6: RECENT ACTIVITY ==================== -->
-                <section id="panel-activity" class="tab-panel hidden animate-view space-y-5">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h1 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">Recent Activity</h1>
-                            <p class="text-xs sm:text-sm text-gray-500">History of generated, downloaded, and saved QR &amp; barcodes.</p>
-                        </div>
-                        <button type="button" id="btn-clear-activity" class="text-xs font-bold text-red-600 hover:bg-red-50 px-3 py-2 rounded-xl transition">
-                            Clear History
+                <section id="panel-activity" class="tab-panel hidden animate-view space-y-4">
+                    <div class="flex items-center justify-between px-1">
+                        <span class="ios-section-label">Recent History</span>
+                        <button type="button" id="btn-clear-activity" class="ios-btn-press text-xs font-bold text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-full">
+                            Clear
                         </button>
                     </div>
 
-                    <div id="activity-feed-list" class="ios-card rounded-3xl divide-y divide-gray-100 overflow-hidden"></div>
+                    <div id="activity-feed-list" class="ios-card rounded-[24px] divide-y divide-black/[0.06] overflow-hidden"></div>
                 </section>
 
             </main>
         </div>
 
-        <!-- Mobile Bottom Navigation Bar -->
-        <nav class="lg:hidden fixed bottom-0 left-0 right-0 ios-glass border-t border-gray-200/80 px-2 py-1.5 z-40 flex items-center justify-around">
-            <button type="button" data-nav-tab="generator" class="mobile-nav-item active flex flex-col items-center py-1 px-2">
-                <span class="nav-icon-pill w-9 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition"><i class="fas fa-qrcode"></i></span>
+        <!-- Mobile iOS Translucent Bottom Tab Bar -->
+        <nav class="lg:hidden fixed bottom-0 left-0 right-0 ios-glass border-t border-black/[0.07] px-2 pt-1.5 pb-2 z-40 flex items-center justify-around">
+            <button type="button" data-nav-tab="generator" class="mobile-nav-item active flex flex-col items-center py-0.5 px-2.5">
+                <span class="nav-icon-pill w-10 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition-all"><i class="fas fa-qrcode"></i></span>
                 <span class="text-[10px] font-bold">QR</span>
             </button>
-            <button type="button" data-nav-tab="barcode" class="mobile-nav-item flex flex-col items-center py-1 px-2">
-                <span class="nav-icon-pill w-9 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition"><i class="fas fa-barcode"></i></span>
+            <button type="button" data-nav-tab="barcode" class="mobile-nav-item flex flex-col items-center py-0.5 px-2.5">
+                <span class="nav-icon-pill w-10 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition-all"><i class="fas fa-barcode"></i></span>
                 <span class="text-[10px] font-bold">Barcode</span>
             </button>
-            <button type="button" data-nav-tab="vcard" class="mobile-nav-item flex flex-col items-center py-1 px-2">
-                <span class="nav-icon-pill w-9 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition"><i class="fas fa-id-card"></i></span>
+            <button type="button" data-nav-tab="vcard" class="mobile-nav-item flex flex-col items-center py-0.5 px-2.5">
+                <span class="nav-icon-pill w-10 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition-all"><i class="fas fa-id-card"></i></span>
                 <span class="text-[10px] font-bold">Card</span>
             </button>
-            <button type="button" data-nav-tab="upi" class="mobile-nav-item flex flex-col items-center py-1 px-2">
-                <span class="nav-icon-pill w-9 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition"><i class="fas fa-rupee-sign"></i></span>
+            <button type="button" data-nav-tab="upi" class="mobile-nav-item flex flex-col items-center py-0.5 px-2.5">
+                <span class="nav-icon-pill w-10 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition-all"><i class="fas fa-rupee-sign"></i></span>
                 <span class="text-[10px] font-bold">UPI</span>
             </button>
-            <button type="button" data-nav-tab="saved" class="mobile-nav-item flex flex-col items-center py-1 px-2">
-                <span class="nav-icon-pill w-9 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition"><i class="fas fa-bookmark"></i></span>
+            <button type="button" data-nav-tab="saved" class="mobile-nav-item flex flex-col items-center py-0.5 px-2.5">
+                <span class="nav-icon-pill w-10 h-7 rounded-full flex items-center justify-center text-sm mb-0.5 transition-all"><i class="fas fa-bookmark"></i></span>
                 <span class="text-[10px] font-bold">Saved</span>
             </button>
         </nav>
     </div>
 
-    <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="studio-toast" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-80 bg-[#1D1D1F] text-white px-4 py-3 rounded-2xl shadow-xl z-50 hidden items-center gap-3 text-xs font-semibold">
-        <i id="toast-icon" class="fas fa-check-circle text-emerald-400 text-base"></i>
-        <span id="toast-msg" class="flex-1">Action completed</span>
+    <!-- ==================== iOS PILL TOAST NOTIFICATION ==================== -->
+    <div id="studio-toast" class="fixed top-16 left-1/2 -translate-x-1/2 bg-[#1C1C1E]/95 backdrop-blur-md text-white px-4 py-2.5 rounded-full shadow-xl z-50 hidden items-center gap-2.5 text-xs font-bold max-w-[90vw]">
+        <i id="toast-icon" class="fas fa-check-circle text-emerald-400 text-sm"></i>
+        <span id="toast-msg" class="truncate">Action completed</span>
     </div>
 
-    <script>
+<script>
         function getStudioDeviceId() {
             var id = localStorage.getItem("bp_qr_studio_device_id");
             if (!id) {
@@ -1671,12 +1635,26 @@
             }, 2600);
         }
 
+        var iosTabTitles = {
+            generator: "QR Studio",
+            barcode: "Barcode & Bulk",
+            vcard: "Visiting Card",
+            upi: "UPI Payment QR",
+            saved: "My Saved Codes",
+            activity: "Recent Activity"
+        };
+
         function switchTab(tabName) {
             document.querySelectorAll(".tab-panel").forEach(function (p) {
                 p.classList.add("hidden");
             });
             var target = document.getElementById("panel-" + tabName);
             if (target) target.classList.remove("hidden");
+
+            var navTitleEl = document.getElementById("ios-nav-title");
+            if (navTitleEl && iosTabTitles[tabName]) {
+                navTitleEl.textContent = iosTabTitles[tabName];
+            }
 
             document.querySelectorAll("[data-nav-tab]").forEach(function (btn) {
                 btn.classList.toggle("active", btn.getAttribute("data-nav-tab") === tabName);
@@ -2165,13 +2143,13 @@
             var bulkWs = document.getElementById("bc-bulk-workspace");
 
             if (mode === "bulk") {
-                bulkBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D1D1F] text-white transition";
-                singleBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900 transition";
+                bulkBtn.className = "px-4 py-1.5 rounded-[10px] text-xs font-bold bg-white text-[#1C1C1E] shadow-2xs transition";
+                singleBtn.className = "px-4 py-1.5 rounded-[10px] text-xs font-bold text-[#8E8E93] hover:text-[#1C1C1E] transition";
                 singleWs.classList.add("hidden");
                 bulkWs.classList.remove("hidden");
             } else {
-                singleBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-[#1D1D1F] text-white transition";
-                bulkBtn.className = "px-3.5 py-2 rounded-xl text-xs font-bold text-gray-600 hover:text-gray-900 transition";
+                singleBtn.className = "px-4 py-1.5 rounded-[10px] text-xs font-bold bg-white text-[#1C1C1E] shadow-2xs transition";
+                bulkBtn.className = "px-4 py-1.5 rounded-[10px] text-xs font-bold text-[#8E8E93] hover:text-[#1C1C1E] transition";
                 bulkWs.classList.add("hidden");
                 singleWs.classList.remove("hidden");
                 renderLiveBarcode();
@@ -4718,9 +4696,22 @@
                 document.getElementById(id).addEventListener("input", updateDigitalCardLive);
             });
 
-            document.getElementById("btn-save-card-qr").addEventListener("click", function () {
-                saveDigitalCardProfile(null);
-            });
+            var saveCardQrBtn = document.getElementById("btn-save-card-qr");
+            if (saveCardQrBtn) {
+                saveCardQrBtn.addEventListener("click", function () {
+                    saveDigitalCardProfile(null);
+                });
+            }
+
+            var toggleStyleBtn = document.getElementById("btn-toggle-qr-style");
+            if (toggleStyleBtn) {
+                toggleStyleBtn.addEventListener("click", function () {
+                    var drawer = document.getElementById("qr-style-drawer");
+                    var chev = document.getElementById("qr-style-chevron");
+                    if (drawer) drawer.classList.toggle("hidden");
+                    if (chev) chev.classList.toggle("rotate-180");
+                });
+            }
 
             document.getElementById("btn-cancel-vcard-edit").addEventListener("click", function () {
                 setVCardEditMode("");
